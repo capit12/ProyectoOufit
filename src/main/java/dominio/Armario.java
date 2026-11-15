@@ -2,14 +2,13 @@ package dominio;
 
 import util.Validador;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 
 public class Armario implements Serializable {
     private int idArmario;
     private String nombreArmario;
     private int totalPrendas;
-    private List<Prenda> prendas = new ArrayList<>();
+    private Prenda[] prendas = new Prenda[0];
 
     public Armario() {
         this.idArmario = 0;
@@ -47,39 +46,121 @@ public class Armario implements Serializable {
         this.totalPrendas = totalPrendas;
     }
 
-    public List<Prenda> getPrendas() {
+    public Prenda[] getPrendas() {
         return prendas;
     }
-    public void setPrendas(List<Prenda> prendas) {
+    public void setPrendas(Prenda[] prendas) {
         this.prendas = prendas;
-        this.totalPrendas = prendas.size();
+        this.totalPrendas = prendas.length;
     }
 
     //METODOS
     public void agregarPrenda(Prenda prenda) {
-        prendas.add(prenda);
-        totalPrendas = prendas.size();
+        prendas = Arrays.copyOf(prendas, prendas.length + 1);
+        prendas[prendas.length - 1] = prenda;
+        totalPrendas = prendas.length;
     }
 
     public Prenda eliminarPrenda(int indice) {
-        Prenda eliminada = prendas.remove(indice);
-        totalPrendas = prendas.size();
+        if (indice < 0 || indice >= prendas.length) {
+            throw new ArrayIndexOutOfBoundsException("Índice fuera de rango: " + indice);
+        }
+        Prenda eliminada = prendas[indice];
+        Prenda[] nuevo = new Prenda[prendas.length - 1];
+        System.arraycopy(prendas, 0, nuevo, 0, indice);
+        System.arraycopy(prendas, indice + 1, nuevo, indice, prendas.length - indice - 1);
+        prendas = nuevo;
+        totalPrendas = prendas.length;
         return eliminada;
     }
 
     public boolean estaVacio() {
-        return prendas.isEmpty();
+        return prendas.length == 0;
     }
 
     /** Busca prendas cuyo nombre o color contenga el patrón (regex) indicado, usando Pattern/Matcher. */
-    public List<Prenda> buscarPrendasPorPatron(String regex) {
-        List<Prenda> encontradas = new ArrayList<>();
+    public Prenda[] buscarPrendasPorPatron(String regex) {
+        Prenda[] encontradas = new Prenda[0];
         for (Prenda p : prendas) {
             if (Validador.contienePatron(p.getNombre(), regex) || Validador.contienePatron(p.getColor(), regex)) {
-                encontradas.add(p);
+                encontradas = Arrays.copyOf(encontradas, encontradas.length + 1);
+                encontradas[encontradas.length - 1] = p;
             }
         }
         return encontradas;
+    }
+
+    /** Devuelve la prenda con ese id, o null si no existe. */
+    public Prenda buscarPrendaPorId(int idPrenda) {
+        for (Prenda p : prendas) {
+            if (p.getIdPrenda() == idPrenda) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** Listado legible de todas las prendas del armario. */
+    public String consultarInventario() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Armario: ").append(nombreArmario).append(" | Total de prendas: ").append(totalPrendas);
+        if (prendas.length == 0) {
+            sb.append("\nArmario vacío.");
+            return sb.toString();
+        }
+        for (Prenda p : prendas) {
+            sb.append("\n- ID: ").append(p.getIdPrenda())
+                    .append(" | ").append(p.getNombre()).append(" (").append(p.getColor()).append(")")
+                    .append(" | ").append(p.getClass().getSimpleName())
+                    .append(p.isDisponibleLimpia() ? " | Limpia" : " | Sucia");
+            if (p.getClasificacion() != null) {
+                sb.append(" | ").append(p.getClasificacion());
+            }
+            if (p.getFoto() != null) {
+                sb.append(" | Foto: ").append(p.getFoto().getUrlImagen()).append(" [").append(p.getFoto().getFormato()).append("]");
+            }
+        }
+        return sb.toString();
+    }
+
+    /** Indica qué tipos de prenda u ocasiones no están cubiertos por el armario. */
+    public String analizarFaltantes() {
+        boolean haySuperior = false, hayInferior = false, hayCalzado = false;
+        for (Prenda p : prendas) {
+            if (p instanceof PrendaSuperior) haySuperior = true;
+            else if (p instanceof PrendaInferior) hayInferior = true;
+            else if (p instanceof Calzado) hayCalzado = true;
+        }
+        String[] faltantes = new String[0];
+        if (!haySuperior) {
+            faltantes = Arrays.copyOf(faltantes, faltantes.length + 1);
+            faltantes[faltantes.length - 1] = "prenda superior";
+        }
+        if (!hayInferior) {
+            faltantes = Arrays.copyOf(faltantes, faltantes.length + 1);
+            faltantes[faltantes.length - 1] = "prenda inferior";
+        }
+        if (!hayCalzado) {
+            faltantes = Arrays.copyOf(faltantes, faltantes.length + 1);
+            faltantes[faltantes.length - 1] = "calzado";
+        }
+        for (String ocasion : new String[]{"Oficina", "Casual", "Deporte"}) {
+            boolean cubierta = false;
+            for (Prenda p : prendas) {
+                if (ocasion.equalsIgnoreCase(p.getOcasionUso())) {
+                    cubierta = true;
+                    break;
+                }
+            }
+            if (!cubierta) {
+                faltantes = Arrays.copyOf(faltantes, faltantes.length + 1);
+                faltantes[faltantes.length - 1] = "prendas para la ocasión " + ocasion;
+            }
+        }
+        if (faltantes.length == 0) {
+            return "No faltan prendas esenciales en el armario.";
+        }
+        return "Faltan: " + String.join(", ", faltantes) + ".";
     }
 
     @Override
@@ -88,7 +169,7 @@ public class Armario implements Serializable {
                 "idArmario=" + idArmario +
                 ", nombreArmario='" + nombreArmario + '\'' +
                 ", totalPrendas=" + totalPrendas +
-                ", prendas=" + prendas +
+                ", prendas=" + Arrays.toString(prendas) +
                 '}';
     }
 }

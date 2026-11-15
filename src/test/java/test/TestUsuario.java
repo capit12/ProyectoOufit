@@ -1,5 +1,7 @@
 package test;
 
+import dominio.Clima;
+import dominio.Actividad;
 import dominio.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +24,7 @@ public class TestUsuario {
 
         assertEquals(0, uDefecto.getIdUsuario());
         assertEquals("Sin Nombre", uDefecto.getNombre());
-        assertEquals("sin@correo.com", uDefecto.getCorreo());
+        assertEquals("sin@correo.com", uDefecto.getCorreoInstitucional());
         assertEquals("1234", uDefecto.getContrasenia());
         assertNull(uDefecto.getPerfil());
     }
@@ -31,7 +33,7 @@ public class TestUsuario {
     public void testConstructorParametrizado() {
         assertEquals(1, usuario.getIdUsuario());
         assertEquals("Pablo Canchignia", usuario.getNombre());
-        assertEquals("pablo@uce.edu.ec", usuario.getCorreo());
+        assertEquals("pablo@uce.edu.ec", usuario.getCorreoInstitucional());
         assertEquals("secreta123", usuario.getContrasenia());
     }
 
@@ -50,8 +52,8 @@ public class TestUsuario {
 
     @Test
     public void testSetCorreoValido() {
-        usuario.setCorreo("nuevo@correo.com");
-        assertEquals("nuevo@correo.com", usuario.getCorreo());
+        usuario.setCorreoInstitucional("nuevo@correo.com");
+        assertEquals("nuevo@correo.com", usuario.getCorreoInstitucional());
     }
 
     @Test
@@ -68,13 +70,28 @@ public class TestUsuario {
     @Test
     public void testSetCorreoInvalido() {
         // Según la clase Usuario, un correo inválido se reemplaza por "correo.invalido@uce.edu.ec"
-        usuario.setCorreo("correo-sin-arroba");
-        assertEquals("correo.invalido@uce.edu.ec", usuario.getCorreo());
+        usuario.setCorreoInstitucional("correo-sin-arroba");
+        assertEquals("correo.invalido@uce.edu.ec", usuario.getCorreoInstitucional());
     }
 
     @Test
     public void testIniciarSesion() {
         // Verifica que el metodo iniciarSesion retorne true como está definido
         assertTrue(usuario.iniciarSesion());
+    }
+
+    // Relaciones del diagrama (Usuario - Actividad / Usuario - Clima)
+    @Test
+    public void testAgregarActividadYClima() {
+        assertTrue(usuario.getActividades().length == 0);
+        assertTrue(usuario.getClimas().length == 0);
+
+        usuario.agregarActividad(new Actividad(1, "Reunion", "09:00", "Oficina"));
+        usuario.agregarClima(new Clima());
+        usuario.agregarActividad(null);
+        usuario.agregarClima(null);
+
+        assertEquals(1, usuario.getActividades().length);
+        assertEquals(1, usuario.getClimas().length);
     }
 }

@@ -1,26 +1,29 @@
 package dominio;
 
 import util.Validador;
+import java.util.Arrays;
 
 public class Usuario {
     private int idUsuario;
     private String nombre;
-    private String correo;
+    private String correoInstitucional;
     private String contrasenia;
     private PerfilUsuario perfil;
+    private Actividad[] actividades = new Actividad[0];
+    private Clima[] climas = new Clima[0];
 
     public Usuario() {
         this.idUsuario = 0;
         this.nombre = "Sin Nombre";
-        this.correo = "sin@correo.com";
+        this.correoInstitucional = "sin@correo.com";
         this.contrasenia = "1234";
         this.perfil = null;
     }
 
-    public Usuario(int idUsuario, String nombre, String correo, String contrasenia) {
+    public Usuario(int idUsuario, String nombre, String correoInstitucional, String contrasenia) {
         this.idUsuario = idUsuario;
         this.nombre = nombre;
-        setCorreo(correo); // Usa el setter para validar
+        setCorreoInstitucional(correoInstitucional); // Usa el setter para validar
         this.contrasenia = contrasenia;
     }
 
@@ -36,20 +39,19 @@ public class Usuario {
         return nombre;
     }
     public void setNombre(String nombre) {
-
         if(Validador.validarCaracteres(nombre)) {
             this.nombre = nombre;
         }
     }
 
-    public String getCorreo() {
-        return correo;
+    public String getCorreoInstitucional() {
+        return correoInstitucional;
     }
-    public void setCorreo(String correo) {
-        if(Validador.validarCorreo(correo)) {
-            this.correo = correo;
+    public void setCorreoInstitucional(String correoInstitucional) {
+        if(Validador.validarCorreo(correoInstitucional)) {
+            this.correoInstitucional = correoInstitucional;
         } else {
-            this.correo = "correo.invalido@uce.edu.ec";
+            this.correoInstitucional = "correo.invalido@uce.edu.ec";
         }
     }
 
@@ -69,6 +71,25 @@ public class Usuario {
         this.perfil = perfil;
     }
 
+    public Actividad[] getActividades() {
+        return actividades;
+    }
+    public Clima[] getClimas() {
+        return climas;
+    }
+    public void agregarActividad(Actividad actividad) {
+        if (actividad != null) {
+            actividades = Arrays.copyOf(actividades, actividades.length + 1);
+            actividades[actividades.length - 1] = actividad;
+        }
+    }
+    public void agregarClima(Clima clima) {
+        if (clima != null) {
+            climas = Arrays.copyOf(climas, climas.length + 1);
+            climas[climas.length - 1] = clima;
+        }
+    }
+
     //METODOS
     public void crearCuenta() {
         System.out.println("[RESULTADO]: Cuenta de usuario guardada.");
@@ -85,7 +106,7 @@ public class Usuario {
         return "Usuario{" +
                 "idUsuario=" + idUsuario +
                 ", nombre='" + nombre + '\'' +
-                ", correo='" + correo + '\'' +
+                ", correoInstitucional='" + correoInstitucional + '\'' +
                 ", contrasenia='" + contrasenia + '\'' +
                 ", perfil=" + perfil +
                 '}';

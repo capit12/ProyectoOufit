@@ -1,18 +1,23 @@
 package test;
 
 import dominio.Outfit;
+import dominio.Prenda;
+import dominio.PrendaInferior;
+import dominio.PrendaSuperior;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TestOutfit {
 
     private Outfit outfit;
+    private final LocalDate martes = LocalDate.of(2026, 11, 17);
 
     @BeforeEach
     public void setUp() {
         // Configuramos un outfit parametrizado antes de cada prueba
-        outfit = new Outfit(1, "Martes", 4);
+        outfit = new Outfit(1, martes, "Oficina", 4);
     }
 
     // Tests de Constructores
@@ -21,14 +26,17 @@ public class TestOutfit {
         Outfit oDefecto = new Outfit();
 
         assertEquals(0, oDefecto.getIdOutfit());
-        assertEquals("Lunes", oDefecto.getDiaSemana());
+        assertNotNull(oDefecto.getFechaSugerencia());
+        assertEquals("Casual", oDefecto.getOcasionEvento());
         assertEquals(5, oDefecto.getValoracion());
+        assertTrue(oDefecto.getPrendas().length == 0);
     }
 
     @Test
     public void testConstructorParametrizado() {
         assertEquals(1, outfit.getIdOutfit());
-        assertEquals("Martes", outfit.getDiaSemana());
+        assertEquals(martes, outfit.getFechaSugerencia());
+        assertEquals("Oficina", outfit.getOcasionEvento());
         assertEquals(4, outfit.getValoracion());
     }
 
@@ -40,15 +48,64 @@ public class TestOutfit {
     }
 
     @Test
-    public void testSetDiaSemana() {
-        outfit.setDiaSemana("Viernes");
+    public void testSetFechaSugerenciaYDiaSemana() {
+        assertEquals("Martes", outfit.getDiaSemana());
+
+        outfit.setFechaSugerencia(LocalDate.of(2026, 11, 20));
         assertEquals("Viernes", outfit.getDiaSemana());
+
+        outfit.setFechaSugerencia(null);
+        assertEquals(LocalDate.of(2026, 11, 20), outfit.getFechaSugerencia(), "Una fecha nula no debe reemplazar la anterior");
+    }
+
+    @Test
+    public void testSetOcasionEvento() {
+        outfit.setOcasionEvento("Deporte");
+        assertEquals("Deporte", outfit.getOcasionEvento());
+
+        outfit.setOcasionEvento("Fiesta"); // no está en el catálogo
+        assertEquals("Deporte", outfit.getOcasionEvento());
     }
 
     @Test
     public void testSetValoracion() {
         outfit.setValoracion(3);
         assertEquals(3, outfit.getValoracion());
+    }
+
+    // Agregación Outfit - Prenda
+    @Test
+    public void testAgregarPrendas() {
+        Prenda camisa = new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Ligero");
+        outfit.agregarPrenda(camisa);
+        outfit.agregarPrenda(null);
+
+        assertEquals(1, outfit.getPrendas().length);
+        assertSame(camisa, outfit.getPrendas()[0]);
+    }
+
+    @Test
+    public void testReemplazarPrendaDelMismoTipo() {
+        Prenda camisa = new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Ligero");
+        Prenda pantalon = new PrendaInferior(2, "Pantalon", "Negro", true, "Oficina", "Templado", "Recto", "Largo");
+        Prenda blusa = new PrendaSuperior(3, "Blusa", "Blanco", true, "Oficina", "Templado", "Corta", "Ligero");
+        outfit.agregarPrenda(camisa);
+        outfit.agregarPrenda(pantalon);
+
+        outfit.reemplazarPrenda(blusa);
+
+        assertEquals(2, outfit.getPrendas().length, "Debe reemplazar, no agregar, si ya había una superior");
+        assertSame(blusa, outfit.getPrendas()[0]);
+    }
+
+    @Test
+    public void testReemplazarPrendaDeTipoNuevoLaAgrega() {
+        Prenda camisa = new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Ligero");
+        outfit.agregarPrenda(camisa);
+
+        outfit.reemplazarPrenda(new PrendaInferior(2, "Pantalon", "Negro", true, "Oficina", "Templado", "Recto", "Largo"));
+
+        assertEquals(2, outfit.getPrendas().length);
     }
 
     // Tests de Métodos de Acción
@@ -60,9 +117,8 @@ public class TestOutfit {
     }
 
     @Test
-    public void testMetodosConsolaNoFallan() {
-        // Para métodos que solo hacen System.out.println, verificamos que no rompan el programa
-        assertDoesNotThrow(() -> outfit.generarOutfitSemanal(), "generarOutfitSemanal no debe lanzar excepciones");
-        assertDoesNotThrow(() -> outfit.modificarSugerencia(), "modificarSugerencia no debe lanzar excepciones");
+    public void testToStringIncluyeLasPrendas() {
+        outfit.agregarPrenda(new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Ligero"));
+        assertTrue(outfit.toString().contains("Camisa"));
     }
 }

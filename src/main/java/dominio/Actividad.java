@@ -1,12 +1,14 @@
 package dominio;
 
 import util.Validador;
+import java.util.Arrays;
 
 public class Actividad {
     private int idActividad;
     private String nombreActividad;
     private String fechaHora;
     private String tipoOcasion;
+    private Outfit[] outfits = new Outfit[0];
 
     public Actividad() {
         this.idActividad = 0;
@@ -41,7 +43,6 @@ public class Actividad {
 
     public String getFechaHora() { return fechaHora; }
     public void setFechaHora(String fechaHora) {
-
         if(Validador.validarFechaHora(fechaHora)) {
             this.fechaHora = fechaHora;
         }
@@ -53,6 +54,16 @@ public class Actividad {
     public void setTipoOcasion(String tipoOcasion) {
         if(Validador.validarOcasion(tipoOcasion)) {
             this.tipoOcasion = tipoOcasion;
+        }
+    }
+
+    public Outfit[] getOutfits() {
+        return outfits;
+    }
+    public void agregarOutfit(Outfit outfit) {
+        if (outfit != null) {
+            outfits = Arrays.copyOf(outfits, outfits.length + 1);
+            outfits[outfits.length - 1] = outfit;
         }
     }
 

@@ -55,6 +55,8 @@ public class FormulariosDatos {
         int id = Integer.parseInt(leerValidado("Ingrese ID de Prenda (Solo números enteros): ",
                 Validador::validarEnteroPositivo, "El ID debe ser un entero positivo."));
 
+        String tipo = leerValidado("Seleccione el Tipo de Prenda (Superior/Inferior/Calzado): ",
+                Validador::validarTipoPrenda, "Elija Superior, Inferior o Calzado.");
         String nombre = leerValidado("Ingrese el Nombre de la Prenda (Solo letras): ",
                 Validador::validarCaracteres, "Use solo letras y espacios.");
         String color = leerValidado("Ingrese el Color Dominante (Solo letras): ",
@@ -64,22 +66,50 @@ public class FormulariosDatos {
         String climaIdeal = leerValidado("Seleccione Tipo de Clima Ideal (Frío/Cálido/Templado): ",
                 Validador::validarClimaIdeal, "Elija Frío, Cálido o Templado.");
 
-        Prenda prenda = new Prenda(id, nombre, color, true, ocasion, climaIdeal);
+        Prenda prenda;
+        switch (tipo.toLowerCase()) {
+            case "superior": {
+                String manga = leerValidado("Ingrese el Tipo de Manga (ej. Larga, Corta): ",
+                        Validador::validarCaracteres, "Use solo letras y espacios.");
+                String abrigo = leerValidado("Ingrese el Nivel de Abrigo (Ligero/Medio/Alto): ",
+                        Validador::validarNivelAbrigo, "Elija Ligero, Medio o Alto.");
+                prenda = new PrendaSuperior(id, nombre, color, true, ocasion, climaIdeal, manga, abrigo);
+                break;
+            }
+            case "inferior": {
+                String corte = leerValidado("Ingrese el Corte (ej. Recto, Slim): ",
+                        Validador::validarCaracteres, "Use solo letras y espacios.");
+                String largo = leerValidado("Ingrese el Largo (ej. Corto, Largo): ",
+                        Validador::validarCaracteres, "Use solo letras y espacios.");
+                prenda = new PrendaInferior(id, nombre, color, true, ocasion, climaIdeal, corte, largo);
+                break;
+            }
+            default: {
+                String suela = leerValidado("Ingrese el Tipo de Suela (ej. Goma): ",
+                        Validador::validarCaracteres, "Use solo letras y espacios.");
+                String impermeable = leerValidado("¿Es impermeable? (Sí/No): ",
+                        Validador::validarSiNo, "Responda Sí o No.");
+                prenda = new Calzado(id, nombre, color, true, ocasion, climaIdeal, suela, Validador.esAfirmativo(impermeable));
+            }
+        }
 
         String categoria = leerValidado("Ingrese la Categoría de la prenda (ej. Camisa, Pantalón): ",
                 Validador::validarCaracteres, "Use solo letras y espacios.");
         String subcategoria = leerValidado("Ingrese la Subcategoría (ej. Manga larga): ",
                 Validador::validarCaracteres, "Use solo letras y espacios.");
-        prenda.setClasificacion(new ClasificacionPrenda(id, categoria, subcategoria));
+        ClasificacionPrenda clasificacion = new ClasificacionPrenda(id, categoria, subcategoria);
+        prenda.setClasificacion(clasificacion);
+        System.out.println("[CLASIFICACIÓN AUTOMÁTICA]: según la categoría ingresada parece una prenda de tipo "
+                + clasificacion.clasificarAutomatico() + ".");
 
-        System.out.print("Ingrese la URI de la foto (.jpg/.jpeg/.png/.webp) o Enter para omitir: ");
-        String uri = sn.nextLine().trim();
-        while (!uri.isEmpty() && !Validador.validarUriImagen(uri)) {
-            System.out.println("[ERROR]: La URI debe terminar en .jpg, .jpeg, .png o .webp y no tener espacios.");
-            System.out.print("Ingrese la URI de la foto o Enter para omitir: ");
-            uri = sn.nextLine().trim();
+        System.out.print("Ingrese la URL de la foto (.jpg/.jpeg/.png/.webp) o Enter para omitir: ");
+        String url = sn.nextLine().trim();
+        while (!url.isEmpty() && !Validador.validarUriImagen(url)) {
+            System.out.println("[ERROR]: La URL debe terminar en .jpg, .jpeg, .png o .webp y no tener espacios.");
+            System.out.print("Ingrese la URL de la foto o Enter para omitir: ");
+            url = sn.nextLine().trim();
         }
-        if (!uri.isEmpty()) prenda.setFoto(new FotoPrenda(id, uri, false));
+        if (!url.isEmpty()) prenda.agregarFoto(new FotoPrenda(id, url, false));
 
         return prenda;
     }

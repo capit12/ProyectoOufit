@@ -27,6 +27,14 @@ public class Validador {
     private static final Pattern FORMATO_IMAGEN = Pattern.compile("^(jpg|jpeg|png|webp)$", Pattern.CASE_INSENSITIVE);
     // Grupo 1 = extensión de la imagen
     private static final Pattern URI_IMAGEN = Pattern.compile("^\\S+\\.(jpg|jpeg|png|webp)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TIPO_PRENDA = Pattern.compile("^(Superior|Inferior|Calzado)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NIVEL_ABRIGO = Pattern.compile("^(Ligero|Medio|Alto)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SI_NO = Pattern.compile("^(S[ií]|No)$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern AFIRMATIVO = Pattern.compile("^S[ií]$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    // Palabras clave para clasificar automáticamente una prenda (se busca con Matcher.find())
+    private static final Pattern PALABRA_CALZADO = Pattern.compile("(zapato|zapatilla|bota|sandalia|tenis|calzado|mocas[ií]n)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern PALABRA_SUPERIOR = Pattern.compile("(camisa|camiseta|polo|blusa|chaqueta|abrigo|sudadera|buso|chompa|su[eé]ter)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern PALABRA_INFERIOR = Pattern.compile("(pantal[oó]n|jean|falda|short|bermuda|licra)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static boolean coincide(Pattern pattern, String texto) {
         if (texto == null) return false;
@@ -84,6 +92,32 @@ public class Validador {
         return coincide(FORMATO_IMAGEN, texto); }
     public static boolean validarUriImagen(String texto) {
         return coincide(URI_IMAGEN, texto);
+    }
+
+    public static boolean validarTipoPrenda(String texto) {
+        return coincide(TIPO_PRENDA, texto);
+    }
+    public static boolean validarNivelAbrigo(String texto) {
+        return coincide(NIVEL_ABRIGO, texto);
+    }
+    public static boolean validarSiNo(String texto) {
+        return coincide(SI_NO, texto);
+    }
+    /** true si el texto es "Sí"/"Si" (sin distinguir mayúsculas). */
+    public static boolean esAfirmativo(String texto) {
+        return coincide(AFIRMATIVO, texto);
+    }
+
+    /**
+     * Deduce el tipo de prenda ("Calzado", "Superior", "Inferior" u "Otro") buscando palabras clave
+     * en el texto con Matcher.find(). Se usa para la clasificación automática.
+     */
+    public static String deducirTipoPrenda(String texto) {
+        if (texto == null) return "Otro";
+        if (PALABRA_CALZADO.matcher(texto).find()) return "Calzado";
+        if (PALABRA_SUPERIOR.matcher(texto).find()) return "Superior";
+        if (PALABRA_INFERIOR.matcher(texto).find()) return "Inferior";
+        return "Otro";
     }
 
     /** Extrae la extensión (en minúsculas) de una URI de imagen usando el grupo del Matcher; null si no es válida. */

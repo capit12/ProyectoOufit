@@ -2,6 +2,7 @@ package dominio;
 
 import util.Validador;
 import java.io.Serializable;
+import java.util.Arrays;
 
 public class Prenda implements Serializable {
     private int idPrenda;
@@ -11,7 +12,7 @@ public class Prenda implements Serializable {
     private String ocasionUso;
     private String tipoClimaIdeal;
     private ClasificacionPrenda clasificacion;
-    private FotoPrenda foto;
+    private FotoPrenda[] fotos = new FotoPrenda[0]; // composición: las fotos pertenecen a la prenda
 
     public Prenda() {
         this.idPrenda = 0;
@@ -43,7 +44,6 @@ public class Prenda implements Serializable {
         return nombre;
     }
     public void setNombre(String nombre) {
-
         if(Validador.validarCaracteres(nombre)) {
             this.nombre = nombre;
         }
@@ -90,11 +90,18 @@ public class Prenda implements Serializable {
         this.clasificacion = clasificacion;
     }
 
-    public FotoPrenda getFoto() {
-        return foto;
+    public FotoPrenda[] getFotos() {
+        return fotos;
     }
-    public void setFoto(FotoPrenda foto) {
-        this.foto = foto;
+    /** Foto principal (la primera cargada) o null si la prenda no tiene fotos. */
+    public FotoPrenda getFoto() {
+        return fotos.length == 0 ? null : fotos[0];
+    }
+    public void agregarFoto(FotoPrenda foto) {
+        if (foto != null) {
+            fotos = Arrays.copyOf(fotos, fotos.length + 1);
+            fotos[fotos.length - 1] = foto;
+        }
     }
 
     //METODOS
@@ -107,6 +114,10 @@ public class Prenda implements Serializable {
     public void eliminarPrenda() {
         System.out.println("[RESULTADO]: Prenda removida permanentemente.");
     }
+    public void cambiarDisponibilidad(boolean estado) {
+        this.disponibleLimpia = estado;
+        System.out.println("[RESULTADO]: Prenda marcada como " + (estado ? "limpia y disponible." : "no disponible (sucia)."));
+    }
 
     @Override
     public String toString() {
@@ -118,7 +129,7 @@ public class Prenda implements Serializable {
                 ", ocasionUso='" + ocasionUso + '\'' +
                 ", tipoClimaIdeal='" + tipoClimaIdeal + '\'' +
                 ", clasificacion=" + clasificacion +
-                ", foto=" + foto +
+                ", fotos=" + Arrays.toString(fotos) +
                 '}';
     }
 }

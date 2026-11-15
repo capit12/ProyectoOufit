@@ -5,24 +5,24 @@ import java.io.Serializable;
 
 public class FotoPrenda implements Serializable {
     private int idFoto;
-    private String uriImagen;
+    private String urlImagen;
     private String formato;
     private boolean fondoEliminado;
 
     public FotoPrenda() {
         this.idFoto = 0;
-        this.uriImagen = "";
+        this.urlImagen = "";
         this.formato = "jpg";
         this.fondoEliminado = false;
     }
 
-    /** El formato se deduce de la extensión de la URI mediante regex. */
-    public FotoPrenda(int idFoto, String uriImagen, boolean fondoEliminado) {
+    /** El formato se deduce de la extensión de la URL mediante regex. */
+    public FotoPrenda(int idFoto, String urlImagen, boolean fondoEliminado) {
         this.idFoto = idFoto;
         this.fondoEliminado = fondoEliminado;
-        this.uriImagen = "";
+        this.urlImagen = "";
         this.formato = "jpg";
-        setUriImagen(uriImagen);
+        setUrlImagen(urlImagen);
     }
     //GETTERS Y SETTERS
     public int getIdFoto() {
@@ -32,14 +32,14 @@ public class FotoPrenda implements Serializable {
         this.idFoto = idFoto;
     }
 
-    public String getUriImagen() {
-        return uriImagen;
+    public String getUrlImagen() {
+        return urlImagen;
     }
-    /** Acepta solo URIs terminadas en jpg/jpeg/png/webp y actualiza el formato automáticamente. */
-    public void setUriImagen(String uriImagen) {
-        if (Validador.validarUriImagen(uriImagen)) {
-            this.uriImagen = uriImagen;
-            this.formato = Validador.extraerFormatoImagen(uriImagen);
+    /** Acepta solo URLs terminadas en jpg/jpeg/png/webp y actualiza el formato automáticamente. */
+    public void setUrlImagen(String urlImagen) {
+        if (Validador.validarUriImagen(urlImagen)) {
+            this.urlImagen = urlImagen;
+            this.formato = Validador.extraerFormatoImagen(urlImagen);
         }
     }
 
@@ -59,11 +59,25 @@ public class FotoPrenda implements Serializable {
         this.fondoEliminado = fondoEliminado;
     }
 
+    //METODOS
+    public void cargarFoto() {
+        System.out.println("[RESULTADO]: Foto cargada desde " + (urlImagen.isEmpty() ? "(sin URL)" : urlImagen) + ".");
+    }
+
+    /** Marca el fondo como eliminado. Devuelve false si todavía no hay una imagen cargada. */
+    public boolean quitarFondo() {
+        if (urlImagen.isEmpty()) {
+            return false;
+        }
+        fondoEliminado = true;
+        return true;
+    }
+
     @Override
     public String toString() {
         return "FotoPrenda{" +
                 "idFoto=" + idFoto +
-                ", uriImagen='" + uriImagen + '\'' +
+                ", urlImagen='" + urlImagen + '\'' +
                 ", formato='" + formato + '\'' +
                 ", fondoEliminado=" + fondoEliminado +
                 '}';

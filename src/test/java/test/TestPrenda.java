@@ -1,5 +1,6 @@
 package test;
 
+import dominio.FotoPrenda;
 import dominio.Prenda;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -118,5 +119,29 @@ public class TestPrenda {
         assertDoesNotThrow(() -> prenda.crearPrenda(), "crearPrenda no debe lanzar excepciones");
         assertDoesNotThrow(() -> prenda.actualizarPrenda(), "actualizarPrenda no debe lanzar excepciones");
         assertDoesNotThrow(() -> prenda.eliminarPrenda(), "eliminarPrenda no debe lanzar excepciones");
+    }
+
+    // Tests de métodos y relaciones del diagrama
+    @Test
+    public void testCambiarDisponibilidad() {
+        prenda.cambiarDisponibilidad(false);
+        assertFalse(prenda.isDisponibleLimpia());
+        prenda.cambiarDisponibilidad(true);
+        assertTrue(prenda.isDisponibleLimpia());
+    }
+
+    @Test
+    public void testFotosDeLaPrenda() {
+        assertTrue(prenda.getFotos().length == 0);
+        assertNull(prenda.getFoto());
+
+        FotoPrenda f1 = new FotoPrenda(1, "fotos/jean_frente.png", false);
+        FotoPrenda f2 = new FotoPrenda(2, "fotos/jean_atras.png", false);
+        prenda.agregarFoto(f1);
+        prenda.agregarFoto(f2);
+        prenda.agregarFoto(null);
+
+        assertEquals(2, prenda.getFotos().length);
+        assertSame(f1, prenda.getFoto(), "La foto principal es la primera cargada");
     }
 }

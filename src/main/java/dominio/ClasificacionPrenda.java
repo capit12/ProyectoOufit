@@ -19,7 +19,8 @@ public class ClasificacionPrenda implements Serializable {
         this.categoria = categoria;
         this.subcategoria = subcategoria;
     }
-    //GETTERS Y SETTERS
+
+    // GETTERS Y SETTERS
     public int getIdClasificacion() {
         return idClasificacion;
     }
@@ -45,6 +46,22 @@ public class ClasificacionPrenda implements Serializable {
         }
     }
 
+    // METODOS
+    public String clasificarAutomatico() {
+        return Validador.deducirTipoPrenda(categoria + " " + subcategoria);
+    }
+
+    public void asignarCategoria(String categoria) {
+        if (Validador.validarCaracteres(categoria)) {
+            this.categoria = categoria;
+            System.out.println("[RESULTADO]: Categoría asignada: " + categoria + ".");
+        } else {
+            System.out.println("[ERROR]: Categoría inválida, use solo letras y espacios.");
+        }
+    }
+
     @Override
-    public String toString() { return categoria + " / " + subcategoria; }
+    public String toString() {
+        return categoria + " / " + subcategoria;
+    }
 }

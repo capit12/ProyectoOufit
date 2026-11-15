@@ -126,4 +126,38 @@ public class TestValidador {
         assertFalse(Validador.esRegexValido(null));
         assertFalse(Validador.esRegexValido(""));
     }
+
+    @Test
+    public void testValidarTipoPrenda() {
+        assertTrue(Validador.validarTipoPrenda("Superior"));
+        assertTrue(Validador.validarTipoPrenda("calzado"));
+        assertFalse(Validador.validarTipoPrenda("Sombrero"));
+        assertFalse(Validador.validarTipoPrenda(null));
+    }
+
+    @Test
+    public void testValidarNivelAbrigo() {
+        assertTrue(Validador.validarNivelAbrigo("Ligero"));
+        assertTrue(Validador.validarNivelAbrigo("ALTO"));
+        assertFalse(Validador.validarNivelAbrigo("Extremo"));
+    }
+
+    @Test
+    public void testValidarSiNoYAfirmativo() {
+        assertTrue(Validador.validarSiNo("Sí"));
+        assertTrue(Validador.validarSiNo("si"));
+        assertTrue(Validador.validarSiNo("No"));
+        assertFalse(Validador.validarSiNo("Tal vez"));
+        assertTrue(Validador.esAfirmativo("SÍ"));
+        assertFalse(Validador.esAfirmativo("No"));
+    }
+
+    @Test
+    public void testDeducirTipoPrenda() {
+        assertEquals("Superior", Validador.deducirTipoPrenda("Camiseta manga corta"));
+        assertEquals("Inferior", Validador.deducirTipoPrenda("Pantalón de tela"));
+        assertEquals("Calzado", Validador.deducirTipoPrenda("Zapatos formales"));
+        assertEquals("Otro", Validador.deducirTipoPrenda("Bufanda"));
+        assertEquals("Otro", Validador.deducirTipoPrenda(null));
+    }
 }

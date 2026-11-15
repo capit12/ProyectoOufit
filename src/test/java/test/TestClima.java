@@ -1,5 +1,7 @@
 package test;
 
+import java.time.LocalDate;
+import dominio.ClasificacionPrenda;
 import dominio.Clima;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -81,5 +83,58 @@ public class TestClima {
     public void testConsultarPronostico() {
         // Verificamos que el metodo de consola se ejecute sin errores (no lance excepciones)
         assertDoesNotThrow(() -> clima.consultarPronostico());
+    }
+
+    // Tests de atributos y métodos del diagrama
+    @Test
+    public void testSensacionTermicaSeCalculaConLaTemperatura() {
+        assertEquals("Templado", clima.getSensacionTermica()); // 12.5 °C
+        clima.setTemperatura(5.0);
+        assertEquals("Frío", clima.getSensacionTermica());
+        clima.setTemperatura(30.0);
+        assertEquals("Cálido", clima.getSensacionTermica());
+    }
+
+    @Test
+    public void testSetSensacionTermica() {
+        clima.setSensacionTermica("Frío");
+        assertEquals("Frío", clima.getSensacionTermica());
+
+        clima.setSensacionTermica("Helado"); // no pertenece al catálogo
+        assertEquals("Frío", clima.getSensacionTermica());
+    }
+
+    @Test
+    public void testFechaRegistro() {
+        assertNotNull(clima.getFechaRegistro());
+        LocalDate fecha = LocalDate.of(2026, 11, 14);
+        clima.setFechaRegistro(fecha);
+        assertEquals(fecha, clima.getFechaRegistro());
+
+        clima.setFechaRegistro(null);
+        assertEquals(fecha, clima.getFechaRegistro(), "Una fecha nula no debe reemplazar la anterior");
+    }
+
+    @Test
+    public void testClasificacionesSugeridas() {
+        assertTrue(clima.getClasificacionesSugeridas().length == 0);
+        clima.agregarClasificacionSugerida(new ClasificacionPrenda(1, "Chaqueta", "Impermeable"));
+        clima.agregarClasificacionSugerida(null);
+        assertEquals(1, clima.getClasificacionesSugeridas().length);
+    }
+
+    @Test
+    public void testObtenerClimaRegistrado() {
+        String texto = clima.obtenerClimaRegistrado();
+        assertTrue(texto.contains("Lluvia"));
+        assertTrue(texto.contains("12.5"));
+        assertTrue(texto.contains("Templado"));
+    }
+
+    @Test
+    public void testMetodosDeRegistroNoFallan() {
+        assertDoesNotThrow(() -> clima.registrarClima());
+        assertDoesNotThrow(() -> clima.actualizarClima());
+        assertDoesNotThrow(() -> clima.eliminarClima());
     }
 }

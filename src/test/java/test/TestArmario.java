@@ -1,11 +1,12 @@
 package test;
 
+import dominio.Calzado;
+import dominio.PrendaInferior;
+import dominio.PrendaSuperior;
 import dominio.Armario;
 import dominio.Prenda;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import java.util.ArrayList;
-import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TestArmario {
@@ -67,12 +68,11 @@ public class TestArmario {
 
     @Test
     public void testSetPrendas() {
-        List<Prenda> nuevaLista = new ArrayList<>();
-        nuevaLista.add(prenda1);
+        Prenda[] nuevaLista = {prenda1};
 
         armario.setPrendas(nuevaLista);
 
-        assertEquals(1, armario.getPrendas().size());
+        assertEquals(1, armario.getPrendas().length);
         assertEquals(1, armario.getTotalPrendas(), "El total de prendas debe actualizarse al usar setPrendas");
     }
 
@@ -82,7 +82,7 @@ public class TestArmario {
         Prenda prenda4 = new Prenda(4, "Chaqueta", "Gris", true, "Casual", "Frío");
         armario.agregarPrenda(prenda4);
 
-        assertEquals(4, armario.getPrendas().size());
+        assertEquals(4, armario.getPrendas().length);
         assertEquals(4, armario.getTotalPrendas());
     }
 
@@ -92,7 +92,7 @@ public class TestArmario {
         Prenda eliminada = armario.eliminarPrenda(0);
 
         assertEquals("Camisa", eliminada.getNombre());
-        assertEquals(2, armario.getPrendas().size());
+        assertEquals(2, armario.getPrendas().length);
         assertEquals(2, armario.getTotalPrendas());
     }
 
@@ -111,28 +111,65 @@ public class TestArmario {
     @Test
     public void testBuscarPrendasPorPatronColor() {
         // Debe encontrar "Azul" o "Negro"
-        List<Prenda> resultados = armario.buscarPrendasPorPatron("azul|negro");
-        assertEquals(2, resultados.size());
+        Prenda[] resultados = armario.buscarPrendasPorPatron("azul|negro");
+        assertEquals(2, resultados.length);
     }
 
     @Test
     public void testBuscarPrendasPorPatronNombre() {
         // Busca  palabras que empiecen por "ca" (Camisa, Camiseta)
-        List<Prenda> resultados = armario.buscarPrendasPorPatron("^ca.*");
-        assertEquals(2, resultados.size());
+        Prenda[] resultados = armario.buscarPrendasPorPatron("^ca.*");
+        assertEquals(2, resultados.length);
     }
 
     @Test
     public void testBuscarPrendasPorPatronSinResultados() {
-        List<Prenda> resultados = armario.buscarPrendasPorPatron("Rojo");
-        assertEquals(0, resultados.size());
+        Prenda[] resultados = armario.buscarPrendasPorPatron("Rojo");
+        assertEquals(0, resultados.length);
     }
 
     @Test
     public void testBuscarPrendasPorPatronInvalido() {
         // Un patrón regex mal formado como "[" debería ser manejado por el Validador
         // y devolver 0 coincidencias en lugar de romper el programa.
-        List<Prenda> resultados = armario.buscarPrendasPorPatron("[");
-        assertEquals(0, resultados.size());
+        Prenda[] resultados = armario.buscarPrendasPorPatron("[");
+        assertEquals(0, resultados.length);
+    }
+
+    // Métodos del diagrama: consultarInventario y analizarFaltantes
+    @Test
+    public void testBuscarPrendaPorId() {
+        assertSame(prenda2, armario.buscarPrendaPorId(2));
+        assertNull(armario.buscarPrendaPorId(99));
+    }
+
+    @Test
+    public void testConsultarInventario() {
+        String inventario = armario.consultarInventario();
+        assertTrue(inventario.contains("Total de prendas: 3"));
+        assertTrue(inventario.contains("Camisa"));
+        assertTrue(inventario.contains("Jean"));
+    }
+
+    @Test
+    public void testConsultarInventarioVacio() {
+        assertTrue(new Armario().consultarInventario().contains("Armario vacío"));
+    }
+
+    @Test
+    public void testAnalizarFaltantesArmarioVacio() {
+        String resultado = new Armario().analizarFaltantes();
+        assertTrue(resultado.contains("prenda superior"));
+        assertTrue(resultado.contains("prenda inferior"));
+        assertTrue(resultado.contains("calzado"));
+    }
+
+    @Test
+    public void testAnalizarFaltantesArmarioCompleto() {
+        Armario completo = new Armario(5, "Completo");
+        completo.agregarPrenda(new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Medio"));
+        completo.agregarPrenda(new PrendaInferior(2, "Pantalon", "Negro", true, "Casual", "Templado", "Recto", "Largo"));
+        completo.agregarPrenda(new Calzado(3, "Zapatilla", "Blanco", true, "Deporte", "Templado", "Goma", false));
+        assertEquals("No faltan prendas esenciales en el armario.", completo.analizarFaltantes());
     }
 }

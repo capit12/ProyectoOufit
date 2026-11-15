@@ -100,4 +100,12 @@ public class TestPerfilUsuario {
         assertDoesNotThrow(() -> perfil.actualizarPerfil(), "actualizarPerfil no debe fallar");
         assertDoesNotThrow(() -> perfil.guardarPreferencias(), "guardarPreferencias no debe fallar");
     }
+
+    // Composición Perfil - Armario del diagrama
+    @Test
+    public void testPerfilTieneSuArmario() {
+        assertNotNull(perfil.getArmario());
+        assertTrue(perfil.getArmario().estaVacio());
+        assertNotNull(new PerfilUsuario().getArmario());
+    }
 }

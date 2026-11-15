@@ -7,12 +7,14 @@ public class PerfilUsuario {
     private String estiloPreferido;
     private String talla;
     private String ciudadUbicacion;
+    private Armario armario; // composición: el armario nace y muere con el perfil
 
     public PerfilUsuario() {
         this.idPerfil = 0;
         this.estiloPreferido = "Casual";
         this.talla = "M";
         this.ciudadUbicacion = "Quito";
+        this.armario = new Armario();
     }
 
     public PerfilUsuario(int idPerfil, String estiloPreferido, String talla, String ciudadUbicacion) {
@@ -20,6 +22,7 @@ public class PerfilUsuario {
         this.estiloPreferido = estiloPreferido;
         this.talla = talla;
         this.ciudadUbicacion = ciudadUbicacion;
+        this.armario = new Armario(idPerfil, "Mi Armario");
     }
 
     //GETEERS Y SETTERS
@@ -55,6 +58,10 @@ public class PerfilUsuario {
         if(Validador.validarCaracteres(ciudadUbicacion)) {
             this.ciudadUbicacion = ciudadUbicacion;
         }
+    }
+
+    public Armario getArmario() {
+        return armario;
     }
 
     //METODOS

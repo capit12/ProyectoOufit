@@ -1,5 +1,6 @@
 package test;
 
+import dominio.Outfit;
 import dominio.Actividad;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -99,5 +100,14 @@ public class TestActividad {
         assertDoesNotThrow(() -> actividad.registrarActividad(), "registrarActividad no debe fallar");
         assertDoesNotThrow(() -> actividad.modificarActividad(), "modificarActividad no debe fallar");
         assertDoesNotThrow(() -> actividad.eliminarActividad(), "eliminarActividad no debe fallar");
+    }
+
+    // Relación Actividad - Outfit del diagrama
+    @Test
+    public void testAgregarOutfit() {
+        assertTrue(actividad.getOutfits().length == 0);
+        actividad.agregarOutfit(new Outfit());
+        actividad.agregarOutfit(null);
+        assertEquals(1, actividad.getOutfits().length);
     }
 }

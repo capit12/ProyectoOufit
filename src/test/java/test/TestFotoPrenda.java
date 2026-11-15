@@ -22,7 +22,7 @@ public class TestFotoPrenda {
         FotoPrenda fDefecto = new FotoPrenda();
 
         assertEquals(0, fDefecto.getIdFoto());
-        assertEquals("", fDefecto.getUriImagen());
+        assertEquals("", fDefecto.getUrlImagen());
         assertEquals("jpg", fDefecto.getFormato(), "El formato por defecto debería ser jpg");
         assertFalse(fDefecto.isFondoEliminado());
     }
@@ -30,7 +30,7 @@ public class TestFotoPrenda {
     @Test
     public void testConstructorParametrizado() {
         assertEquals(1, foto.getIdFoto());
-        assertEquals("fotos/camisa_azul.png", foto.getUriImagen());
+        assertEquals("fotos/camisa_azul.png", foto.getUrlImagen());
         // Verificamos la deducción automática del formato
         assertEquals("png", foto.getFormato(), "El formato debió extraerse automáticamente de la URI");
         assertTrue(foto.isFondoEliminado());
@@ -50,11 +50,11 @@ public class TestFotoPrenda {
     }
 
     @Test
-    public void testSetUriImagenValida() {
+    public void testSetUrlImagenValida() {
         // Probamos enviando una nueva URI con otra extensión (incluso en mayúsculas)
-        foto.setUriImagen("archivos/pantalon.WEBP");
+        foto.setUrlImagen("archivos/pantalon.WEBP");
 
-        assertEquals("archivos/pantalon.WEBP", foto.getUriImagen());
+        assertEquals("archivos/pantalon.WEBP", foto.getUrlImagen());
         assertEquals("webp", foto.getFormato(), "El formato debió actualizarse a webp (en minúsculas)");
     }
 
@@ -67,14 +67,14 @@ public class TestFotoPrenda {
 
     // Tests de Validadores (Caminos Tristes)
     @Test
-    public void testSetUriImagenInvalida() {
-        String uriAntes = foto.getUriImagen();
+    public void testSetUrlImagenInvalida() {
+        String urlAntes = foto.getUrlImagen();
         String formatoAntes = foto.getFormato();
 
         // Intentamos pasar un PDF (no es imagen permitida en tu sistema)
-        foto.setUriImagen("documentos/manual.pdf");
+        foto.setUrlImagen("documentos/manual.pdf");
 
-        assertEquals(uriAntes, foto.getUriImagen(), "La URI no debió cambiar porque es inválida");
+        assertEquals(urlAntes, foto.getUrlImagen(), "La URI no debió cambiar porque es inválida");
         assertEquals(formatoAntes, foto.getFormato(), "El formato tampoco debió verse afectado");
     }
 
@@ -86,5 +86,25 @@ public class TestFotoPrenda {
         foto.setFormato("gif");
 
         assertEquals(formatoAntes, foto.getFormato(), "El formato no debió cambiar si no es jpg/jpeg/png/webp");
+    }
+
+    // Tests de Métodos del diagrama
+    @Test
+    public void testQuitarFondoConImagen() {
+        assertTrue(foto.quitarFondo(), "Con una imagen cargada debe poder quitarse el fondo");
+        assertTrue(foto.isFondoEliminado());
+    }
+
+    @Test
+    public void testQuitarFondoSinImagen() {
+        FotoPrenda vacia = new FotoPrenda();
+        assertFalse(vacia.quitarFondo(), "Sin imagen no hay fondo que quitar");
+        assertFalse(vacia.isFondoEliminado());
+    }
+
+    @Test
+    public void testCargarFotoNoFalla() {
+        assertDoesNotThrow(() -> foto.cargarFoto());
+        assertDoesNotThrow(() -> new FotoPrenda().cargarFoto());
     }
 }

@@ -79,4 +79,22 @@ public class TestClasificacionPrenda {
         String resultadoEsperado = "Camisa / Manga Larga";
         assertEquals(resultadoEsperado, clasificacion.toString());
     }
+
+    // Tests de Métodos del diagrama
+    @Test
+    public void testClasificarAutomatico() {
+        assertEquals("Superior", clasificacion.clasificarAutomatico()); // Camisa / Manga Larga
+        assertEquals("Inferior", new ClasificacionPrenda(2, "Pantalon", "Jean").clasificarAutomatico());
+        assertEquals("Calzado", new ClasificacionPrenda(3, "Zapatilla", "Deportiva").clasificarAutomatico());
+        assertEquals("Otro", new ClasificacionPrenda(4, "Bufanda", "Lana").clasificarAutomatico());
+    }
+
+    @Test
+    public void testAsignarCategoria() {
+        clasificacion.asignarCategoria("Chaqueta");
+        assertEquals("Chaqueta", clasificacion.getCategoria());
+
+        clasificacion.asignarCategoria("Chaqueta 2"); // contiene números
+        assertEquals("Chaqueta", clasificacion.getCategoria(), "La categoría inválida no debe asignarse");
+    }
 }
