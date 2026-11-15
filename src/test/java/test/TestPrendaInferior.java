@@ -46,6 +46,21 @@ public class TestPrendaInferior {
     }
 
     @Test
+    public void testValidacionesNulosEIdNegativo() {
+        int idAntes = pantalon.getIdPrenda();
+        String corteAntes = pantalon.getCorte();
+        String largoAntes = pantalon.getLargo();
+
+        pantalon.setIdPrenda(-1);
+        pantalon.setCorte(null);
+        pantalon.setLargo(null);
+
+        assertEquals(idAntes, pantalon.getIdPrenda(), "No debe aceptar IDs negativos");
+        assertEquals(corteAntes, pantalon.getCorte(), "El corte no debe cambiar con null");
+        assertEquals(largoAntes, pantalon.getLargo(), "El largo no debe cambiar con null");
+    }
+
+    @Test
     public void testVerificarCombinacionSuperiorValida() {
         PrendaSuperior camisa = new PrendaSuperior(2, "Camisa", "Blanco", true, "oficina", "Templado", "Larga", "Ligero");
         assertTrue(pantalon.verificarCombinacionSuperior(camisa));

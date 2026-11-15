@@ -15,7 +15,7 @@ public class TestGestorOutfit {
     @BeforeEach
     public void setUp() {
         usuario = new Usuario(1, "Pablo", "pablo@uce.edu.ec", "1234");
-        usuario.setPerfil(new PerfilUsuario(1, "Formal", "M", "Quito"));
+        usuario.setPerfil(new PerfilUsuario(1, "Formal", "M"));
         armario = usuario.getPerfil().getArmario();
 
         armario.agregarPrenda(new PrendaSuperior(1, "Camisa", "Blanco", true, "Oficina", "Templado", "Larga", "Ligero"));
@@ -36,7 +36,7 @@ public class TestGestorOutfit {
         assertEquals("Casual", g.getCriterioOcasion());
         assertFalse(g.isSugerenciaValida());
         assertNull(g.getUsuario());
-        assertTrue(g.getOutfits().length == 0);
+        assertEquals(0, g.getOutfits().length);
     }
 
     @Test
@@ -48,11 +48,16 @@ public class TestGestorOutfit {
     }
 
     @Test
-    public void testSetCriteriosInvalidos() {
+    public void testSetCriteriosInvalidosYNulos() {
         gestor.setCriterioClima("Nieve");
         gestor.setCriterioOcasion("Fiesta");
+        gestor.setCriterioClima(null);
+        gestor.setCriterioOcasion(null);
+        gestor.setUsuario(null);
+
         assertEquals("Templado", gestor.getCriterioClima());
         assertEquals("Casual", gestor.getCriterioOcasion());
+        assertSame(usuario, gestor.getUsuario(), "setUsuario(null) no debe borrar el usuario asignado");
     }
 
     // Relaciones con Clima y Actividad
@@ -137,7 +142,7 @@ public class TestGestorOutfit {
         Actividad gimnasio = new Actividad(2, "Gimnasio", "18:00", "Deporte");
         assertNull(gestor.generarOutfit(gimnasio));
         assertFalse(gestor.isSugerenciaValida());
-        assertTrue(gestor.getOutfits().length == 0);
+        assertEquals(0, gestor.getOutfits().length);
     }
 
     @Test

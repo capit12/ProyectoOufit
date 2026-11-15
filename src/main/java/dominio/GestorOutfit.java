@@ -29,22 +29,24 @@ public class GestorOutfit {
         this.usuario = usuario;
     }
 
-    //GETTERS Y SETTERS
+    // GETTERS Y SETTERS
     public String getCriterioClima() {
         return criterioClima;
     }
+
     public void setCriterioClima(String criterioClima) {
-        if (Validador.validarClimaIdeal(criterioClima)) {
-            this.criterioClima = criterioClima;
+        if (criterioClima != null && Validador.validarClimaIdeal(criterioClima)) {
+            this.criterioClima = criterioClima.trim();
         }
     }
 
     public String getCriterioOcasion() {
         return criterioOcasion;
     }
+
     public void setCriterioOcasion(String criterioOcasion) {
-        if (Validador.validarOcasion(criterioOcasion)) {
-            this.criterioOcasion = criterioOcasion;
+        if (criterioOcasion != null && Validador.validarOcasion(criterioOcasion)) {
+            this.criterioOcasion = criterioOcasion.trim();
         }
     }
 
@@ -52,9 +54,14 @@ public class GestorOutfit {
         return sugerenciaValida;
     }
 
+    public void setSugerenciaValida(boolean sugerenciaValida) {
+        this.sugerenciaValida = sugerenciaValida;
+    }
+
     public Usuario getUsuario() {
         return usuario;
     }
+
     public void setUsuario(Usuario usuario) {
         this.usuario = usuario;
     }
@@ -62,11 +69,31 @@ public class GestorOutfit {
     public Clima[] getClimas() {
         return climas;
     }
+
+    public void setClimas(Clima[] climas) {
+        if (climas != null) {
+            this.climas = Arrays.copyOf(climas, climas.length);
+        }
+    }
+
     public Actividad[] getActividades() {
         return actividades;
     }
+
+    public void setActividades(Actividad[] actividades) {
+        if (actividades != null) {
+            this.actividades = Arrays.copyOf(actividades, actividades.length);
+        }
+    }
+
     public Outfit[] getOutfits() {
         return outfits;
+    }
+
+    public void setOutfits(Outfit[] outfits) {
+        if (outfits != null) {
+            this.outfits = Arrays.copyOf(outfits, outfits.length);
+        }
     }
 
     /** Agrega un clima y adopta su sensación térmica como criterio de filtrado. */
@@ -74,9 +101,12 @@ public class GestorOutfit {
         if (clima != null) {
             climas = Arrays.copyOf(climas, climas.length + 1);
             climas[climas.length - 1] = clima;
-            criterioClima = clima.getSensacionTermica();
+            if (clima.getSensacionTermica() != null) {
+                criterioClima = clima.getSensacionTermica();
+            }
         }
     }
+
     public void agregarActividad(Actividad actividad) {
         if (actividad != null) {
             actividades = Arrays.copyOf(actividades, actividades.length + 1);
@@ -88,17 +118,19 @@ public class GestorOutfit {
     public Clima getClimaActual() {
         return climas.length == 0 ? null : climas[climas.length - 1];
     }
+
     /** Último outfit generado o null. */
     public Outfit getUltimoOutfit() {
         return outfits.length == 0 ? null : outfits[outfits.length - 1];
     }
 
-    //METODOS
+    // MÉTODOS
     private Prenda[] prendasDelArmario() {
         if (usuario == null || usuario.getPerfil() == null || usuario.getPerfil().getArmario() == null) {
             return new Prenda[0];
         }
-        return usuario.getPerfil().getArmario().getPrendas();
+        Prenda[] prendas = usuario.getPerfil().getArmario().getPrendas();
+        return (prendas != null) ? prendas : new Prenda[0];
     }
 
     /** Minúsculas y sin tildes, para comparar "Frío" con "frio". */
@@ -109,7 +141,7 @@ public class GestorOutfit {
 
     private static Prenda primeraDeTipo(Prenda[] lista, Class<? extends Prenda> tipo) {
         for (Prenda p : lista) {
-            if (tipo.isInstance(p)) return p;
+            if (p != null && tipo.isInstance(p)) return p;
         }
         return null;
     }
@@ -118,7 +150,7 @@ public class GestorOutfit {
     public Prenda[] prendasPorClima() {
         Prenda[] resultado = new Prenda[0];
         for (Prenda p : prendasDelArmario()) {
-            if (p.isDisponibleLimpia() && normalizar(p.getTipoClimaIdeal()).equals(normalizar(criterioClima))) {
+            if (p != null && p.isDisponibleLimpia() && normalizar(p.getTipoClimaIdeal()).equals(normalizar(criterioClima))) {
                 resultado = Arrays.copyOf(resultado, resultado.length + 1);
                 resultado[resultado.length - 1] = p;
             }
@@ -133,7 +165,7 @@ public class GestorOutfit {
         }
         StringBuilder sb = new StringBuilder("Prendas para clima " + criterioClima + ":");
         for (Prenda p : filtradas) {
-            sb.append("\n- ID: ").append(p.getIdPrenda()).append(" | ").append(p.getNombre())
+            sb.append("\nID: ").append(p.getIdPrenda()).append(" | ").append(p.getNombre())
                     .append(" (").append(p.getColor()).append(") | ").append(p.getClass().getSimpleName());
         }
         return sb.toString();
@@ -150,9 +182,11 @@ public class GestorOutfit {
             System.out.println("[ERROR]: Se necesita una actividad para generar el outfit.");
             return null;
         }
-        criterioOcasion = actividad.getTipoOcasion();
+        if (actividad.getTipoOcasion() != null) {
+            criterioOcasion = actividad.getTipoOcasion();
+        }
         Clima clima = getClimaActual();
-        if (clima != null) {
+        if (clima != null && clima.getSensacionTermica() != null) {
             criterioClima = clima.getSensacionTermica();
         }
         boolean lluvia = clima != null && clima.verificarLluvia();
@@ -165,7 +199,7 @@ public class GestorOutfit {
             }
         }
 
-        Outfit outfit = new Outfit(outfits.length + 1, LocalDate.now(), actividad.getTipoOcasion(), 5);
+        Outfit outfit = new Outfit(outfits.length + 1, LocalDate.now(), criterioOcasion, 5);
         outfit.agregarPrenda(primeraDeTipo(candidatas, PrendaSuperior.class));
         outfit.agregarPrenda(primeraDeTipo(candidatas, PrendaInferior.class));
 

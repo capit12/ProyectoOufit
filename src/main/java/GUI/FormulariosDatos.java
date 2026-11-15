@@ -40,13 +40,17 @@ public class FormulariosDatos {
                 Validador::validarEstilo, "Elija Casual o Formal.");
         String talla = leerValidado("Ingrese su Talla de Ropa (XS/S/M/L/XL): ",
                 Validador::validarTalla, "Talla inválida.");
-        String ciudad = leerValidado("Ingrese su Ciudad de Ubicación Actual: ",
-                Validador::validarCaracteres, "Use solo letras y espacios.");
 
-        PerfilUsuario perfil = new PerfilUsuario(201, estilo, talla.toUpperCase(), ciudad);
+        PerfilUsuario perfil = new PerfilUsuario(201, estilo, talla.toUpperCase());
         nuevoUsuario.setPerfil(perfil);
 
         return nuevoUsuario;
+    }
+
+    public static void formularioGestionarClima(Clima clima) {
+        if (clima != null) {
+            clima.ingresarClimaManual(sn);
+        }
     }
 
     public static Prenda formularioGestionarPrenda() {

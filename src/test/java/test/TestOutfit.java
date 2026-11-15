@@ -29,7 +29,7 @@ public class TestOutfit {
         assertNotNull(oDefecto.getFechaSugerencia());
         assertEquals("Casual", oDefecto.getOcasionEvento());
         assertEquals(5, oDefecto.getValoracion());
-        assertTrue(oDefecto.getPrendas().length == 0);
+        assertEquals(0, oDefecto.getPrendas().length);
     }
 
     @Test
@@ -65,12 +65,31 @@ public class TestOutfit {
 
         outfit.setOcasionEvento("Fiesta"); // no está en el catálogo
         assertEquals("Deporte", outfit.getOcasionEvento());
+
+        outfit.setOcasionEvento(null);
+        assertEquals("Deporte", outfit.getOcasionEvento());
     }
 
     @Test
     public void testSetValoracion() {
         outfit.setValoracion(3);
         assertEquals(3, outfit.getValoracion());
+    }
+
+    @Test
+    public void testValidacionesRangosYNulos() {
+        int idAntes = outfit.getIdOutfit();
+        int valAntes = outfit.getValoracion();
+
+        outfit.setIdOutfit(-5);
+        outfit.setValoracion(0);
+        outfit.setValoracion(6);
+        outfit.valorarOutfit(10);
+        outfit.setPrendas(null);
+
+        assertEquals(idAntes, outfit.getIdOutfit(), "No debe aceptar IDs negativos");
+        assertEquals(valAntes, outfit.getValoracion(), "La valoración debe mantenerse entre 1 y 5");
+        assertNotNull(outfit.getPrendas());
     }
 
     // Agregación Outfit - Prenda

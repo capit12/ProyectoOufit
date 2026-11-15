@@ -50,6 +50,21 @@ public class TestPrendaSuperior {
     }
 
     @Test
+    public void testValidacionesNulosEIdNegativo() {
+        int idAntes = chaqueta.getIdPrenda();
+        String mangaAntes = chaqueta.getTipoManga();
+        String abrigoAntes = chaqueta.getNivelAbrigo();
+
+        chaqueta.setIdPrenda(-1);
+        chaqueta.setTipoManga(null);
+        chaqueta.setNivelAbrigo(null);
+
+        assertEquals(idAntes, chaqueta.getIdPrenda(), "No debe aceptar IDs negativos");
+        assertEquals(mangaAntes, chaqueta.getTipoManga(), "El tipo de manga no debe cambiar con null");
+        assertEquals(abrigoAntes, chaqueta.getNivelAbrigo(), "El nivel de abrigo no debe cambiar con null");
+    }
+
+    @Test
     public void testEvaluarCapas() {
         assertTrue(chaqueta.evaluarCapas()); // Alto
         chaqueta.setNivelAbrigo("Medio");

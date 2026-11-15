@@ -23,8 +23,9 @@ public class Calzado extends Prenda {
     public String getTipoSuela() {
         return tipoSuela;
     }
+
     public void setTipoSuela(String tipoSuela) {
-        if (Validador.validarCaracteres(tipoSuela)) {
+        if (tipoSuela != null && Validador.validarCaracteres(tipoSuela)) {
             this.tipoSuela = tipoSuela;
         }
     }

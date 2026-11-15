@@ -1,8 +1,7 @@
 package test;
-
+import dominio.Usuario;
 import dominio.Clima;
 import dominio.Actividad;
-import dominio.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;

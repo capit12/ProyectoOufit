@@ -65,7 +65,22 @@ public class TestFotoPrenda {
         assertEquals("jpeg", foto.getFormato());
     }
 
-    // Tests de Validadores (Caminos Tristes)
+    // Tests de Validadores (Caminos Tristes y Nulos)
+    @Test
+    public void testValidacionesNulosEIdNegativo() {
+        int idAntes = foto.getIdFoto();
+        String urlAntes = foto.getUrlImagen();
+        String formatoAntes = foto.getFormato();
+
+        foto.setIdFoto(-3);
+        foto.setUrlImagen(null);
+        foto.setFormato(null);
+
+        assertEquals(idAntes, foto.getIdFoto(), "No debe aceptar IDs negativos");
+        assertEquals(urlAntes, foto.getUrlImagen(), "La URI no debe cambiar con null");
+        assertEquals(formatoAntes, foto.getFormato(), "El formato no debe cambiar con null");
+    }
+
     @Test
     public void testSetUrlImagenInvalida() {
         String urlAntes = foto.getUrlImagen();

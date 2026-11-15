@@ -16,7 +16,7 @@ public class TestPrenda {
         prenda = new Prenda(1, "Jean", "Azul", true, "Casual", "Templado");
     }
 
-    //Tests de Constructores
+    // Tests de Constructores
     @Test
     public void testConstructorDefecto() {
         Prenda pDefecto = new Prenda();
@@ -41,7 +41,7 @@ public class TestPrenda {
         assertEquals("Templado", prenda.getTipoClimaIdeal());
     }
 
-    //  Tests de Setters (Caminos Felices)
+    // Tests de Setters (Caminos Felices)
     @Test
     public void testSetNombreValido() {
         prenda.setNombre("Camiseta Polo");
@@ -72,15 +72,36 @@ public class TestPrenda {
         assertFalse(prenda.isDisponibleLimpia());
     }
 
-    // Tests de Validadores (Caminos Tristes)
-    /* En la clase Prenda, si la validación falla (ej. Validador.validarCaracteres(nombre) es false),
-    la variable simplemente no se actualiza y conserva el valor anterior. */
+    // Tests de Validadores (Caminos Tristes y Nulos)
+    @Test
+    public void testValidacionesNulosEIdNegativo() {
+        int idAntes = prenda.getIdPrenda();
+        String nombreAntes = prenda.getNombre();
+        String colorAntes = prenda.getColor();
+        String ocasionAntes = prenda.getOcasionUso();
+        String climaAntes = prenda.getTipoClimaIdeal();
+
+        prenda.setIdPrenda(-1);
+        prenda.setNombre(null);
+        prenda.setColor(null);
+        prenda.setOcasionUso(null);
+        prenda.setTipoClimaIdeal(null);
+        prenda.setClasificacion(null);
+        prenda.setFotos(null);
+
+        assertEquals(idAntes, prenda.getIdPrenda(), "No debe aceptar IDs negativos");
+        assertEquals(nombreAntes, prenda.getNombre(), "El nombre no debe cambiar con null");
+        assertEquals(colorAntes, prenda.getColor(), "El color no debe cambiar con null");
+        assertEquals(ocasionAntes, prenda.getOcasionUso(), "La ocasión no debe cambiar con null");
+        assertEquals(climaAntes, prenda.getTipoClimaIdeal(), "El clima ideal no debe cambiar con null");
+        assertNull(prenda.getClasificacion());
+        assertNotNull(prenda.getFotos());
+    }
 
     @Test
     public void testSetNombreInvalido() {
         String nombreAntes = prenda.getNombre(); // "Jean"
 
-        // Asumiendo que el Validador rechaza números
         prenda.setNombre("Jean 123");
         assertEquals(nombreAntes, prenda.getNombre(), "El nombre no debió cambiar si contiene números");
     }
@@ -89,7 +110,6 @@ public class TestPrenda {
     public void testSetColorInvalido() {
         String colorAntes = prenda.getColor(); // "Azul"
 
-        // Asumiendo que el Validador rechaza caracteres especiales
         prenda.setColor("Azul@");
         assertEquals(colorAntes, prenda.getColor(), "El color no debió cambiar si contiene caracteres especiales");
     }
@@ -98,7 +118,6 @@ public class TestPrenda {
     public void testSetOcasionUsoInvalida() {
         String ocasionAntes = prenda.getOcasionUso(); // "Casual"
 
-        // Ocasión no contemplada en el Validador
         prenda.setOcasionUso("Fiesta");
         assertEquals(ocasionAntes, prenda.getOcasionUso(), "La ocasión no debió cambiar si no está en el catálogo");
     }
@@ -107,7 +126,6 @@ public class TestPrenda {
     public void testSetTipoClimaIdealInvalido() {
         String climaAntes = prenda.getTipoClimaIdeal(); // "Templado"
 
-        // Clima no contemplado en el Validador
         prenda.setTipoClimaIdeal("Nieve");
         assertEquals(climaAntes, prenda.getTipoClimaIdeal(), "El clima no debió cambiar si no está en el catálogo");
     }
@@ -115,7 +133,6 @@ public class TestPrenda {
     // Tests de Métodos de Acción
     @Test
     public void testMetodosConsolaNoFallan() {
-        // Para metodos que solo imprimen en consola, verificamos que no rompan el programa
         assertDoesNotThrow(() -> prenda.crearPrenda(), "crearPrenda no debe lanzar excepciones");
         assertDoesNotThrow(() -> prenda.actualizarPrenda(), "actualizarPrenda no debe lanzar excepciones");
         assertDoesNotThrow(() -> prenda.eliminarPrenda(), "eliminarPrenda no debe lanzar excepciones");
@@ -132,7 +149,7 @@ public class TestPrenda {
 
     @Test
     public void testFotosDeLaPrenda() {
-        assertTrue(prenda.getFotos().length == 0);
+        assertEquals(0, prenda.getFotos().length);
         assertNull(prenda.getFoto());
 
         FotoPrenda f1 = new FotoPrenda(1, "fotos/jean_frente.png", false);

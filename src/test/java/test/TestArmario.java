@@ -76,6 +76,22 @@ public class TestArmario {
         assertEquals(1, armario.getTotalPrendas(), "El total de prendas debe actualizarse al usar setPrendas");
     }
 
+    @Test
+    public void testValidacionesNulosEIdNegativo() {
+        int idAntes = armario.getIdArmario();
+        String nombreAntes = armario.getNombreArmario();
+        int totalAntes = armario.getTotalPrendas();
+
+        armario.setIdArmario(-5);
+        armario.setNombreArmario(null);
+        armario.setPrendas(null);
+        armario.agregarPrenda(null);
+
+        assertEquals(idAntes, armario.getIdArmario(), "El ID no debe aceptar negativos");
+        assertEquals(nombreAntes, armario.getNombreArmario(), "El nombre no debe cambiar con null");
+        assertEquals(totalAntes, armario.getTotalPrendas(), "Ni setPrendas(null) ni agregarPrenda(null) deben alterar el total");
+    }
+
     // Tests de Lógica de Listas
     @Test
     public void testAgregarPrenda() {
@@ -117,7 +133,7 @@ public class TestArmario {
 
     @Test
     public void testBuscarPrendasPorPatronNombre() {
-        // Busca  palabras que empiecen por "ca" (Camisa, Camiseta)
+        // Busca palabras que empiecen por "ca" (Camisa, Camiseta)
         Prenda[] resultados = armario.buscarPrendasPorPatron("^ca.*");
         assertEquals(2, resultados.length);
     }

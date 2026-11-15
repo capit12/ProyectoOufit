@@ -38,7 +38,7 @@ public class Validador {
 
     private static boolean coincide(Pattern pattern, String texto) {
         if (texto == null) return false;
-        Matcher matcher = pattern.matcher(texto);
+        Matcher matcher = pattern.matcher(texto.trim());
         return matcher.matches();
     }
 
@@ -47,10 +47,10 @@ public class Validador {
         return coincide(CORREO, correo);
     }
 
-
     public static boolean validarCaracteres(String texto) {
-        if (texto == null || texto.trim().isEmpty())
+        if (texto == null || texto.trim().isEmpty()) {
             return false;
+        }
         return coincide(CARACTERES, texto);
     }
 
@@ -70,26 +70,34 @@ public class Validador {
 
     /** Mínimo 4 caracteres y sin espacios. */
     public static boolean validarContrasenia(String texto) {
-        return coincide(CONTRASENIA, texto);
+        if (texto == null) return false;
+        return CONTRASENIA.matcher(texto).matches();
     }
 
     public static boolean validarTalla(String texto) {
         return coincide(TALLA, texto);
     }
+
     public static boolean validarEstilo(String texto) {
         return coincide(ESTILO, texto);
     }
+
     public static boolean validarOcasion(String texto) {
         return coincide(OCASION, texto);
     }
+
     public static boolean validarClimaIdeal(String texto) {
         return coincide(CLIMA_IDEAL, texto);
     }
+
     public static boolean validarFechaHora(String texto) {
         return coincide(FECHA_HORA, texto);
     }
+
     public static boolean validarFormatoImagen(String texto) {
-        return coincide(FORMATO_IMAGEN, texto); }
+        return coincide(FORMATO_IMAGEN, texto);
+    }
+
     public static boolean validarUriImagen(String texto) {
         return coincide(URI_IMAGEN, texto);
     }
@@ -97,12 +105,15 @@ public class Validador {
     public static boolean validarTipoPrenda(String texto) {
         return coincide(TIPO_PRENDA, texto);
     }
+
     public static boolean validarNivelAbrigo(String texto) {
         return coincide(NIVEL_ABRIGO, texto);
     }
+
     public static boolean validarSiNo(String texto) {
         return coincide(SI_NO, texto);
     }
+
     /** true si el texto es "Sí"/"Si" (sin distinguir mayúsculas). */
     public static boolean esAfirmativo(String texto) {
         return coincide(AFIRMATIVO, texto);
@@ -123,7 +134,7 @@ public class Validador {
     /** Extrae la extensión (en minúsculas) de una URI de imagen usando el grupo del Matcher; null si no es válida. */
     public static String extraerFormatoImagen(String uri) {
         if (uri == null) return null;
-        Matcher matcher = URI_IMAGEN.matcher(uri);
+        Matcher matcher = URI_IMAGEN.matcher(uri.trim());
         return matcher.matches() ? matcher.group(1).toLowerCase() : null;
     }
 
@@ -140,13 +151,12 @@ public class Validador {
             return matcher.find();
         } catch (PatternSyntaxException e) {
             return false;
-
         }
     }
 
     /** true si el regex se puede compilar. */
     public static boolean esRegexValido(String regex) {
-        if (regex == null || regex.isEmpty()) {
+        if (regex == null || regex.trim().isEmpty()) {
             return false;
         }
         try {

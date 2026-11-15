@@ -61,7 +61,31 @@ public class TestClima {
         assertEquals("Nublado", clima.getTipoClima());
     }
 
-    //  Tests de Lógica de Negocio y Límites
+    @Test
+    public void testValidacionesRangosYNulos() {
+        int idAntes = clima.getIdClima();
+        double tempAntes = clima.getTemperatura();
+        double lluviaAntes = clima.getProbabilidadLluvia();
+        String tipoAntes = clima.getTipoClima();
+
+        clima.setIdClima(-1);
+        clima.setTemperatura(95.0);
+        clima.setTemperatura(Double.NaN);
+        clima.setProbabilidadLluvia(150.0);
+        clima.setProbabilidadLluvia(-5.0);
+        clima.setTipoClima("Lluvia 123");
+        clima.setTipoClima(null);
+        clima.setSensacionTermica(null);
+        clima.setClasificacionesSugeridas(null);
+
+        assertEquals(idAntes, clima.getIdClima(), "No debe aceptar IDs negativos");
+        assertEquals(tempAntes, clima.getTemperatura(), 0.001, "No debe aceptar temperaturas fuera de rango ni NaN");
+        assertEquals(lluviaAntes, clima.getProbabilidadLluvia(), 0.001, "No debe aceptar probabilidades fuera de 0..100");
+        assertEquals(tipoAntes, clima.getTipoClima(), "No debe aceptar tipos inválidos ni null");
+        assertNotNull(clima.getClasificacionesSugeridas());
+    }
+
+    // Tests de Lógica de Negocio y Límites
     @Test
     public void testVerificarLluviaTrue() {
         // El clima del setUp tiene 80.0 de probabilidad, debe retornar true
@@ -117,7 +141,7 @@ public class TestClima {
 
     @Test
     public void testClasificacionesSugeridas() {
-        assertTrue(clima.getClasificacionesSugeridas().length == 0);
+        assertEquals(0, clima.getClasificacionesSugeridas().length);
         clima.agregarClasificacionSugerida(new ClasificacionPrenda(1, "Chaqueta", "Impermeable"));
         clima.agregarClasificacionSugerida(null);
         assertEquals(1, clima.getClasificacionesSugeridas().length);

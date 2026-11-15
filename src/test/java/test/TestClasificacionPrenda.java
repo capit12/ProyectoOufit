@@ -51,25 +51,34 @@ public class TestClasificacionPrenda {
         assertEquals("Vaquero", clasificacion.getSubcategoria());
     }
 
-    // Tests de Validadores (Caminos Tristes)
+    // Tests de Validadores (Caminos Tristes y Nulos)
+    @Test
+    public void testSetIdClasificacionNegativo() {
+        int idAntes = clasificacion.getIdClasificacion();
+        clasificacion.setIdClasificacion(-1);
+        assertEquals(idAntes, clasificacion.getIdClasificacion(), "El ID no debe aceptar valores negativos");
+    }
+
     @Test
     public void testSetCategoriaInvalida() {
         String categoriaAntes = clasificacion.getCategoria(); // "Camisa"
 
-        // No debe aceptar números
         clasificacion.setCategoria("Pantalón 123");
-
         assertEquals(categoriaAntes, clasificacion.getCategoria(), "La categoría no debió cambiar si contiene números");
+
+        clasificacion.setCategoria(null);
+        assertEquals(categoriaAntes, clasificacion.getCategoria(), "La categoría no debe cambiar con null");
     }
 
     @Test
     public void testSetSubcategoriaInvalida() {
         String subcategoriaAntes = clasificacion.getSubcategoria(); // "Manga Larga"
 
-        // No debe aceptar caracteres especiales
         clasificacion.setSubcategoria("Vaquero@");
-
         assertEquals(subcategoriaAntes, clasificacion.getSubcategoria(), "La subcategoría no debió cambiar si es inválida");
+
+        clasificacion.setSubcategoria(null);
+        assertEquals(subcategoriaAntes, clasificacion.getSubcategoria(), "La subcategoría no debe cambiar con null");
     }
 
     // Tests de Métodos Especiales
@@ -96,5 +105,8 @@ public class TestClasificacionPrenda {
 
         clasificacion.asignarCategoria("Chaqueta 2"); // contiene números
         assertEquals("Chaqueta", clasificacion.getCategoria(), "La categoría inválida no debe asignarse");
+
+        clasificacion.asignarCategoria(null);
+        assertEquals("Chaqueta", clasificacion.getCategoria(), "La categoría nula no debe asignarse");
     }
 }

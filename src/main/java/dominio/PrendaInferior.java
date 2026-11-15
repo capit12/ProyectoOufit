@@ -15,33 +15,35 @@ public class PrendaInferior extends Prenda {
     public PrendaInferior(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso,
                           String tipoClimaIdeal, String corte, String largo) {
         super(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal);
-        this.corte = corte;
-        this.largo = largo;
+        this.corte = (corte != null && Validador.validarCaracteres(corte)) ? corte.trim() : "Recto";
+        this.largo = (largo != null && Validador.validarCaracteres(largo)) ? largo.trim() : "Largo";
     }
 
-    //GETTERS Y SETTERS
+    // GETTERS Y SETTERS
     public String getCorte() {
         return corte;
     }
+
     public void setCorte(String corte) {
-        if (Validador.validarCaracteres(corte)) {
-            this.corte = corte;
+        if (corte != null && Validador.validarCaracteres(corte)) {
+            this.corte = corte.trim();
         }
     }
 
     public String getLargo() {
         return largo;
     }
+
     public void setLargo(String largo) {
-        if (Validador.validarCaracteres(largo)) {
-            this.largo = largo;
+        if (largo != null && Validador.validarCaracteres(largo)) {
+            this.largo = largo.trim();
         }
     }
 
-    //METODOS
+    // MÉTODOS
     /** Combina bien con la prenda superior si ambas están limpias y son para la misma ocasión de uso. */
     public boolean verificarCombinacionSuperior(PrendaSuperior superior) {
-        if (superior == null) {
+        if (superior == null || getOcasionUso() == null) {
             return false;
         }
         return isDisponibleLimpia() && superior.isDisponibleLimpia()

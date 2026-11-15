@@ -11,11 +11,11 @@ public class TestPerfilUsuario {
 
     @BeforeEach
     public void setUp() {
-        // Configuramos un perfil inicial válido antes de cada prueba
-        perfil = new PerfilUsuario(1, "Formal", "L", "Quito");
+        // Configuramos un perfil inicial válido antes de cada prueba (sin ubicación)
+        perfil = new PerfilUsuario(1, "Formal", "L");
     }
 
-    //  Tests de Constructores
+    // Tests de Constructores
     @Test
     public void testConstructorDefecto() {
         PerfilUsuario pDefecto = new PerfilUsuario();
@@ -23,7 +23,6 @@ public class TestPerfilUsuario {
         assertEquals(0, pDefecto.getIdPerfil());
         assertEquals("Casual", pDefecto.getEstiloPreferido());
         assertEquals("M", pDefecto.getTalla());
-        assertEquals("Quito", pDefecto.getCiudadUbicacion());
     }
 
     @Test
@@ -31,10 +30,9 @@ public class TestPerfilUsuario {
         assertEquals(1, perfil.getIdPerfil());
         assertEquals("Formal", perfil.getEstiloPreferido());
         assertEquals("L", perfil.getTalla());
-        assertEquals("Quito", perfil.getCiudadUbicacion());
     }
 
-    //  Tests de Setters (Caminos Felices)
+    // Tests de Setters (Caminos Felices)
     @Test
     public void testSetIdPerfil() {
         perfil.setIdPerfil(5);
@@ -56,41 +54,34 @@ public class TestPerfilUsuario {
         assertEquals("S", perfil.getTalla(), "La talla debió guardarse en mayúsculas");
     }
 
+    // Tests de Validadores (Caminos Tristes y Nulos)
     @Test
-    public void testSetCiudadUbicacionValida() {
-        perfil.setCiudadUbicacion("Guayaquil");
-        assertEquals("Guayaquil", perfil.getCiudadUbicacion());
+    public void testSetIdPerfilNegativo() {
+        int idAntes = perfil.getIdPerfil();
+        perfil.setIdPerfil(-2);
+        assertEquals(idAntes, perfil.getIdPerfil(), "No debe aceptar IDs negativos");
     }
 
-    // Tests de Validadores (Caminos Tristes)
     @Test
     public void testSetEstiloPreferidoInvalido() {
         String estiloAntes = perfil.getEstiloPreferido(); // "Formal"
 
-        // Estilo no permitido por tu Validador (solo Casual o Formal)
         perfil.setEstiloPreferido("Deportivo");
-
         assertEquals(estiloAntes, perfil.getEstiloPreferido(), "El estilo no debió cambiar");
+
+        perfil.setEstiloPreferido(null);
+        assertEquals(estiloAntes, perfil.getEstiloPreferido(), "El estilo no debe cambiar con null");
     }
 
     @Test
     public void testSetTallaInvalida() {
         String tallaAntes = perfil.getTalla(); // "L"
 
-        // Talla no permitida (solo XS, S, M, L, XL)
         perfil.setTalla("XXL");
-
         assertEquals(tallaAntes, perfil.getTalla(), "La talla no debió cambiar al ser inválida");
-    }
 
-    @Test
-    public void testSetCiudadUbicacionInvalida() {
-        String ciudadAntes = perfil.getCiudadUbicacion(); // "Quito"
-
-        // Ciudad con números (rechazado por validarCaracteres)
-        perfil.setCiudadUbicacion("Quito 123");
-
-        assertEquals(ciudadAntes, perfil.getCiudadUbicacion(), "La ciudad no debió cambiar");
+        perfil.setTalla(null);
+        assertEquals(tallaAntes, perfil.getTalla(), "La talla no debe cambiar con null");
     }
 
     // Tests de Métodos de Acción
@@ -107,5 +98,8 @@ public class TestPerfilUsuario {
         assertNotNull(perfil.getArmario());
         assertTrue(perfil.getArmario().estaVacio());
         assertNotNull(new PerfilUsuario().getArmario());
+
+        perfil.setArmario(null);
+        assertNotNull(perfil.getArmario(), "setArmario(null) no debe borrar el armario existente");
     }
 }

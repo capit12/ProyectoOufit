@@ -26,15 +26,19 @@ public class Armario implements Serializable {
     public int getIdArmario() {
         return idArmario;
     }
+
     public void setIdArmario(int idArmario) {
-        this.idArmario = idArmario;
+        if (idArmario >= 0) {
+            this.idArmario = idArmario;
+        }
     }
 
     public String getNombreArmario() {
         return nombreArmario;
     }
+
     public void setNombreArmario(String nombreArmario) {
-        if (Validador.validarCaracteres(nombreArmario)) {
+        if (nombreArmario != null && Validador.validarCaracteres(nombreArmario)) {
             this.nombreArmario = nombreArmario;
         }
     }
@@ -42,33 +46,47 @@ public class Armario implements Serializable {
     public int getTotalPrendas() {
         return totalPrendas;
     }
+
     public void setTotalPrendas(int totalPrendas) {
-        this.totalPrendas = totalPrendas;
+        if (totalPrendas >= 0) {
+            this.totalPrendas = totalPrendas;
+        }
     }
 
     public Prenda[] getPrendas() {
         return prendas;
     }
-    public void setPrendas(Prenda[] prendas) {
-        this.prendas = prendas;
-        this.totalPrendas = prendas.length;
-    }
 
+    public void setPrendas(Prenda[] prendas) {
+        if (prendas != null) {
+            this.prendas = prendas;
+            this.totalPrendas = prendas.length;
+        }
+    }
     //METODOS
     public void agregarPrenda(Prenda prenda) {
-        prendas = Arrays.copyOf(prendas, prendas.length + 1);
-        prendas[prendas.length - 1] = prenda;
-        totalPrendas = prendas.length;
+        if (prenda != null) {
+            prendas = Arrays.copyOf(prendas, prendas.length + 1);
+            prendas[prendas.length - 1] = prenda;
+            totalPrendas = prendas.length;
+        }
     }
 
     public Prenda eliminarPrenda(int indice) {
         if (indice < 0 || indice >= prendas.length) {
-            throw new ArrayIndexOutOfBoundsException("Índice fuera de rango: " + indice);
+            throw new ArrayIndexOutOfBoundsException("Fuera de rango: " + indice);
         }
         Prenda eliminada = prendas[indice];
         Prenda[] nuevo = new Prenda[prendas.length - 1];
-        System.arraycopy(prendas, 0, nuevo, 0, indice);
-        System.arraycopy(prendas, indice + 1, nuevo, indice, prendas.length - indice - 1);
+
+        int j = 0;
+        for (int i = 0; i < prendas.length; i++) {
+            if (i != indice) {
+                nuevo[j] = prendas[i];
+                j++;
+            }
+        }
+
         prendas = nuevo;
         totalPrendas = prendas.length;
         return eliminada;
@@ -78,7 +96,7 @@ public class Armario implements Serializable {
         return prendas.length == 0;
     }
 
-    /** Busca prendas cuyo nombre o color contenga el patrón (regex) indicado, usando Pattern/Matcher. */
+    /* Busca prendas cuyo nombre o color contenga el patrón (regex) indicado, usando Pattern/Matcher. */
     public Prenda[] buscarPrendasPorPatron(String regex) {
         Prenda[] encontradas = new Prenda[0];
         for (Prenda p : prendas) {
@@ -90,7 +108,7 @@ public class Armario implements Serializable {
         return encontradas;
     }
 
-    /** Devuelve la prenda con ese id, o null si no existe. */
+    /* Devuelve la prenda con ese id, o null si no existe. */
     public Prenda buscarPrendaPorId(int idPrenda) {
         for (Prenda p : prendas) {
             if (p.getIdPrenda() == idPrenda) {
@@ -100,7 +118,7 @@ public class Armario implements Serializable {
         return null;
     }
 
-    /** Listado legible de todas las prendas del armario. */
+    /* Listado legible de todas las prendas del armario. */
     public String consultarInventario() {
         StringBuilder sb = new StringBuilder();
         sb.append("Armario: ").append(nombreArmario).append(" | Total de prendas: ").append(totalPrendas);
@@ -123,7 +141,7 @@ public class Armario implements Serializable {
         return sb.toString();
     }
 
-    /** Indica qué tipos de prenda u ocasiones no están cubiertos por el armario. */
+    /* Indica qué tipos de prenda u ocasiones no están cubiertos por el armario. */
     public String analizarFaltantes() {
         boolean haySuperior = false, hayInferior = false, hayCalzado = false;
         for (Prenda p : prendas) {
@@ -173,3 +191,4 @@ public class Armario implements Serializable {
                 '}';
     }
 }
+

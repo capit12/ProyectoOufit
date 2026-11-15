@@ -18,22 +18,27 @@ public class Outfit {
     }
 
     public Outfit(int idOutfit, LocalDate fechaSugerencia, String ocasionEvento, int valoracion) {
-        this.idOutfit = idOutfit;
-        this.fechaSugerencia = fechaSugerencia;
-        this.ocasionEvento = ocasionEvento;
-        this.valoracion = valoracion;
+        this.idOutfit = (idOutfit >= 0) ? idOutfit : 0;
+        this.fechaSugerencia = (fechaSugerencia != null) ? fechaSugerencia : LocalDate.now();
+        this.ocasionEvento = (ocasionEvento != null && Validador.validarOcasion(ocasionEvento)) ? ocasionEvento.trim() : "Casual";
+        this.valoracion = (valoracion >= 1 && valoracion <= 5) ? valoracion : 5;
     }
-    //GETTERS Y SETTERS
+
+    // GETTERS Y SETTERS
     public int getIdOutfit() {
         return idOutfit;
     }
+
     public void setIdOutfit(int idOutfit) {
-        this.idOutfit = idOutfit;
+        if (idOutfit >= 0) {
+            this.idOutfit = idOutfit;
+        }
     }
 
     public LocalDate getFechaSugerencia() {
         return fechaSugerencia;
     }
+
     public void setFechaSugerencia(LocalDate fechaSugerencia) {
         if (fechaSugerencia != null) {
             this.fechaSugerencia = fechaSugerencia;
@@ -42,41 +47,54 @@ public class Outfit {
 
     /** Día de la semana (en español) calculado a partir de la fecha de la sugerencia. */
     public String getDiaSemana() {
-        return DIAS[fechaSugerencia.getDayOfWeek().getValue() - 1];
+        LocalDate fecha = (fechaSugerencia != null) ? fechaSugerencia : LocalDate.now();
+        return DIAS[fecha.getDayOfWeek().getValue() - 1];
     }
 
     public String getOcasionEvento() {
         return ocasionEvento;
     }
+
     public void setOcasionEvento(String ocasionEvento) {
-        if (Validador.validarOcasion(ocasionEvento)) {
-            this.ocasionEvento = ocasionEvento;
+        if (ocasionEvento != null && Validador.validarOcasion(ocasionEvento)) {
+            this.ocasionEvento = ocasionEvento.trim();
         }
     }
 
     public int getValoracion() {
         return valoracion;
     }
+
     public void setValoracion(int valoracion) {
-        this.valoracion = valoracion;
+        if (valoracion >= 1 && valoracion <= 5) {
+            this.valoracion = valoracion;
+        }
     }
 
     public Prenda[] getPrendas() {
         return prendas;
     }
+
+    public void setPrendas(Prenda[] prendas) {
+        if (prendas != null) {
+            this.prendas = Arrays.copyOf(prendas, prendas.length);
+        }
+    }
+
     public void agregarPrenda(Prenda prenda) {
         if (prenda != null) {
             prendas = Arrays.copyOf(prendas, prendas.length + 1);
             prendas[prendas.length - 1] = prenda;
         }
     }
+
     /** Reemplaza la prenda del mismo tipo (superior, inferior, calzado...) o la agrega si el outfit no tenía una. */
     public void reemplazarPrenda(Prenda nueva) {
         if (nueva == null) {
             return;
         }
         for (int i = 0; i < prendas.length; i++) {
-            if (prendas[i].getClass() == nueva.getClass()) {
+            if (prendas[i] != null && prendas[i].getClass() == nueva.getClass()) {
                 prendas[i] = nueva;
                 return;
             }
@@ -85,18 +103,24 @@ public class Outfit {
         prendas[prendas.length - 1] = nueva;
     }
 
-    //METODOS
+    // MÉTODOS
     public void valorarOutfit(int puntos) {
-        this.valoracion = puntos;
-        System.out.println("[RESULTADO]: Puntuación de " + puntos + " estrellas guardada.");
+        if (puntos >= 1 && puntos <= 5) {
+            this.valoracion = puntos;
+            System.out.println("[RESULTADO]: Puntuación de " + puntos + " estrellas guardada.");
+        } else {
+            System.out.println("[ERROR]: La valoración debe estar entre 1 y 5 estrellas.");
+        }
     }
 
     @Override
     public String toString() {
         StringBuilder nombres = new StringBuilder();
         for (Prenda p : prendas) {
-            if (nombres.length() > 0) nombres.append(", ");
-            nombres.append(p.getNombre());
+            if (p != null) {
+                if (nombres.length() > 0) nombres.append(", ");
+                nombres.append(p.getNombre());
+            }
         }
         return "Outfit{" +
                 "idOutfit=" + idOutfit +

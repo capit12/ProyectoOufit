@@ -35,15 +35,22 @@ public class Actividad {
     public String getNombreActividad() {
         return nombreActividad;
     }
+
     public void setNombreActividad(String nombreActividad) {
-        if(Validador.validarCaracteres(nombreActividad)) {
+        if (nombreActividad != null && Validador.validarCaracteres(nombreActividad)) {
             this.nombreActividad = nombreActividad;
         }
     }
 
-    public String getFechaHora() { return fechaHora; }
+    public String getFechaHora() {
+        return fechaHora;
+    }
+
     public void setFechaHora(String fechaHora) {
-        if(Validador.validarFechaHora(fechaHora)) {
+        /*Con el validador ya validamos que no se ingrese el formato correcto de tiempo,
+        aqui solo validamos que no se ingrese un dato null
+         */
+        if (fechaHora != null && Validador.validarFechaHora(fechaHora)) {
             this.fechaHora = fechaHora;
         }
     }
@@ -52,7 +59,7 @@ public class Actividad {
         return tipoOcasion;
     }
     public void setTipoOcasion(String tipoOcasion) {
-        if(Validador.validarOcasion(tipoOcasion)) {
+        if(tipoOcasion != null && Validador.validarOcasion(tipoOcasion)) {
             this.tipoOcasion = tipoOcasion;
         }
     }
@@ -61,9 +68,9 @@ public class Actividad {
         return outfits;
     }
     public void agregarOutfit(Outfit outfit) {
-        if (outfit != null) {
-            outfits = Arrays.copyOf(outfits, outfits.length + 1);
-            outfits[outfits.length - 1] = outfit;
+        if (outfit != null) { //Revisamos que exista  una prenda
+            outfits = Arrays.copyOf(outfits, outfits.length + 1);//Pasamos todas las prendas existentes y agregamos un espacio mas.
+            outfits[outfits.length - 1] = outfit; //Se guarda el outfit nuevo en el último espacio que se acaba de crear
         }
     }
 

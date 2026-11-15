@@ -10,6 +10,7 @@ public class TestValidador {
     @Test
     public void testValidarCorreo() {
         assertTrue(Validador.validarCorreo("jcuzco@uce.edu.ec"));
+        assertTrue(Validador.validarCorreo("  jcuzco@uce.edu.ec  "));
         assertFalse(Validador.validarCorreo("sin-arroba"));
         assertFalse(Validador.validarCorreo(null));
     }
@@ -29,6 +30,7 @@ public class TestValidador {
         assertTrue(Validador.validarNumeros("123"));
         assertTrue(Validador.validarNumeros("-15.5")); // Acepta negativos y decimales
         assertFalse(Validador.validarNumeros("abc"));
+        assertFalse(Validador.validarNumeros(null));
     }
 
     @Test
@@ -36,6 +38,7 @@ public class TestValidador {
         assertTrue(Validador.validarEnteroPositivo("15"));
         assertFalse(Validador.validarEnteroPositivo("1.5"));
         assertFalse(Validador.validarEnteroPositivo("-5"));
+        assertFalse(Validador.validarEnteroPositivo(null));
     }
 
     @Test
@@ -44,14 +47,16 @@ public class TestValidador {
         assertTrue(Validador.validarValoracion("1"));
         assertFalse(Validador.validarValoracion("6"));
         assertFalse(Validador.validarValoracion("0"));
+        assertFalse(Validador.validarValoracion(null));
     }
 
     // Tests de Catálogos (Talla, Estilo, Ocasión, Clima)
     @Test
     public void testValidarTalla() {
         assertTrue(Validador.validarTalla("m")); // CASE_INSENSITIVE
-        assertTrue(Validador.validarTalla("XL"));
+        assertTrue(Validador.validarTalla(" XL "));
         assertFalse(Validador.validarTalla("XXL"));
+        assertFalse(Validador.validarTalla(null));
     }
 
     @Test
@@ -59,6 +64,7 @@ public class TestValidador {
         assertTrue(Validador.validarEstilo("Casual"));
         assertTrue(Validador.validarEstilo("formal"));
         assertFalse(Validador.validarEstilo("Deportivo"));
+        assertFalse(Validador.validarEstilo(null));
     }
 
     @Test
@@ -66,6 +72,7 @@ public class TestValidador {
         assertTrue(Validador.validarOcasion("Oficina"));
         assertTrue(Validador.validarOcasion("deporte"));
         assertFalse(Validador.validarOcasion("Fiesta"));
+        assertFalse(Validador.validarOcasion(null));
     }
 
     @Test
@@ -73,6 +80,7 @@ public class TestValidador {
         assertTrue(Validador.validarClimaIdeal("frío")); // Acepta tildes
         assertTrue(Validador.validarClimaIdeal("Templado"));
         assertFalse(Validador.validarClimaIdeal("Nieve"));
+        assertFalse(Validador.validarClimaIdeal(null));
     }
 
     // Tests de Fechas y Contraseñas
@@ -81,6 +89,7 @@ public class TestValidador {
         assertTrue(Validador.validarFechaHora("25/12/2026 18:30"));
         assertTrue(Validador.validarFechaHora("07:00"));
         assertFalse(Validador.validarFechaHora("32/13/2026 25:61"));
+        assertFalse(Validador.validarFechaHora(null));
     }
 
     @Test
@@ -88,6 +97,7 @@ public class TestValidador {
         assertTrue(Validador.validarContrasenia("secreta123"));
         assertFalse(Validador.validarContrasenia("123")); // Menos de 4 caracteres
         assertFalse(Validador.validarContrasenia("ab c")); // Contiene un espacio
+        assertFalse(Validador.validarContrasenia(null));
     }
 
     // Tests de Imágenes y Expresiones Regulares
@@ -96,12 +106,14 @@ public class TestValidador {
         assertTrue(Validador.validarFormatoImagen("jpg"));
         assertTrue(Validador.validarFormatoImagen("WEBP"));
         assertFalse(Validador.validarFormatoImagen("pdf"));
+        assertFalse(Validador.validarFormatoImagen(null));
     }
 
     @Test
     public void testValidarUriImagen() {
         assertTrue(Validador.validarUriImagen("fotos/a.webp"));
         assertFalse(Validador.validarUriImagen("a.pdf"));
+        assertFalse(Validador.validarUriImagen(null));
     }
 
     @Test
@@ -125,6 +137,7 @@ public class TestValidador {
         assertFalse(Validador.esRegexValido("["));
         assertFalse(Validador.esRegexValido(null));
         assertFalse(Validador.esRegexValido(""));
+        assertFalse(Validador.esRegexValido("   "));
     }
 
     @Test
@@ -140,6 +153,7 @@ public class TestValidador {
         assertTrue(Validador.validarNivelAbrigo("Ligero"));
         assertTrue(Validador.validarNivelAbrigo("ALTO"));
         assertFalse(Validador.validarNivelAbrigo("Extremo"));
+        assertFalse(Validador.validarNivelAbrigo(null));
     }
 
     @Test
@@ -148,8 +162,10 @@ public class TestValidador {
         assertTrue(Validador.validarSiNo("si"));
         assertTrue(Validador.validarSiNo("No"));
         assertFalse(Validador.validarSiNo("Tal vez"));
+        assertFalse(Validador.validarSiNo(null));
         assertTrue(Validador.esAfirmativo("SÍ"));
         assertFalse(Validador.esAfirmativo("No"));
+        assertFalse(Validador.esAfirmativo(null));
     }
 
     @Test

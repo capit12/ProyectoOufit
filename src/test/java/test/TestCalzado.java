@@ -44,6 +44,16 @@ public class TestCalzado {
 
         calzado.setTipoSuela("Suela 2"); // contiene números
         assertEquals("Cuero", calzado.getTipoSuela());
+
+        calzado.setTipoSuela(null); // no debe aceptar null
+        assertEquals("Cuero", calzado.getTipoSuela());
+    }
+
+    @Test
+    public void testSetIdNegativo() {
+        int idAntes = calzado.getIdPrenda();
+        calzado.setIdPrenda(-1);
+        assertEquals(idAntes, calzado.getIdPrenda(), "No debe aceptar IDs negativos");
     }
 
     @Test
