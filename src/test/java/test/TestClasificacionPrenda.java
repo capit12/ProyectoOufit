@@ -106,7 +106,10 @@ public class TestClasificacionPrenda {
         clasificacion.asignarCategoria("Chaqueta 2"); // contiene números
         assertEquals("Chaqueta", clasificacion.getCategoria(), "La categoría inválida no debe asignarse");
 
-        clasificacion.asignarCategoria(null);
+        clasificacion.asignarCategoria((String) null);
         assertEquals("Chaqueta", clasificacion.getCategoria(), "La categoría nula no debe asignarse");
+
+        clasificacion.asignarCategoria((ClasificacionPrenda) null);
+        assertEquals("Chaqueta", clasificacion.getCategoria(), "La referencia nula no debe alterar la categoría");
     }
 }

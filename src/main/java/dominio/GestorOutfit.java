@@ -4,29 +4,31 @@ import util.Validador;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.Objects;
 
-/**
- * Coordina la generación de outfits: cruza el clima registrado, la ocasión de la actividad
- * y las prendas limpias del armario del usuario.
- */
 public class GestorOutfit {
     private String criterioClima;
     private String criterioOcasion;
     private boolean sugerenciaValida;
     private Usuario usuario;
-    private Clima[] climas = new Clima[0];
-    private Actividad[] actividades = new Actividad[0];
-    private Outfit[] outfits = new Outfit[0];
+    private Clima[] climas;
+    private Actividad[] actividades;
+    private Outfit[] outfits;
 
+    // CONSTRUCTORES
     public GestorOutfit() {
         this(null);
     }
 
     public GestorOutfit(Usuario usuario) {
+        super();
         this.criterioClima = "Templado";
         this.criterioOcasion = "Casual";
         this.sugerenciaValida = false;
         this.usuario = usuario;
+        this.climas = new Clima[0];
+        this.actividades = new Actividad[0];
+        this.outfits = new Outfit[0];
     }
 
     // GETTERS Y SETTERS
@@ -63,11 +65,13 @@ public class GestorOutfit {
     }
 
     public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
+        if (usuario != null) {
+            this.usuario = usuario;
+        }
     }
 
     public Clima[] getClimas() {
-        return climas;
+        return Arrays.copyOf(climas, climas.length);
     }
 
     public void setClimas(Clima[] climas) {
@@ -77,7 +81,7 @@ public class GestorOutfit {
     }
 
     public Actividad[] getActividades() {
-        return actividades;
+        return Arrays.copyOf(actividades, actividades.length);
     }
 
     public void setActividades(Actividad[] actividades) {
@@ -87,7 +91,7 @@ public class GestorOutfit {
     }
 
     public Outfit[] getOutfits() {
-        return outfits;
+        return Arrays.copyOf(outfits, outfits.length);
     }
 
     public void setOutfits(Outfit[] outfits) {
@@ -96,9 +100,18 @@ public class GestorOutfit {
         }
     }
 
-    /** Agrega un clima y adopta su sensación térmica como criterio de filtrado. */
+    // CRUD Y RELACIONES (1 A MUCHOS CON CLIMA, ACTIVIDAD Y OUTFIT)
+    public boolean existeClima(Clima clima) {
+        if (clima == null) return false;
+        for (Clima c : climas) {
+            if (c != null && c.equals(clima)) return true;
+        }
+        return false;
+    }
+
+    // Crear Clima (sobrecargado)
     public void agregarClima(Clima clima) {
-        if (clima != null) {
+        if (clima != null && !existeClima(clima)) {
             climas = Arrays.copyOf(climas, climas.length + 1);
             climas[climas.length - 1] = clima;
             if (clima.getSensacionTermica() != null) {
@@ -107,24 +120,217 @@ public class GestorOutfit {
         }
     }
 
+    public void agregarClima(int idClima, double temperatura, double probabilidadLluvia, String tipoClima) {
+        agregarClima(new Clima(idClima, temperatura, probabilidadLluvia, tipoClima));
+    }
+
+    // Consultar Clima (sobrecargado)
+    public Clima consultarClima(int indice) {
+        return (indice >= 0 && indice < climas.length) ? climas[indice] : null;
+    }
+
+    public Clima consultarClima(Clima buscado) {
+        if (buscado == null) return null;
+        for (Clima c : climas) {
+            if (c != null && c.equals(buscado)) return c;
+        }
+        return null;
+    }
+
+    // Editar Clima (sobrecargado)
+    public boolean editarClima(int indice, Clima nuevoClima) {
+        if (indice < 0 || indice >= climas.length || nuevoClima == null) return false;
+        if (!climas[indice].equals(nuevoClima) && existeClima(nuevoClima)) return false;
+        climas[indice] = nuevoClima;
+        return true;
+    }
+
+    public boolean editarClima(Clima actual, Clima nuevoClima) {
+        if (actual == null || nuevoClima == null) return false;
+        for (int i = 0; i < climas.length; i++) {
+            if (climas[i] != null && climas[i].equals(actual)) {
+                return editarClima(i, nuevoClima);
+            }
+        }
+        return false;
+    }
+
+    // Eliminar Clima (sobrecargado)
+    public Clima eliminarClima(int indice) {
+        if (indice < 0 || indice >= climas.length) return null;
+        Clima eliminado = climas[indice];
+        Clima[] nuevo = new Clima[climas.length - 1];
+        for (int i = 0, j = 0; i < climas.length; i++) {
+            if (i != indice) nuevo[j++] = climas[i];
+        }
+        climas = nuevo;
+        return eliminado;
+    }
+
+    public boolean eliminarClima(Clima clima) {
+        if (clima == null) return false;
+        for (int i = 0; i < climas.length; i++) {
+            if (climas[i] != null && climas[i].equals(clima)) {
+                eliminarClima(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean existeActividad(Actividad actividad) {
+        if (actividad == null) return false;
+        for (Actividad a : actividades) {
+            if (a != null && a.equals(actividad)) return true;
+        }
+        return false;
+    }
+
+    // Crear Actividad (sobrecargado)
     public void agregarActividad(Actividad actividad) {
-        if (actividad != null) {
+        if (actividad != null && !existeActividad(actividad)) {
             actividades = Arrays.copyOf(actividades, actividades.length + 1);
             actividades[actividades.length - 1] = actividad;
         }
     }
 
-    /** Último clima registrado o null. */
+    public void agregarActividad(int idActividad, String nombreActividad, String fechaHora, String tipoOcasion) {
+        agregarActividad(new Actividad(idActividad, nombreActividad, fechaHora, tipoOcasion));
+    }
+
+    // Consultar Actividad (sobrecargado)
+    public Actividad consultarActividad(int indice) {
+        return (indice >= 0 && indice < actividades.length) ? actividades[indice] : null;
+    }
+
+    public Actividad consultarActividad(Actividad buscada) {
+        if (buscada == null) return null;
+        for (Actividad a : actividades) {
+            if (a != null && a.equals(buscada)) return a;
+        }
+        return null;
+    }
+
+    // Editar Actividad (sobrecargado)
+    public boolean editarActividad(int indice, Actividad nuevaActividad) {
+        if (indice < 0 || indice >= actividades.length || nuevaActividad == null) return false;
+        if (!actividades[indice].equals(nuevaActividad) && existeActividad(nuevaActividad)) return false;
+        actividades[indice] = nuevaActividad;
+        return true;
+    }
+
+    public boolean editarActividad(Actividad actual, Actividad nuevaActividad) {
+        if (actual == null || nuevaActividad == null) return false;
+        for (int i = 0; i < actividades.length; i++) {
+            if (actividades[i] != null && actividades[i].equals(actual)) {
+                return editarActividad(i, nuevaActividad);
+            }
+        }
+        return false;
+    }
+
+    // Eliminar Actividad (sobrecargado)
+    public Actividad eliminarActividad(int indice) {
+        if (indice < 0 || indice >= actividades.length) return null;
+        Actividad eliminada = actividades[indice];
+        Actividad[] nuevo = new Actividad[actividades.length - 1];
+        for (int i = 0, j = 0; i < actividades.length; i++) {
+            if (i != indice) nuevo[j++] = actividades[i];
+        }
+        actividades = nuevo;
+        return eliminada;
+    }
+
+    public boolean eliminarActividad(Actividad actividad) {
+        if (actividad == null) return false;
+        for (int i = 0; i < actividades.length; i++) {
+            if (actividades[i] != null && actividades[i].equals(actividad)) {
+                eliminarActividad(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean existeOutfit(Outfit outfit) {
+        if (outfit == null) return false;
+        for (Outfit o : outfits) {
+            if (o != null && o.equals(outfit)) return true;
+        }
+        return false;
+    }
+
+    // Crear Outfit (sobrecargado)
+    public boolean agregarOutfit(Outfit outfit) {
+        if (outfit == null || existeOutfit(outfit)) return false;
+        outfits = Arrays.copyOf(outfits, outfits.length + 1);
+        outfits[outfits.length - 1] = outfit;
+        return true;
+    }
+
+    // Consultar Outfit (sobrecargado)
+    public Outfit consultarOutfit(int indice) {
+        return (indice >= 0 && indice < outfits.length) ? outfits[indice] : null;
+    }
+
+    public Outfit consultarOutfit(Outfit buscado) {
+        if (buscado == null) return null;
+        for (Outfit o : outfits) {
+            if (o != null && o.equals(buscado)) return o;
+        }
+        return null;
+    }
+
+    // Editar Outfit (sobrecargado)
+    public boolean editarOutfit(int indice, Outfit nuevoOutfit) {
+        if (indice < 0 || indice >= outfits.length || nuevoOutfit == null) return false;
+        if (!outfits[indice].equals(nuevoOutfit) && existeOutfit(nuevoOutfit)) return false;
+        outfits[indice] = nuevoOutfit;
+        return true;
+    }
+
+    public boolean editarOutfit(Outfit actual, Outfit nuevoOutfit) {
+        if (actual == null || nuevoOutfit == null) return false;
+        for (int i = 0; i < outfits.length; i++) {
+            if (outfits[i] != null && outfits[i].equals(actual)) {
+                return editarOutfit(i, nuevoOutfit);
+            }
+        }
+        return false;
+    }
+
+    // Eliminar Outfit (sobrecargado)
+    public Outfit eliminarOutfit(int indice) {
+        if (indice < 0 || indice >= outfits.length) return null;
+        Outfit eliminado = outfits[indice];
+        Outfit[] nuevo = new Outfit[outfits.length - 1];
+        for (int i = 0, j = 0; i < outfits.length; i++) {
+            if (i != indice) nuevo[j++] = outfits[i];
+        }
+        outfits = nuevo;
+        return eliminado;
+    }
+
+    public boolean eliminarOutfit(Outfit outfit) {
+        if (outfit == null) return false;
+        for (int i = 0; i < outfits.length; i++) {
+            if (outfits[i] != null && outfits[i].equals(outfit)) {
+                eliminarOutfit(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // METODOS
     public Clima getClimaActual() {
         return climas.length == 0 ? null : climas[climas.length - 1];
     }
 
-    /** Último outfit generado o null. */
     public Outfit getUltimoOutfit() {
         return outfits.length == 0 ? null : outfits[outfits.length - 1];
     }
 
-    // MÉTODOS
     private Prenda[] prendasDelArmario() {
         if (usuario == null || usuario.getPerfil() == null || usuario.getPerfil().getArmario() == null) {
             return new Prenda[0];
@@ -133,7 +339,6 @@ public class GestorOutfit {
         return (prendas != null) ? prendas : new Prenda[0];
     }
 
-    /** Minúsculas y sin tildes, para comparar "Frío" con "frio". */
     private static String normalizar(String texto) {
         if (texto == null) return "";
         return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
@@ -146,7 +351,6 @@ public class GestorOutfit {
         return null;
     }
 
-    /** Prendas limpias cuyo clima ideal coincide con el criterio de clima. */
     public Prenda[] prendasPorClima() {
         Prenda[] resultado = new Prenda[0];
         for (Prenda p : prendasDelArmario()) {
@@ -171,11 +375,6 @@ public class GestorOutfit {
         return sb.toString();
     }
 
-    /**
-     * Arma un outfit para la actividad: una prenda superior, una inferior y un calzado (si existen)
-     * que estén limpios y coincidan con el clima y la ocasión. Si llueve prefiere calzado impermeable.
-     * Devuelve null si no hay ninguna prenda adecuada.
-     */
     public Outfit generarOutfit(Actividad actividad) {
         if (actividad == null) {
             sugerenciaValida = false;
@@ -234,7 +433,13 @@ public class GestorOutfit {
         return outfit;
     }
 
-    /** Reemplaza (o agrega) en el último outfit una prenda del mismo tipo por la nueva. */
+    public Outfit generarOutfit(Actividad actividad, Clima clima) {
+        if (clima != null) {
+            agregarClima(clima);
+        }
+        return generarOutfit(actividad);
+    }
+
     public void modificarSugerencia(Prenda prendaNueva) {
         Outfit ultimo = getUltimoOutfit();
         if (ultimo == null || prendaNueva == null || !prendaNueva.isDisponibleLimpia()) {
@@ -245,6 +450,33 @@ public class GestorOutfit {
         ultimo.reemplazarPrenda(prendaNueva);
         sugerenciaValida = true;
         System.out.println("[RESULTADO]: Alternativa de vestimenta asignada.");
+    }
+
+    public void modificarSugerencia(Outfit outfitObjetivo, Prenda prendaNueva) {
+        if (outfitObjetivo == null || prendaNueva == null || !prendaNueva.isDisponibleLimpia()) {
+            sugerenciaValida = false;
+            System.out.println("[ERROR]: No hay un outfit que modificar o la prenda no está disponible.");
+            return;
+        }
+        outfitObjetivo.reemplazarPrenda(prendaNueva);
+        sugerenciaValida = true;
+        System.out.println("[RESULTADO]: Alternativa de vestimenta asignada.");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || !(obj instanceof GestorOutfit)) return false;
+        GestorOutfit otro = (GestorOutfit) obj;
+        return this.sugerenciaValida == otro.sugerenciaValida
+                && Objects.equals(this.criterioClima, otro.criterioClima)
+                && Objects.equals(this.criterioOcasion, otro.criterioOcasion)
+                && Objects.equals(this.usuario, otro.usuario);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(criterioClima, criterioOcasion, sugerenciaValida, usuario);
     }
 
     @Override

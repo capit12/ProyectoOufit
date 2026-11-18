@@ -1,15 +1,15 @@
 package dominio;
 
 import util.Validador;
+import java.util.Objects;
 
 public class PrendaInferior extends Prenda {
     private String corte;
     private String largo;
 
+    // CONSTRUCTORES
     public PrendaInferior() {
-        super();
-        this.corte = "Recto";
-        this.largo = "Largo";
+        this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado", "Recto", "Largo");
     }
 
     public PrendaInferior(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso,
@@ -40,14 +40,47 @@ public class PrendaInferior extends Prenda {
         }
     }
 
-    // MÉTODOS
-    /** Combina bien con la prenda superior si ambas están limpias y son para la misma ocasión de uso. */
+    // METODOS
     public boolean verificarCombinacionSuperior(PrendaSuperior superior) {
         if (superior == null || getOcasionUso() == null) {
             return false;
         }
         return isDisponibleLimpia() && superior.isDisponibleLimpia()
                 && getOcasionUso().equalsIgnoreCase(superior.getOcasionUso());
+    }
+
+    public boolean verificarCombinacionSuperior(PrendaSuperior superior, PrendaInferior referencia) {
+        if (superior == null || referencia == null) {
+            return false;
+        }
+        return referencia.verificarCombinacionSuperior(superior);
+    }
+
+    public void actualizarPrendaInferior(String corte, String largo) {
+        setCorte(corte);
+        setLargo(largo);
+    }
+
+    public void actualizarPrendaInferior(PrendaInferior referencia) {
+        if (referencia != null) {
+            setCorte(referencia.getCorte());
+            setLargo(referencia.getLargo());
+        }
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || !(obj instanceof PrendaInferior)) return false;
+        if (!super.equals(obj)) return false;
+        PrendaInferior otra = (PrendaInferior) obj;
+        return Objects.equals(this.corte, otra.corte)
+                && Objects.equals(this.largo, otra.largo);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), corte, largo);
     }
 
     @Override

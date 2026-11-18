@@ -1,15 +1,15 @@
 package dominio;
 
 import util.Validador;
+import java.util.Objects;
 
 public class PrendaSuperior extends Prenda {
     private String tipoManga;
     private String nivelAbrigo;
 
+    // CONSTRUCTORES
     public PrendaSuperior() {
-        super();
-        this.tipoManga = "Corta";
-        this.nivelAbrigo = "Ligero";
+        this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado", "Corta", "Ligero");
     }
 
     public PrendaSuperior(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso,
@@ -40,10 +40,53 @@ public class PrendaSuperior extends Prenda {
         }
     }
 
-    // MÉTODOS
-    /** true si la prenda abriga lo suficiente (nivel Medio o Alto) para usarse como una de las capas del outfit. */
+    // METODOS
     public boolean evaluarCapas() {
         return "medio".equalsIgnoreCase(nivelAbrigo) || "alto".equalsIgnoreCase(nivelAbrigo);
+    }
+
+    public boolean evaluarCapas(Clima clima) {
+        if (clima == null) {
+            return evaluarCapas();
+        }
+        if ("Frío".equalsIgnoreCase(clima.getSensacionTermica())) {
+            return evaluarCapas();
+        }
+        return true;
+    }
+
+    public boolean evaluarCapas(PrendaSuperior referencia) {
+        if (referencia == null) {
+            return false;
+        }
+        return this.evaluarCapas() || referencia.evaluarCapas();
+    }
+
+    public void actualizarPrendaSuperior(String tipoManga, String nivelAbrigo) {
+        setTipoManga(tipoManga);
+        setNivelAbrigo(nivelAbrigo);
+    }
+
+    public void actualizarPrendaSuperior(PrendaSuperior referencia) {
+        if (referencia != null) {
+            setTipoManga(referencia.getTipoManga());
+            setNivelAbrigo(referencia.getNivelAbrigo());
+        }
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || !(obj instanceof PrendaSuperior)) return false;
+        if (!super.equals(obj)) return false;
+        PrendaSuperior otra = (PrendaSuperior) obj;
+        return Objects.equals(this.tipoManga, otra.tipoManga)
+                && Objects.equals(this.nivelAbrigo, otra.nivelAbrigo);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), tipoManga, nivelAbrigo);
     }
 
     @Override

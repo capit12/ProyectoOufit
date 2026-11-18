@@ -3,6 +3,7 @@ package dominio;
 import util.Validador;
 import java.io.Serializable;
 import java.util.Arrays;
+import java.util.Objects;
 
 public class Prenda implements Serializable {
     private int idPrenda;
@@ -12,19 +13,22 @@ public class Prenda implements Serializable {
     private String ocasionUso;
     private String tipoClimaIdeal;
     private ClasificacionPrenda clasificacion;
-    private FotoPrenda[] fotos = new FotoPrenda[0]; // composición: las fotos pertenecen a la prenda
+    private FotoPrenda[] fotos;
 
+    // CONSTRUCTORES
     public Prenda() {
         this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado");
     }
 
     public Prenda(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso, String tipoClimaIdeal) {
+        super();
         this.idPrenda = (idPrenda >= 0) ? idPrenda : 0;
         this.nombre = (nombre != null && Validador.validarCaracteres(nombre)) ? nombre.trim() : "Nueva Prenda";
         this.color = (color != null && Validador.validarCaracteres(color)) ? color.trim() : "Blanco";
         this.disponibleLimpia = disponibleLimpia;
         this.ocasionUso = (ocasionUso != null && Validador.validarOcasion(ocasionUso)) ? ocasionUso.trim() : "Casual";
         this.tipoClimaIdeal = (tipoClimaIdeal != null && Validador.validarClimaIdeal(tipoClimaIdeal)) ? tipoClimaIdeal.trim() : "Templado";
+        this.fotos = new FotoPrenda[0];
     }
 
     // GETTERS Y SETTERS
@@ -97,7 +101,7 @@ public class Prenda implements Serializable {
     }
 
     public FotoPrenda[] getFotos() {
-        return fotos;
+        return Arrays.copyOf(fotos, fotos.length);
     }
 
     public void setFotos(FotoPrenda[] fotos) {
@@ -106,25 +110,128 @@ public class Prenda implements Serializable {
         }
     }
 
-    /** Foto principal (la primera cargada) o null si la prenda no tiene fotos. */
     public FotoPrenda getFoto() {
         return (fotos == null || fotos.length == 0) ? null : fotos[0];
     }
 
+    // CRUD Y RELACIONES (1 A MUCHOS CON FOTOPRENDA)
+    public boolean existeFoto(FotoPrenda foto) {
+        if (foto == null) return false;
+        for (FotoPrenda f : fotos) {
+            if (f != null && f.equals(foto)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Crear (sobrecargado)
     public void agregarFoto(FotoPrenda foto) {
-        if (foto != null) {
+        if (foto != null && !existeFoto(foto)) {
             fotos = Arrays.copyOf(fotos, fotos.length + 1);
             fotos[fotos.length - 1] = foto;
         }
     }
 
-    // MÉTODOS
+    public void agregarFoto(int idFoto, String urlImagen, boolean fondoEliminado) {
+        agregarFoto(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
+    }
+
+    // Consultar (sobrecargado)
+    public FotoPrenda consultarFoto(int indice) {
+        if (indice >= 0 && indice < fotos.length) {
+            return fotos[indice];
+        }
+        return null;
+    }
+
+    public FotoPrenda consultarFoto(FotoPrenda buscada) {
+        if (buscada == null) return null;
+        for (FotoPrenda f : fotos) {
+            if (f != null && f.equals(buscada)) {
+                return f;
+            }
+        }
+        return null;
+    }
+
+    // Editar (sobrecargado)
+    public boolean editarFoto(int indice, FotoPrenda nuevaFoto) {
+        if (indice < 0 || indice >= fotos.length || nuevaFoto == null) {
+            return false;
+        }
+        if (!fotos[indice].equals(nuevaFoto) && existeFoto(nuevaFoto)) {
+            return false;
+        }
+        fotos[indice] = nuevaFoto;
+        return true;
+    }
+
+    public boolean editarFoto(FotoPrenda actual, FotoPrenda nuevaFoto) {
+        if (actual == null || nuevaFoto == null) return false;
+        for (int i = 0; i < fotos.length; i++) {
+            if (fotos[i] != null && fotos[i].equals(actual)) {
+                return editarFoto(i, nuevaFoto);
+            }
+        }
+        return false;
+    }
+
+    // Eliminar (sobrecargado)
+    public FotoPrenda eliminarFoto(int indice) {
+        if (indice < 0 || indice >= fotos.length) {
+            return null;
+        }
+        FotoPrenda eliminada = fotos[indice];
+        FotoPrenda[] nuevo = new FotoPrenda[fotos.length - 1];
+        for (int i = 0, j = 0; i < fotos.length; i++) {
+            if (i != indice) {
+                nuevo[j++] = fotos[i];
+            }
+        }
+        fotos = nuevo;
+        return eliminada;
+    }
+
+    public boolean eliminarFoto(FotoPrenda foto) {
+        if (foto == null) return false;
+        for (int i = 0; i < fotos.length; i++) {
+            if (fotos[i] != null && fotos[i].equals(foto)) {
+                eliminarFoto(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // METODOS
     public void crearPrenda() {
         System.out.println("[RESULTADO]: Prenda registrada en el clóset virtual.");
     }
 
     public void actualizarPrenda() {
         System.out.println("[RESULTADO]: Estado de la prenda modificado.");
+    }
+
+    public void actualizarPrenda(ClasificacionPrenda clasificacion) {
+        if (clasificacion != null) {
+            setClasificacion(clasificacion);
+            actualizarPrenda();
+        }
+    }
+
+    public void actualizarPrenda(Prenda referencia) {
+        if (referencia != null) {
+            setNombre(referencia.getNombre());
+            setColor(referencia.getColor());
+            setDisponibleLimpia(referencia.isDisponibleLimpia());
+            setOcasionUso(referencia.getOcasionUso());
+            setTipoClimaIdeal(referencia.getTipoClimaIdeal());
+            if (referencia.getClasificacion() != null) {
+                setClasificacion(referencia.getClasificacion());
+            }
+            actualizarPrenda();
+        }
     }
 
     public void eliminarPrenda() {
@@ -134,6 +241,30 @@ public class Prenda implements Serializable {
     public void cambiarDisponibilidad(boolean estado) {
         this.disponibleLimpia = estado;
         System.out.println("[RESULTADO]: Prenda marcada como " + (estado ? "limpia y disponible." : "no disponible (sucia)."));
+    }
+
+    public void cambiarDisponibilidad(Prenda referencia) {
+        if (referencia != null) {
+            cambiarDisponibilidad(referencia.isDisponibleLimpia());
+        }
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || !(obj instanceof Prenda)) return false;
+        Prenda otra = (Prenda) obj;
+        return this.idPrenda == otra.idPrenda
+                && this.disponibleLimpia == otra.disponibleLimpia
+                && Objects.equals(this.nombre, otra.nombre)
+                && Objects.equals(this.color, otra.color)
+                && Objects.equals(this.ocasionUso, otra.ocasionUso)
+                && Objects.equals(this.tipoClimaIdeal, otra.tipoClimaIdeal);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal);
     }
 
     @Override
