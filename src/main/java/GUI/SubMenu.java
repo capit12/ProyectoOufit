@@ -7,7 +7,7 @@ import java.util.Scanner;
 public class SubMenu {
     private static Scanner sn = new Scanner(System.in);
 
-    /** Lee una opción numérica de forma segura evitando errores si el usuario escribe texto. */
+    /* Lee una opción numérica de forma segura evitando errores si el usuario escribe texto. */
     private static int leerOpcion() {
         try {
             return Integer.parseInt(sn.nextLine().trim());
@@ -21,10 +21,10 @@ public class SubMenu {
         int op;
         do {
             System.out.println("\n--> SUBMENÚ CONSOLA NIVEL 1: CUENTA [H1]");
-            System.out.println("1. [Caso H1.1] Registrar Cuenta");
-            System.out.println("2. [Caso H1.2] Actualizar Perfil de Estilo");
-            System.out.println("3. [Caso H1.3] Eliminar Cuenta Permanente");
-            System.out.println("4. <-- Regresar al Menú Principal (Nivel 0)");
+            System.out.println("1.  Registrar Cuenta");
+            System.out.println("2.  Actualizar Perfil de Estilo");
+            System.out.println("3.  Eliminar Cuenta Permanente");
+            System.out.println("4. <-- Regresar al Menú Principal ");
             System.out.print("Seleccione opción: ");
             op = leerOpcion();
 
@@ -52,10 +52,10 @@ public class SubMenu {
         int op;
         do {
             System.out.println("\n--> SUBMENÚ CONSOLA NIVEL 1: CLIMA [H2]");
-            System.out.println("1. [Caso H2.1] Consultar Pronóstico");
-            System.out.println("2. [Caso H2.2] Registrar Clima Manualmente");
-            System.out.println("3. Ver Clima Registrado");
-            System.out.println("4. <-- Regresar al Menú Principal (Nivel 0)");
+            System.out.println("1.  Consultar Pronóstico");
+            System.out.println("2.  Registrar Clima Manualmente");
+            System.out.println("3.  Ver Clima Registrado");
+            System.out.println("4. <-- Regresar al Menú Principal ");
             System.out.print("Seleccione opción: ");
             op = leerOpcion();
 
@@ -82,13 +82,13 @@ public class SubMenu {
         int op;
         do {
             System.out.println("\n--> SUBMENÚ CONSOLA NIVEL 1: PRENDAS [H3]");
-            System.out.println("1. [Caso H3.1] Registrar y Clasificar Prenda");
+            System.out.println("1. Registrar y Clasificar Prenda");
             System.out.println("2. Ver Catálogo del Armario Virtual");
-            System.out.println("3. [Caso H3.2] Modificar Disponibilidad");
-            System.out.println("4. [Caso H3.3] Eliminar Prenda");
+            System.out.println("3. Modificar Disponibilidad");
+            System.out.println("4. Eliminar Prenda");
             System.out.println("5. Buscar Prenda por Patrón (regex)");
             System.out.println("6. Analizar prendas faltantes");
-            System.out.println("7. <-- Regresar al Menú Principal (Nivel 0)");
+            System.out.println("7. <-- Regresar al Menú Principal ");
             System.out.print("Seleccione opción: ");
             op = leerOpcion();
 
@@ -149,11 +149,11 @@ public class SubMenu {
         int op;
         do {
             System.out.println("\n--> SUBMENÚ CONSOLA NIVEL 1: OUTFITS [H4]");
-            System.out.println("1. [Caso H4.1] Generar Sugerencia");
-            System.out.println("2. [Caso H4.2] Modificar Sugerencia");
-            System.out.println("3. [Caso H4.3] Valorar Planificación");
+            System.out.println("1. Generar Sugerencia");
+            System.out.println("2. Modificar Sugerencia");
+            System.out.println("3. Valorar Planificación");
             System.out.println("4. Ver prendas filtradas por clima");
-            System.out.println("5. <-- Regresar al Menú Principal (Nivel 0)");
+            System.out.println("5. <-- Regresar al Menú Principal ");
             System.out.print("Seleccione opción: ");
             op = leerOpcion();
 
@@ -211,10 +211,10 @@ public class SubMenu {
         int op;
         do {
             System.out.println("\n--> SUBMENÚ CONSOLA NIVEL 1: CALENDARIO [H5]");
-            System.out.println("1. [Caso H5.1] Sincronizar Actividad");
-            System.out.println("2. [Caso H5.2] Modificar Compromiso");
-            System.out.println("3. [Caso H5.3] Eliminar Actividad");
-            System.out.println("4. <-- Regresar al Menú Principal (Nivel 0)");
+            System.out.println("1.  Sincronizar Actividad");
+            System.out.println("2.  Modificar Compromiso");
+            System.out.println("3.  Eliminar Actividad");
+            System.out.println("4. <-- Regresar al Menú Principal ");
             System.out.print("Seleccione opción: ");
             op = leerOpcion();
 

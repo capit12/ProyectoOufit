@@ -4,10 +4,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
-/**
- * Validaciones del sistema usando expresiones regulares (Pattern / Matcher).
- * Los Pattern se compilan una sola vez como constantes estáticas.
- */
+
 public class Validador {
 
     // ---------- Patrones precompilados ----------
@@ -114,12 +111,12 @@ public class Validador {
         return coincide(SI_NO, texto);
     }
 
-    /** true si el texto es "Sí"/"Si" (sin distinguir mayúsculas). */
+    /* true si el texto es "Sí"/"Si" (sin distinguir mayúsculas). */
     public static boolean esAfirmativo(String texto) {
         return coincide(AFIRMATIVO, texto);
     }
 
-    /**
+    /*
      * Deduce el tipo de prenda ("Calzado", "Superior", "Inferior" u "Otro") buscando palabras clave
      * en el texto con Matcher.find(). Se usa para la clasificación automática.
      */
@@ -131,14 +128,14 @@ public class Validador {
         return "Otro";
     }
 
-    /** Extrae la extensión (en minúsculas) de una URI de imagen usando el grupo del Matcher; null si no es válida. */
+    /* Extrae la extensión (en minúsculas) de una URI de imagen usando el grupo del Matcher; null si no es válida. */
     public static String extraerFormatoImagen(String uri) {
         if (uri == null) return null;
         Matcher matcher = URI_IMAGEN.matcher(uri.trim());
         return matcher.matches() ? matcher.group(1).toLowerCase() : null;
     }
 
-    /**
+    /*
      * Indica si el texto contiene el patrón (regex ingresado por el usuario) usando Matcher.find().
      * Búsqueda sin distinguir mayúsculas; si el regex es inválido devuelve false.
      */
@@ -154,7 +151,7 @@ public class Validador {
         }
     }
 
-    /** true si el regex se puede compilar. */
+    /* true si el regex se puede compilar. */
     public static boolean esRegexValido(String regex) {
         if (regex == null || regex.trim().isEmpty()) {
             return false;

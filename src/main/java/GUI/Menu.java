@@ -23,7 +23,7 @@ public class Menu {
         int opcion = -1;
         do {
             System.out.println("\n        ASISTENTE INTELIGENTE DE OUTFITS SEMANALES      ");
-            System.out.println("               MENÚ PRINCIPAL - NIVEL 0                \n");
+            System.out.println("               MENÚ PRINCIPAL                 \n");
 
             System.out.println("1. [H1] Gestionar Cuenta de Usuario");
             System.out.println("2. [H2] Añadir Pronóstico del Clima");
@@ -31,7 +31,7 @@ public class Menu {
             System.out.println("4. [H4] Gestionar Recomendación Semanal");
             System.out.println("5. [H5] Gestionar Calendario de Actividades");
             System.out.println("6. Cerrar Sesión y Salir del Programa");
-            System.out.print("Seleccione una opción de nivel 0: ");
+            System.out.print("Seleccione una opción: ");
 
             try {
                 opcion = Integer.parseInt(sn.nextLine().trim());

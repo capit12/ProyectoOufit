@@ -8,7 +8,7 @@ import java.util.function.Predicate;
 public class FormulariosDatos {
     private static Scanner sn = new Scanner(System.in);
 
-    /** Repite la pregunta hasta que el texto cumpla la validación (regex) indicada. */
+    /* Repite la pregunta hasta que el texto cumpla la validación (regex) indicada. */
     private static String leerValidado(String mensaje, Predicate<String> validador, String error) {
         String texto;
         while (true) {
@@ -20,7 +20,7 @@ public class FormulariosDatos {
     }
 
     public static Usuario formularioGestionarCuenta() {
-        System.out.println("\n--- [ALCANCE CAMPOS H1]: REGISTRO DE CUENTA ---");
+        System.out.println("\n---  REGISTRO DE CUENTA ---");
 
         int id = Integer.parseInt(leerValidado("Ingrese ID de Usuario (Solo números enteros): ",
                 Validador::validarEnteroPositivo, "El ID debe ser un entero positivo."));
@@ -54,7 +54,7 @@ public class FormulariosDatos {
     }
 
     public static Prenda formularioGestionarPrenda() {
-        System.out.println("\n--- [ALCANCE CAMPOS H3]: REGISTRO DE PRENDA ---");
+        System.out.println("\n---  REGISTRO DE PRENDA ---");
 
         int id = Integer.parseInt(leerValidado("Ingrese ID de Prenda (Solo números enteros): ",
                 Validador::validarEnteroPositivo, "El ID debe ser un entero positivo."));
@@ -119,7 +119,7 @@ public class FormulariosDatos {
     }
 
     public static Actividad formularioGestionarCalendario() {
-        System.out.println("\n--- [ALCANCE CAMPOS H5]: REGISTRO DE ACTIVIDAD ---");
+        System.out.println("\n---  REGISTRO DE ACTIVIDAD ---");
 
         int id = Integer.parseInt(leerValidado("Ingrese ID de Actividad (Solo números enteros): ",
                 Validador::validarEnteroPositivo, "El ID debe ser un entero positivo."));
