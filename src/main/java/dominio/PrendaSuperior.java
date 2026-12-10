@@ -75,13 +75,10 @@ public class PrendaSuperior extends Prenda {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof PrendaSuperior)) return false;
-        if (!super.equals(obj)) return false;
-        PrendaSuperior otra = (PrendaSuperior) obj;
-        return Objects.equals(this.tipoManga, otra.tipoManga)
-                && Objects.equals(this.nivelAbrigo, otra.nivelAbrigo);
+    public boolean equals(Object o) {
+        if (!(o instanceof PrendaSuperior that)) return false;
+        if (!super.equals(o)) return false;
+        return Objects.equals(tipoManga, that.tipoManga) && Objects.equals(nivelAbrigo, that.nivelAbrigo);
     }
 
     @Override

@@ -121,7 +121,7 @@ public class Clima {
         return false;
     }
 
-    // Crear (sobrecargado)
+    // Crear
     public void agregarClasificacionSugerida(ClasificacionPrenda clasificacion) {
         if (clasificacion != null && !existeClasificacionSugerida(clasificacion)) {
             clasificacionesSugeridas = Arrays.copyOf(clasificacionesSugeridas, clasificacionesSugeridas.length + 1);
@@ -133,7 +133,7 @@ public class Clima {
         agregarClasificacionSugerida(new ClasificacionPrenda(id, categoria, subcategoria));
     }
 
-    // Consultar (sobrecargado)
+    // Consultar
     public ClasificacionPrenda consultarClasificacionSugerida(int indice) {
         if (indice >= 0 && indice < clasificacionesSugeridas.length) {
             return clasificacionesSugeridas[indice];
@@ -151,7 +151,7 @@ public class Clima {
         return null;
     }
 
-    // Editar (sobrecargado)
+    // Editar
     public boolean editarClasificacionSugerida(int indice, ClasificacionPrenda nueva) {
         if (indice < 0 || indice >= clasificacionesSugeridas.length || nueva == null) {
             return false;
@@ -173,7 +173,7 @@ public class Clima {
         return false;
     }
 
-    // Eliminar (sobrecargado)
+    // Eliminar
     public ClasificacionPrenda eliminarClasificacionSugerida(int indice) {
         if (indice < 0 || indice >= clasificacionesSugeridas.length) {
             return null;
@@ -298,19 +298,14 @@ public class Clima {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof Clima)) return false;
-        Clima otro = (Clima) obj;
-        return this.idClima == otro.idClima
-                && Double.compare(this.temperatura, otro.temperatura) == 0
-                && Double.compare(this.probabilidadLluvia, otro.probabilidadLluvia) == 0
-                && Objects.equals(this.tipoClima, otro.tipoClima);
+    public boolean equals(Object o) {
+        if (!(o instanceof Clima clima)) return false;
+        return idClima == clima.idClima && Double.compare(temperatura, clima.temperatura) == 0 && Double.compare(probabilidadLluvia, clima.probabilidadLluvia) == 0 && Objects.equals(tipoClima, clima.tipoClima) && Objects.equals(sensacionTermica, clima.sensacionTermica) && Objects.equals(fechaRegistro, clima.fechaRegistro) && Objects.deepEquals(clasificacionesSugeridas, clima.clasificacionesSugeridas);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idClima, temperatura, probabilidadLluvia, tipoClima);
+        return Objects.hash(idClima, temperatura, probabilidadLluvia, tipoClima, sensacionTermica, fechaRegistro, Arrays.hashCode(clasificacionesSugeridas));
     }
 
     @Override

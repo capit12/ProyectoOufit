@@ -124,7 +124,7 @@ public class GestorOutfit {
         agregarClima(new Clima(idClima, temperatura, probabilidadLluvia, tipoClima));
     }
 
-    // Consultar Clima (sobrecargado)
+    // Consultar
     public Clima consultarClima(int indice) {
         return (indice >= 0 && indice < climas.length) ? climas[indice] : null;
     }
@@ -137,7 +137,7 @@ public class GestorOutfit {
         return null;
     }
 
-    // Editar Clima (sobrecargado)
+    // Editar
     public boolean editarClima(int indice, Clima nuevoClima) {
         if (indice < 0 || indice >= climas.length || nuevoClima == null) return false;
         if (!climas[indice].equals(nuevoClima) && existeClima(nuevoClima)) return false;
@@ -155,7 +155,7 @@ public class GestorOutfit {
         return false;
     }
 
-    // Eliminar Clima (sobrecargado)
+    // Eliminar
     public Clima eliminarClima(int indice) {
         if (indice < 0 || indice >= climas.length) return null;
         Clima eliminado = climas[indice];
@@ -186,7 +186,7 @@ public class GestorOutfit {
         return false;
     }
 
-    // Crear Actividad (sobrecargado)
+    // Crear Actividad
     public void agregarActividad(Actividad actividad) {
         if (actividad != null && !existeActividad(actividad)) {
             actividades = Arrays.copyOf(actividades, actividades.length + 1);
@@ -198,7 +198,7 @@ public class GestorOutfit {
         agregarActividad(new Actividad(idActividad, nombreActividad, fechaHora, tipoOcasion));
     }
 
-    // Consultar Actividad (sobrecargado)
+    // Consultar Actividad
     public Actividad consultarActividad(int indice) {
         return (indice >= 0 && indice < actividades.length) ? actividades[indice] : null;
     }
@@ -211,7 +211,7 @@ public class GestorOutfit {
         return null;
     }
 
-    // Editar Actividad (sobrecargado)
+    // Editar Actividad
     public boolean editarActividad(int indice, Actividad nuevaActividad) {
         if (indice < 0 || indice >= actividades.length || nuevaActividad == null) return false;
         if (!actividades[indice].equals(nuevaActividad) && existeActividad(nuevaActividad)) return false;
@@ -229,7 +229,7 @@ public class GestorOutfit {
         return false;
     }
 
-    // Eliminar Actividad (sobrecargado)
+    // Eliminar Actividad
     public Actividad eliminarActividad(int indice) {
         if (indice < 0 || indice >= actividades.length) return null;
         Actividad eliminada = actividades[indice];
@@ -260,7 +260,7 @@ public class GestorOutfit {
         return false;
     }
 
-    // Crear Outfit (sobrecargado)
+    // Crear Outfit
     public boolean agregarOutfit(Outfit outfit) {
         if (outfit == null || existeOutfit(outfit)) return false;
         outfits = Arrays.copyOf(outfits, outfits.length + 1);
@@ -268,7 +268,7 @@ public class GestorOutfit {
         return true;
     }
 
-    // Consultar Outfit (sobrecargado)
+    // Consultar Outfit
     public Outfit consultarOutfit(int indice) {
         return (indice >= 0 && indice < outfits.length) ? outfits[indice] : null;
     }
@@ -281,7 +281,7 @@ public class GestorOutfit {
         return null;
     }
 
-    // Editar Outfit (sobrecargado)
+    // Editar Outfit
     public boolean editarOutfit(int indice, Outfit nuevoOutfit) {
         if (indice < 0 || indice >= outfits.length || nuevoOutfit == null) return false;
         if (!outfits[indice].equals(nuevoOutfit) && existeOutfit(nuevoOutfit)) return false;
@@ -299,7 +299,7 @@ public class GestorOutfit {
         return false;
     }
 
-    // Eliminar Outfit (sobrecargado)
+    // Eliminar Outfit
     public Outfit eliminarOutfit(int indice) {
         if (indice < 0 || indice >= outfits.length) return null;
         Outfit eliminado = outfits[indice];
@@ -464,19 +464,14 @@ public class GestorOutfit {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof GestorOutfit)) return false;
-        GestorOutfit otro = (GestorOutfit) obj;
-        return this.sugerenciaValida == otro.sugerenciaValida
-                && Objects.equals(this.criterioClima, otro.criterioClima)
-                && Objects.equals(this.criterioOcasion, otro.criterioOcasion)
-                && Objects.equals(this.usuario, otro.usuario);
+    public boolean equals(Object o) {
+        if (!(o instanceof GestorOutfit that)) return false;
+        return sugerenciaValida == that.sugerenciaValida && Objects.equals(criterioClima, that.criterioClima) && Objects.equals(criterioOcasion, that.criterioOcasion) && Objects.equals(usuario, that.usuario) && Objects.deepEquals(climas, that.climas) && Objects.deepEquals(actividades, that.actividades) && Objects.deepEquals(outfits, that.outfits);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(criterioClima, criterioOcasion, sugerenciaValida, usuario);
+        return Objects.hash(criterioClima, criterioOcasion, sugerenciaValida, usuario, Arrays.hashCode(climas), Arrays.hashCode(actividades), Arrays.hashCode(outfits));
     }
 
     @Override

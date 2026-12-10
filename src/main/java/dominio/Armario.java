@@ -78,7 +78,7 @@ public class Armario implements Serializable {
         return false;
     }
 
-    // Crear (sobrecargado)
+    // Crear
     public void agregarPrenda(Prenda prenda) {
         if (prenda != null && !existePrenda(prenda)) {
             prendas = Arrays.copyOf(prendas, prendas.length + 1);
@@ -92,7 +92,7 @@ public class Armario implements Serializable {
         agregarPrenda(new Prenda(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal));
     }
 
-    // Consultar (sobrecargado)
+    // Consultar
     public Prenda buscarPrendaPorId(int idPrenda) {
         for (Prenda p : prendas) {
             if (p.getIdPrenda() == idPrenda) {
@@ -112,7 +112,7 @@ public class Armario implements Serializable {
         return null;
     }
 
-    // Editar (sobrecargado)
+    // Editar
     public boolean editarPrenda(int indice, Prenda nuevaPrenda) {
         if (indice < 0 || indice >= prendas.length || nuevaPrenda == null) {
             return false;
@@ -134,7 +134,7 @@ public class Armario implements Serializable {
         return false;
     }
 
-    // Eliminar (sobrecargado)
+    // Eliminar
     public Prenda eliminarPrenda(int indice) {
         if (indice < 0 || indice >= prendas.length) {
             throw new ArrayIndexOutOfBoundsException("Fuera de rango: " + indice);
@@ -183,25 +183,28 @@ public class Armario implements Serializable {
     }
 
     public String consultarInventario() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Armario: ").append(nombreArmario).append(" | Total de prendas: ").append(totalPrendas);
+        String texto = "Armario: " + nombreArmario + " | Total de prendas: " + totalPrendas;
+
         if (prendas.length == 0) {
-            sb.append("\nArmario vacío.");
-            return sb.toString();
+            return texto + "\nArmario vacío.";
         }
+
         for (Prenda p : prendas) {
-            sb.append("\n- ID: ").append(p.getIdPrenda())
-                    .append(" | ").append(p.getNombre()).append(" (").append(p.getColor()).append(")")
-                    .append(" | ").append(p.getClass().getSimpleName())
-                    .append(p.isDisponibleLimpia() ? " | Limpia" : " | Sucia");
+            String estado = p.isDisponibleLimpia() ? "Limpia" : "Sucia";
+            texto += "\n- ID: " + p.getIdPrenda()
+                    + " | " + p.getNombre() + " (" + p.getColor() + ")"
+                    + " | " + p.getClass().getSimpleName()
+                    + " | " + estado;
+
             if (p.getClasificacion() != null) {
-                sb.append(" | ").append(p.getClasificacion());
+                texto += " | " + p.getClasificacion();
             }
             if (p.getFoto() != null) {
-                sb.append(" | Foto: ").append(p.getFoto().getUrlImagen()).append(" [").append(p.getFoto().getFormato()).append("]");
+                texto += " | Foto: " + p.getFoto().getUrlImagen() + " [" + p.getFoto().getFormato() + "]";
             }
         }
-        return sb.toString();
+
+        return texto;
     }
 
     public String analizarFaltantes() {
@@ -244,17 +247,14 @@ public class Armario implements Serializable {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof Armario)) return false;
-        Armario otro = (Armario) obj;
-        return this.idArmario == otro.idArmario
-                && Objects.equals(this.nombreArmario, otro.nombreArmario);
+    public boolean equals(Object o) {
+        if (!(o instanceof Armario armario)) return false;
+        return idArmario == armario.idArmario && totalPrendas == armario.totalPrendas && Objects.equals(nombreArmario, armario.nombreArmario) && Objects.deepEquals(prendas, armario.prendas);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idArmario, nombreArmario);
+        return Objects.hash(idArmario, nombreArmario, totalPrendas, Arrays.hashCode(prendas));
     }
 
     @Override

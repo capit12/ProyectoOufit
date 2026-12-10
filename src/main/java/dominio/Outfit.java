@@ -95,7 +95,7 @@ public class Outfit {
         return false;
     }
 
-    // Crear (sobrecargado)
+    // Crear
     public void agregarPrenda(Prenda prenda) {
         if (prenda != null && !existePrenda(prenda)) {
             prendas = Arrays.copyOf(prendas, prendas.length + 1);
@@ -108,7 +108,7 @@ public class Outfit {
         agregarPrenda(new Prenda(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal));
     }
 
-    // Consultar (sobrecargado)
+    // Consultar
     public Prenda consultarPrenda(int indice) {
         if (indice >= 0 && indice < prendas.length) {
             return prendas[indice];
@@ -126,7 +126,7 @@ public class Outfit {
         return null;
     }
 
-    // Editar (sobrecargado)
+    // Editar
     public boolean editarPrenda(int indice, Prenda nuevaPrenda) {
         if (indice < 0 || indice >= prendas.length || nuevaPrenda == null) {
             return false;
@@ -148,7 +148,7 @@ public class Outfit {
         return false;
     }
 
-    // Eliminar (sobrecargado)
+    // Eliminar
     public Prenda eliminarPrenda(int indice) {
         if (indice < 0 || indice >= prendas.length) {
             return null;
@@ -211,19 +211,14 @@ public class Outfit {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof Outfit)) return false;
-        Outfit otro = (Outfit) obj;
-        return this.idOutfit == otro.idOutfit
-                && this.valoracion == otro.valoracion
-                && Objects.equals(this.fechaSugerencia, otro.fechaSugerencia)
-                && Objects.equals(this.ocasionEvento, otro.ocasionEvento);
+    public boolean equals(Object o) {
+        if (!(o instanceof Outfit outfit)) return false;
+        return idOutfit == outfit.idOutfit && valoracion == outfit.valoracion && Objects.equals(fechaSugerencia, outfit.fechaSugerencia) && Objects.equals(ocasionEvento, outfit.ocasionEvento) && Objects.deepEquals(prendas, outfit.prendas);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idOutfit, fechaSugerencia, ocasionEvento, valoracion);
+        return Objects.hash(idOutfit, fechaSugerencia, ocasionEvento, valoracion, Arrays.hashCode(prendas));
     }
 
     @Override

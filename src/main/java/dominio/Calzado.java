@@ -71,13 +71,10 @@ public class Calzado extends Prenda {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof Calzado)) return false;
-        if (!super.equals(obj)) return false;
-        Calzado otro = (Calzado) obj;
-        return this.impermeable == otro.impermeable
-                && Objects.equals(this.tipoSuela, otro.tipoSuela);
+    public boolean equals(Object o) {
+        if (!(o instanceof Calzado calzado)) return false;
+        if (!super.equals(o)) return false;
+        return impermeable == calzado.impermeable && Objects.equals(tipoSuela, calzado.tipoSuela);
     }
 
     @Override

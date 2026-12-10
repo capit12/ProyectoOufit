@@ -78,7 +78,7 @@ public class ClasificacionPrenda implements Serializable {
         return false;
     }
 
-    // Crear (sobrecargado)
+    // Crear
     public boolean agregarSubclasificacion(ClasificacionPrenda nueva) {
         if (nueva == null || existeSubclasificacion(nueva)) {
             return false;
@@ -92,7 +92,7 @@ public class ClasificacionPrenda implements Serializable {
         return agregarSubclasificacion(new ClasificacionPrenda(id, categoria, subcategoria));
     }
 
-    // Consultar (sobrecargado)
+    // Consultar
     public ClasificacionPrenda consultarSubclasificacion(int indice) {
         if (indice >= 0 && indice < subclasificaciones.length) {
             return subclasificaciones[indice];
@@ -110,7 +110,7 @@ public class ClasificacionPrenda implements Serializable {
         return null;
     }
 
-    // Editar (sobrecargado)
+    // Editar
     public boolean editarSubclasificacion(int indice, ClasificacionPrenda nueva) {
         if (indice < 0 || indice >= subclasificaciones.length || nueva == null) {
             return false;
@@ -132,7 +132,7 @@ public class ClasificacionPrenda implements Serializable {
         return false;
     }
 
-    // Eliminar (sobrecargado)
+    // Eliminar
     public ClasificacionPrenda eliminarSubclasificacion(int indice) {
         if (indice < 0 || indice >= subclasificaciones.length) {
             return null;
@@ -197,18 +197,14 @@ public class ClasificacionPrenda implements Serializable {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof ClasificacionPrenda)) return false;
-        ClasificacionPrenda otra = (ClasificacionPrenda) obj;
-        return this.idClasificacion == otra.idClasificacion
-                && Objects.equals(this.categoria, otra.categoria)
-                && Objects.equals(this.subcategoria, otra.subcategoria);
+    public boolean equals(Object o) {
+        if (!(o instanceof ClasificacionPrenda that)) return false;
+        return idClasificacion == that.idClasificacion && Objects.equals(categoria, that.categoria) && Objects.equals(subcategoria, that.subcategoria) && Objects.deepEquals(subclasificaciones, that.subclasificaciones);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idClasificacion, categoria, subcategoria);
+        return Objects.hash(idClasificacion, categoria, subcategoria, Arrays.hashCode(subclasificaciones));
     }
 
     @Override

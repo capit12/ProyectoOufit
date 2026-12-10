@@ -72,7 +72,7 @@ public class PerfilUsuario {
         return candidato != null && this.armario != null && this.armario.equals(candidato);
     }
 
-    // Crear (sobrecargado)
+    // Crear
     public boolean crearArmario(int idArmario, String nombreArmario) {
         return crearArmario(new Armario(idArmario, nombreArmario));
     }
@@ -85,7 +85,7 @@ public class PerfilUsuario {
         return true;
     }
 
-    // Consultar (sobrecargado)
+    // Consultar
     public Armario consultarArmario() {
         return this.armario;
     }
@@ -97,7 +97,7 @@ public class PerfilUsuario {
         return null;
     }
 
-    // Editar (sobrecargado)
+    // Editar
     public boolean editarArmario(String nuevoNombre) {
         if (this.armario == null || nuevoNombre == null || !Validador.validarCaracteres(nuevoNombre)) {
             return false;
@@ -114,7 +114,7 @@ public class PerfilUsuario {
         return true;
     }
 
-    // Eliminar (sobrecargado)
+    // Eliminar
     public void eliminarArmario() {
         this.armario = new Armario(this.idPerfil, "Mi Armario");
     }
@@ -158,18 +158,14 @@ public class PerfilUsuario {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof PerfilUsuario)) return false;
-        PerfilUsuario otro = (PerfilUsuario) obj;
-        return this.idPerfil == otro.idPerfil
-                && Objects.equals(this.estiloPreferido, otro.estiloPreferido)
-                && Objects.equals(this.talla, otro.talla);
+    public boolean equals(Object o) {
+        if (!(o instanceof PerfilUsuario that)) return false;
+        return idPerfil == that.idPerfil && Objects.equals(estiloPreferido, that.estiloPreferido) && Objects.equals(talla, that.talla) && Objects.equals(armario, that.armario);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idPerfil, estiloPreferido, talla);
+        return Objects.hash(idPerfil, estiloPreferido, talla, armario);
     }
 
     @Override

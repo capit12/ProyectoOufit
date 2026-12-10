@@ -69,13 +69,10 @@ public class PrendaInferior extends Prenda {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof PrendaInferior)) return false;
-        if (!super.equals(obj)) return false;
-        PrendaInferior otra = (PrendaInferior) obj;
-        return Objects.equals(this.corte, otra.corte)
-                && Objects.equals(this.largo, otra.largo);
+    public boolean equals(Object o) {
+        if (!(o instanceof PrendaInferior that)) return false;
+        if (!super.equals(o)) return false;
+        return Objects.equals(corte, that.corte) && Objects.equals(largo, that.largo);
     }
 
     @Override

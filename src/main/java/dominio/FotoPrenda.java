@@ -88,7 +88,7 @@ public class FotoPrenda implements Serializable {
         return false;
     }
 
-    // Crear (sobrecargado)
+    // Crear
     public boolean agregarVersion(FotoPrenda foto) {
         if (foto == null || existeVersion(foto)) {
             return false;
@@ -102,7 +102,7 @@ public class FotoPrenda implements Serializable {
         return agregarVersion(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
     }
 
-    // Consultar (sobrecargado)
+    // Consultar
     public FotoPrenda consultarVersion(int indice) {
         if (indice >= 0 && indice < versiones.length) {
             return versiones[indice];
@@ -120,7 +120,7 @@ public class FotoPrenda implements Serializable {
         return null;
     }
 
-    // Editar (sobrecargado)
+    // Editar
     public boolean editarVersion(int indice, FotoPrenda nuevaFoto) {
         if (indice < 0 || indice >= versiones.length || nuevaFoto == null) {
             return false;
@@ -142,7 +142,7 @@ public class FotoPrenda implements Serializable {
         return false;
     }
 
-    // Eliminar (sobrecargado)
+    // Eliminar
     public FotoPrenda eliminarVersion(int indice) {
         if (indice < 0 || indice >= versiones.length) {
             return null;
@@ -203,19 +203,14 @@ public class FotoPrenda implements Serializable {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof FotoPrenda)) return false;
-        FotoPrenda otra = (FotoPrenda) obj;
-        return this.idFoto == otra.idFoto
-                && this.fondoEliminado == otra.fondoEliminado
-                && Objects.equals(this.urlImagen, otra.urlImagen)
-                && Objects.equals(this.formato, otra.formato);
+    public boolean equals(Object o) {
+        if (!(o instanceof FotoPrenda that)) return false;
+        return idFoto == that.idFoto && fondoEliminado == that.fondoEliminado && Objects.equals(urlImagen, that.urlImagen) && Objects.equals(formato, that.formato) && Objects.deepEquals(versiones, that.versiones);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idFoto, urlImagen, formato, fondoEliminado);
+        return Objects.hash(idFoto, urlImagen, formato, fondoEliminado, Arrays.hashCode(versiones));
     }
 
     @Override

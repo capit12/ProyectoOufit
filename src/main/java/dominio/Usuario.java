@@ -225,7 +225,7 @@ public class Usuario {
         return false;
     }
 
-    // Crear Clima (sobrecargado)
+    // Crear Clima
     public void agregarClima(Clima clima) {
         if (clima != null && !existeClima(clima)) {
             climas = Arrays.copyOf(climas, climas.length + 1);
@@ -237,7 +237,7 @@ public class Usuario {
         agregarClima(new Clima(idClima, temperatura, probabilidadLluvia, tipoClima));
     }
 
-    // Consultar Clima (sobrecargado)
+    // Consultar Clima
     public Clima consultarClima(int indice) {
         return (indice >= 0 && indice < climas.length) ? climas[indice] : null;
     }
@@ -250,7 +250,7 @@ public class Usuario {
         return null;
     }
 
-    // Editar Clima (sobrecargado)
+    // Editar Clima
     public boolean editarClima(int indice, Clima nuevoClima) {
         if (indice < 0 || indice >= climas.length || nuevoClima == null) return false;
         if (!climas[indice].equals(nuevoClima) && existeClima(nuevoClima)) return false;
@@ -268,7 +268,7 @@ public class Usuario {
         return false;
     }
 
-    // Eliminar Clima (sobrecargado)
+    // Eliminar Clima
     public Clima eliminarClima(int indice) {
         if (indice < 0 || indice >= climas.length) return null;
         Clima eliminado = climas[indice];
@@ -327,19 +327,14 @@ public class Usuario {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof Usuario)) return false;
-        Usuario otro = (Usuario) obj;
-        return this.idUsuario == otro.idUsuario
-                && Objects.equals(this.nombre, otro.nombre)
-                && Objects.equals(this.correoInstitucional, otro.correoInstitucional)
-                && Objects.equals(this.contrasenia, otro.contrasenia);
+    public boolean equals(Object o) {
+        if (!(o instanceof Usuario usuario)) return false;
+        return idUsuario == usuario.idUsuario && Objects.equals(nombre, usuario.nombre) && Objects.equals(correoInstitucional, usuario.correoInstitucional) && Objects.equals(contrasenia, usuario.contrasenia) && Objects.equals(perfil, usuario.perfil) && Objects.deepEquals(actividades, usuario.actividades) && Objects.deepEquals(climas, usuario.climas);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idUsuario, nombre, correoInstitucional, contrasenia);
+        return Objects.hash(idUsuario, nombre, correoInstitucional, contrasenia, perfil, Arrays.hashCode(actividades), Arrays.hashCode(climas));
     }
 
     @Override

@@ -7,7 +7,7 @@ import java.util.regex.PatternSyntaxException;
 
 public class Validador {
 
-    // ---------- Patrones precompilados ----------
+    // Patrones precompilados
     private static final Pattern CORREO = Pattern.compile("^[A-Za-z0-9+_.-]+@(.+)$");
     private static final Pattern CARACTERES = Pattern.compile("^[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s]+$");
     private static final Pattern NUMEROS = Pattern.compile("^-?\\d+(\\.\\d+)?$");
@@ -39,7 +39,7 @@ public class Validador {
         return matcher.matches();
     }
 
-    // ---------- Validaciones ----------
+    //  Validaciones
     public static boolean validarCorreo(String correo) {
         return coincide(CORREO, correo);
     }
@@ -55,7 +55,7 @@ public class Validador {
         return coincide(NUMEROS, numero);
     }
 
-    /** Entero positivo de hasta 9 dígitos (ids). Evita NumberFormatException con "1.5" o "-3". */
+    /** Entero positivo de hasta 9 dígitos (id). Evita NumberFormatException con "1.5" o "-3". */
     public static boolean validarEnteroPositivo(String texto) {
         return coincide(ENTERO_POSITIVO, texto);
     }

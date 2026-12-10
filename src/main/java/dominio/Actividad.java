@@ -90,7 +90,7 @@ public class Actividad {
         return false;
     }
 
-    // Crear (sobrecargado)
+    // Crear
     public boolean agregarOutfit(Outfit outfit) {
         if (outfit == null || existeOutfit(outfit)) {
             return false;
@@ -105,7 +105,7 @@ public class Actividad {
         return agregarOutfit(nuevo);
     }
 
-    // Consultar (sobrecargado)
+    // Consultar
     public Outfit consultarOutfit(int indice) {
         if (indice >= 0 && indice < outfits.length) {
             return outfits[indice];
@@ -123,7 +123,7 @@ public class Actividad {
         return null;
     }
 
-    // Editar (sobrecargado)
+    // Editar
     public boolean editarOutfit(int indice, Outfit nuevoOutfit) {
         if (indice < 0 || indice >= outfits.length || nuevoOutfit == null) {
             return false;
@@ -145,7 +145,7 @@ public class Actividad {
         return false;
     }
 
-    // Eliminar (sobrecargado)
+    // Eliminar
     public Outfit eliminarOutfit(int indice) {
         if (indice < 0 || indice >= outfits.length) {
             return null;
@@ -186,19 +186,14 @@ public class Actividad {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof Actividad)) return false;
-        Actividad otra = (Actividad) obj;
-        return this.idActividad == otra.idActividad
-                && Objects.equals(this.nombreActividad, otra.nombreActividad)
-                && Objects.equals(this.fechaHora, otra.fechaHora)
-                && Objects.equals(this.tipoOcasion, otra.tipoOcasion);
+    public boolean equals(Object o) {
+        if (!(o instanceof Actividad actividad)) return false;
+        return idActividad == actividad.idActividad && Objects.equals(nombreActividad, actividad.nombreActividad) && Objects.equals(fechaHora, actividad.fechaHora) && Objects.equals(tipoOcasion, actividad.tipoOcasion) && Objects.deepEquals(outfits, actividad.outfits);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idActividad, nombreActividad, fechaHora, tipoOcasion);
+        return Objects.hash(idActividad, nombreActividad, fechaHora, tipoOcasion, Arrays.hashCode(outfits));
     }
 
     @Override

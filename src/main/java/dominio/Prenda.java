@@ -125,7 +125,7 @@ public class Prenda implements Serializable {
         return false;
     }
 
-    // Crear (sobrecargado)
+    // Crear
     public void agregarFoto(FotoPrenda foto) {
         if (foto != null && !existeFoto(foto)) {
             fotos = Arrays.copyOf(fotos, fotos.length + 1);
@@ -137,7 +137,7 @@ public class Prenda implements Serializable {
         agregarFoto(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
     }
 
-    // Consultar (sobrecargado)
+    // Consultar (
     public FotoPrenda consultarFoto(int indice) {
         if (indice >= 0 && indice < fotos.length) {
             return fotos[indice];
@@ -155,7 +155,7 @@ public class Prenda implements Serializable {
         return null;
     }
 
-    // Editar (sobrecargado)
+    // Editar
     public boolean editarFoto(int indice, FotoPrenda nuevaFoto) {
         if (indice < 0 || indice >= fotos.length || nuevaFoto == null) {
             return false;
@@ -177,7 +177,7 @@ public class Prenda implements Serializable {
         return false;
     }
 
-    // Eliminar (sobrecargado)
+    // Eliminar
     public FotoPrenda eliminarFoto(int indice) {
         if (indice < 0 || indice >= fotos.length) {
             return null;
@@ -250,21 +250,14 @@ public class Prenda implements Serializable {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || !(obj instanceof Prenda)) return false;
-        Prenda otra = (Prenda) obj;
-        return this.idPrenda == otra.idPrenda
-                && this.disponibleLimpia == otra.disponibleLimpia
-                && Objects.equals(this.nombre, otra.nombre)
-                && Objects.equals(this.color, otra.color)
-                && Objects.equals(this.ocasionUso, otra.ocasionUso)
-                && Objects.equals(this.tipoClimaIdeal, otra.tipoClimaIdeal);
+    public boolean equals(Object o) {
+        if (!(o instanceof Prenda prenda)) return false;
+        return idPrenda == prenda.idPrenda && disponibleLimpia == prenda.disponibleLimpia && Objects.equals(nombre, prenda.nombre) && Objects.equals(color, prenda.color) && Objects.equals(ocasionUso, prenda.ocasionUso) && Objects.equals(tipoClimaIdeal, prenda.tipoClimaIdeal) && Objects.equals(clasificacion, prenda.clasificacion) && Objects.deepEquals(fotos, prenda.fotos);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal);
+        return Objects.hash(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal, clasificacion, Arrays.hashCode(fotos));
     }
 
     @Override
