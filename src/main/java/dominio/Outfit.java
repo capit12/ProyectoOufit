@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Objects;
 
 public class Outfit {
+    private static final int CAPACIDAD_INICIAL = 3;
     private static final String[] DIAS = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"};
 
     private int idOutfit;
@@ -13,19 +14,21 @@ public class Outfit {
     private String ocasionEvento;
     private int valoracion;
     private Prenda[] prendas;
+    private int totalPrendas;
 
     // CONSTRUCTORES
     public Outfit() {
-        this(0, LocalDate.now(), "Casual", 5);
+        this(0, LocalDate.now(), "Casual", 3);
     }
 
     public Outfit(int idOutfit, LocalDate fechaSugerencia, String ocasionEvento, int valoracion) {
-        super();
         this.idOutfit = (idOutfit >= 0) ? idOutfit : 0;
         this.fechaSugerencia = (fechaSugerencia != null) ? fechaSugerencia : LocalDate.now();
-        this.ocasionEvento = (ocasionEvento != null && Validador.validarOcasion(ocasionEvento)) ? ocasionEvento.trim() : "Casual";
-        this.valoracion = (valoracion >= 1 && valoracion <= 5) ? valoracion : 5;
-        this.prendas = new Prenda[0];
+        this.ocasionEvento = (ocasionEvento != null && Validador.validarOcasion(ocasionEvento))
+                ? ocasionEvento.trim() : "Casual";
+        this.valoracion = (valoracion >= 1 && valoracion <= 5) ? valoracion : 3;
+        this.prendas = new Prenda[CAPACIDAD_INICIAL];
+        this.totalPrendas = 0;
     }
 
     // GETTERS Y SETTERS
@@ -74,43 +77,67 @@ public class Outfit {
         }
     }
 
-    public Prenda[] getPrendas() {
-        return Arrays.copyOf(prendas, prendas.length);
+    public int getTotalPrendas() {
+        return totalPrendas;
     }
 
-    public void setPrendas(Prenda[] prendas) {
-        if (prendas != null) {
-            this.prendas = Arrays.copyOf(prendas, prendas.length);
+    public Prenda[] getPrendas() {
+        Prenda[] copia = new Prenda[totalPrendas];
+        System.arraycopy(prendas, 0, copia, 0, totalPrendas);
+        return copia;
+    }
+
+    public void setPrendas(Prenda[] nuevasPrendas) {
+        if (nuevasPrendas != null) {
+            int capacidad = Math.max(CAPACIDAD_INICIAL, nuevasPrendas.length);
+            this.prendas = new Prenda[capacidad];
+            this.totalPrendas = 0;
+            for (Prenda p : nuevasPrendas) {
+                if (p != null) {
+                    this.prendas[totalPrendas++] = p;
+                }
+            }
         }
     }
 
-    // CRUD Y RELACIONES (1 A MUCHOS CON PRENDA)
+    // CRUD CONTROLADO POR CONTADOR totalPrendas
     public boolean existePrenda(Prenda prenda) {
         if (prenda == null) return false;
-        for (Prenda p : prendas) {
-            if (p != null && p.equals(prenda)) {
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(prenda)) {
                 return true;
             }
         }
         return false;
     }
 
-    // Crear
-    public void agregarPrenda(Prenda prenda) {
-        if (prenda != null && !existePrenda(prenda)) {
-            prendas = Arrays.copyOf(prendas, prendas.length + 1);
-            prendas[prendas.length - 1] = prenda;
+    public boolean agregarPrenda(Prenda prenda) {
+        if (prenda == null || existePrenda(prenda)) {
+            return false;
         }
+        if (totalPrendas == prendas.length) {
+            Prenda[] ampliado = new Prenda[prendas.length + CAPACIDAD_INICIAL];
+            System.arraycopy(prendas, 0, ampliado, 0, totalPrendas);
+            prendas = ampliado;
+        }
+        prendas[totalPrendas] = prenda;
+        totalPrendas++;
+        return true;
     }
 
-    public void agregarPrenda(int idPrenda, String nombre, String color, boolean disponibleLimpia,
-                              String ocasionUso, String tipoClimaIdeal) {
-        agregarPrenda(new Prenda(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal));
+    // Sobrecarga: busca una Prenda que YA existe en el armario por su ID (sin crear otra)
+    public boolean agregarPrenda(Prenda[] prendasArmario, int idPrenda) {
+        if (prendasArmario == null) return false;
+        for (Prenda existente : prendasArmario) {
+            if (existente != null && existente.getIdPrenda() == idPrenda) {
+                return agregarPrenda(existente);
+            }
+        }
+        return false;
     }
 
-    // Consultar
     public Prenda consultarPrenda(int indice) {
-        if (indice >= 0 && indice < prendas.length) {
+        if (indice >= 0 && indice < totalPrendas) {
             return prendas[indice];
         }
         return null;
@@ -118,17 +145,16 @@ public class Outfit {
 
     public Prenda consultarPrenda(Prenda buscada) {
         if (buscada == null) return null;
-        for (Prenda p : prendas) {
-            if (p != null && p.equals(buscada)) {
-                return p;
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(buscada)) {
+                return prendas[i];
             }
         }
         return null;
     }
 
-    // Editar
     public boolean editarPrenda(int indice, Prenda nuevaPrenda) {
-        if (indice < 0 || indice >= prendas.length || nuevaPrenda == null) {
+        if (indice < 0 || indice >= totalPrendas || nuevaPrenda == null) {
             return false;
         }
         if (!prendas[indice].equals(nuevaPrenda) && existePrenda(nuevaPrenda)) {
@@ -140,34 +166,32 @@ public class Outfit {
 
     public boolean editarPrenda(Prenda actual, Prenda nuevaPrenda) {
         if (actual == null || nuevaPrenda == null) return false;
-        for (int i = 0; i < prendas.length; i++) {
-            if (prendas[i] != null && prendas[i].equals(actual)) {
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(actual)) {
                 return editarPrenda(i, nuevaPrenda);
             }
         }
         return false;
     }
 
-    // Eliminar
     public Prenda eliminarPrenda(int indice) {
-        if (indice < 0 || indice >= prendas.length) {
+        if (indice < 0 || indice >= totalPrendas) {
             return null;
         }
         Prenda eliminada = prendas[indice];
-        Prenda[] nuevo = new Prenda[prendas.length - 1];
-        for (int i = 0, j = 0; i < prendas.length; i++) {
-            if (i != indice) {
-                nuevo[j++] = prendas[i];
-            }
+        int elementosAMover = totalPrendas - indice - 1;
+        if (elementosAMover > 0) {
+            System.arraycopy(prendas, indice + 1, prendas, indice, elementosAMover);
         }
-        prendas = nuevo;
+        prendas[totalPrendas - 1] = null;
+        totalPrendas--;
         return eliminada;
     }
 
     public boolean eliminarPrenda(Prenda prenda) {
         if (prenda == null) return false;
-        for (int i = 0; i < prendas.length; i++) {
-            if (prendas[i] != null && prendas[i].equals(prenda)) {
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(prenda)) {
                 eliminarPrenda(i);
                 return true;
             }
@@ -177,30 +201,22 @@ public class Outfit {
 
     // METODOS
     public void reemplazarPrenda(Prenda nueva) {
-        if (nueva == null) {
-            return;
-        }
-        for (int i = 0; i < prendas.length; i++) {
-            if (prendas[i] != null && prendas[i].getClass() == nueva.getClass()) {
-                if (!prendas[i].equals(nueva) && existePrenda(nueva)) {
-                    return;
-                }
+        if (nueva == null) return;
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].getClass() == nueva.getClass()) {
                 prendas[i] = nueva;
                 return;
             }
         }
-        if (!existePrenda(nueva)) {
-            prendas = Arrays.copyOf(prendas, prendas.length + 1);
-            prendas[prendas.length - 1] = nueva;
-        }
+        agregarPrenda(nueva);
     }
 
     public void valorarOutfit(int puntos) {
         if (puntos >= 1 && puntos <= 5) {
             this.valoracion = puntos;
-            System.out.println("[RESULTADO]: Puntuación de " + puntos + " estrellas guardada.");
+            System.out.println("[RESULTADO]: Outfit valorado con " + puntos + "/5 estrellas.");
         } else {
-            System.out.println("[ERROR]: La valoración debe estar entre 1 y 5 estrellas.");
+            System.out.println("[ERROR]: La valoración debe estar entre 1 y 5.");
         }
     }
 
@@ -213,29 +229,31 @@ public class Outfit {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Outfit outfit)) return false;
-        return idOutfit == outfit.idOutfit && valoracion == outfit.valoracion && Objects.equals(fechaSugerencia, outfit.fechaSugerencia) && Objects.equals(ocasionEvento, outfit.ocasionEvento) && Objects.deepEquals(prendas, outfit.prendas);
+        return idOutfit == outfit.idOutfit
+                && valoracion == outfit.valoracion
+                && Objects.equals(ocasionEvento, outfit.ocasionEvento)
+                && Objects.deepEquals(getPrendas(), outfit.getPrendas());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idOutfit, fechaSugerencia, ocasionEvento, valoracion, Arrays.hashCode(prendas));
+        return Objects.hash(idOutfit, ocasionEvento, valoracion, Arrays.hashCode(getPrendas()));
     }
 
     @Override
     public String toString() {
-        StringBuilder nombres = new StringBuilder();
-        for (Prenda p : prendas) {
-            if (p != null) {
-                if (nombres.length() > 0) nombres.append(", ");
-                nombres.append(p.getNombre());
-            }
+        String listaNombres = "";
+        for (int i = 0; i < totalPrendas; i++) {
+            if (i > 0) listaNombres += ", ";
+            listaNombres += prendas[i].getNombre();
         }
         return "Outfit{" +
                 "idOutfit=" + idOutfit +
+                ", dia='" + getDiaSemana() + '\'' +
                 ", fechaSugerencia=" + fechaSugerencia +
                 ", ocasionEvento='" + ocasionEvento + '\'' +
                 ", valoracion=" + valoracion +
-                ", prendas=[" + nombres + "]" +
+                ", prendas=[" + listaNombres + "]" +
                 '}';
     }
 }

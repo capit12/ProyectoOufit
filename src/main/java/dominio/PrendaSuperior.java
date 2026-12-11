@@ -74,17 +74,17 @@ public class PrendaSuperior extends Prenda {
         }
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof PrendaSuperior that)) return false;
-        if (!super.equals(o)) return false;
-        return Objects.equals(tipoManga, that.tipoManga) && Objects.equals(nivelAbrigo, that.nivelAbrigo);
-    }
+//    @Override
+//    public boolean equals(Object o) {
+//        if (!(o instanceof PrendaSuperior that)) return false;
+//        if (!super.equals(o)) return false;
+//        return Objects.equals(tipoManga, that.tipoManga) && Objects.equals(nivelAbrigo, that.nivelAbrigo);
+//    }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), tipoManga, nivelAbrigo);
-    }
+//    @Override
+//    public int hashCode() {
+//        return Objects.hash(super.hashCode(), tipoManga, nivelAbrigo);
+//    }
 
     @Override
     public String toString() {

@@ -4,13 +4,17 @@ import util.Validador;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Objects;
-
+//buscar constante con final
+/*
+poner id final autogenerado, en base al numero de casillas
+ */
+//clase abstracta
 public class FotoPrenda implements Serializable {
     private int idFoto;
     private String urlImagen;
     private String formato;
     private boolean fondoEliminado;
-    private FotoPrenda[] versiones;
+
 
     // CONSTRUCTORES
     public FotoPrenda() {
@@ -23,7 +27,6 @@ public class FotoPrenda implements Serializable {
         this.fondoEliminado = fondoEliminado;
         this.urlImagen = "";
         this.formato = "jpg";
-        this.versiones = new FotoPrenda[0];
         setUrlImagen(urlImagen);
     }
 
@@ -67,108 +70,6 @@ public class FotoPrenda implements Serializable {
         this.fondoEliminado = fondoEliminado;
     }
 
-    public FotoPrenda[] getVersiones() {
-        return Arrays.copyOf(versiones, versiones.length);
-    }
-
-    public void setVersiones(FotoPrenda[] versiones) {
-        if (versiones != null) {
-            this.versiones = Arrays.copyOf(versiones, versiones.length);
-        }
-    }
-
-    // CRUD Y RELACIONES (1 A MUCHOS CON FOTOPRENDA)
-    public boolean existeVersion(FotoPrenda foto) {
-        if (foto == null) return false;
-        for (FotoPrenda f : versiones) {
-            if (f != null && f.equals(foto)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Crear
-    public boolean agregarVersion(FotoPrenda foto) {
-        if (foto == null || existeVersion(foto)) {
-            return false;
-        }
-        versiones = Arrays.copyOf(versiones, versiones.length + 1);
-        versiones[versiones.length - 1] = foto;
-        return true;
-    }
-
-    public boolean agregarVersion(int idFoto, String urlImagen, boolean fondoEliminado) {
-        return agregarVersion(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
-    }
-
-    // Consultar
-    public FotoPrenda consultarVersion(int indice) {
-        if (indice >= 0 && indice < versiones.length) {
-            return versiones[indice];
-        }
-        return null;
-    }
-
-    public FotoPrenda consultarVersion(FotoPrenda buscada) {
-        if (buscada == null) return null;
-        for (FotoPrenda f : versiones) {
-            if (f != null && f.equals(buscada)) {
-                return f;
-            }
-        }
-        return null;
-    }
-
-    // Editar
-    public boolean editarVersion(int indice, FotoPrenda nuevaFoto) {
-        if (indice < 0 || indice >= versiones.length || nuevaFoto == null) {
-            return false;
-        }
-        if (!versiones[indice].equals(nuevaFoto) && existeVersion(nuevaFoto)) {
-            return false;
-        }
-        versiones[indice] = nuevaFoto;
-        return true;
-    }
-
-    public boolean editarVersion(FotoPrenda actual, FotoPrenda nuevaFoto) {
-        if (actual == null || nuevaFoto == null) return false;
-        for (int i = 0; i < versiones.length; i++) {
-            if (versiones[i] != null && versiones[i].equals(actual)) {
-                return editarVersion(i, nuevaFoto);
-            }
-        }
-        return false;
-    }
-
-    // Eliminar
-    public FotoPrenda eliminarVersion(int indice) {
-        if (indice < 0 || indice >= versiones.length) {
-            return null;
-        }
-        FotoPrenda eliminada = versiones[indice];
-        FotoPrenda[] nuevo = new FotoPrenda[versiones.length - 1];
-        for (int i = 0, j = 0; i < versiones.length; i++) {
-            if (i != indice) {
-                nuevo[j++] = versiones[i];
-            }
-        }
-        versiones = nuevo;
-        return eliminada;
-    }
-
-    public boolean eliminarVersion(FotoPrenda foto) {
-        if (foto == null) return false;
-        for (int i = 0; i < versiones.length; i++) {
-            if (versiones[i] != null && versiones[i].equals(foto)) {
-                eliminarVersion(i);
-                return true;
-            }
-        }
-        return false;
-    }
-
     // METODOS
     public void cargarFoto() {
         System.out.println("[RESULTADO]: Foto cargada desde " + (urlImagen == null || urlImagen.isEmpty() ? "(sin URL)" : urlImagen) + ".");
@@ -205,12 +106,12 @@ public class FotoPrenda implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof FotoPrenda that)) return false;
-        return idFoto == that.idFoto && fondoEliminado == that.fondoEliminado && Objects.equals(urlImagen, that.urlImagen) && Objects.equals(formato, that.formato) && Objects.deepEquals(versiones, that.versiones);
+        return Objects.equals(urlImagen, that.urlImagen) && Objects.equals(formato, that.formato);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idFoto, urlImagen, formato, fondoEliminado, Arrays.hashCode(versiones));
+        return Objects.hash(urlImagen, formato);
     }
 
     @Override

@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Objects;
 
+//clase abstracta
 public class Prenda implements Serializable {
     private int idPrenda;
     private String nombre;
@@ -252,12 +253,12 @@ public class Prenda implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Prenda prenda)) return false;
-        return idPrenda == prenda.idPrenda && disponibleLimpia == prenda.disponibleLimpia && Objects.equals(nombre, prenda.nombre) && Objects.equals(color, prenda.color) && Objects.equals(ocasionUso, prenda.ocasionUso) && Objects.equals(tipoClimaIdeal, prenda.tipoClimaIdeal) && Objects.equals(clasificacion, prenda.clasificacion) && Objects.deepEquals(fotos, prenda.fotos);
+        return  Objects.equals(nombre, prenda.nombre) && Objects.equals(color, prenda.color) && Objects.equals(ocasionUso, prenda.ocasionUso)  && Objects.equals(clasificacion, prenda.clasificacion);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal, clasificacion, Arrays.hashCode(fotos));
+        return Objects.hash(nombre, color, ocasionUso, tipoClimaIdeal, clasificacion);
     }
 
     @Override
@@ -272,5 +273,96 @@ public class Prenda implements Serializable {
                 ", clasificacion=" + clasificacion +
                 ", fotos=" + Arrays.toString(fotos) +
                 '}';
+    }
+
+    // CRUD Y RELACIONES (1 A MUCHOS CON FOTOPRENDA)
+    public boolean existeVersion(FotoPrenda foto) {
+        if (foto == null) return false;
+        for (FotoPrenda f : fotos) {
+            if (f != null && f.equals(foto)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean agregarVersion(FotoPrenda foto) {
+        if (foto == null || existeVersion(foto)) {
+            return false;
+        }
+        fotos = Arrays.copyOf(fotos, fotos.length + 1);
+        fotos[fotos.length - 1] = foto;
+        return true;
+    }
+
+    public boolean agregarVersion(int idFoto, String urlImagen, boolean fondoEliminado) {
+        return agregarVersion(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
+    }
+
+    // Consultar
+    public FotoPrenda consultarVersion(int indice) {
+        if (indice >= 0 && indice < fotos.length) {
+            return fotos[indice];
+        }
+        return null;
+    }
+
+    public FotoPrenda consultarVersion(FotoPrenda buscada) {
+        if (buscada == null) return null;
+        for (FotoPrenda f : fotos) {
+            if (f != null && f.equals(buscada)) {
+                return f;
+            }
+        }
+        return null;
+    }
+
+    // Editar
+    public boolean editarVersion(int indice, FotoPrenda nuevaFoto) {
+        if (indice < 0 || indice >= fotos.length || nuevaFoto == null) {
+            return false;
+        }
+        if (!fotos[indice].equals(nuevaFoto) && existeVersion(nuevaFoto)) {
+            return false;
+        }
+        fotos[indice] = nuevaFoto;
+        return true;
+    }
+
+    public boolean editarVersion(FotoPrenda actual, FotoPrenda nuevaFoto) {
+        if (actual == null || nuevaFoto == null) return false;
+        for (int i = 0; i < fotos.length; i++) {
+            if (fotos[i] != null && fotos[i].equals(actual)) {
+                return editarVersion(i, nuevaFoto);
+            }
+        }
+        return false;
+    }
+
+    // Eliminar
+    public FotoPrenda eliminarVersion(int indice) {
+        if (indice < 0 || indice >= fotos.length) {
+            return null;
+        }
+        FotoPrenda eliminada = fotos[indice];
+        FotoPrenda[] nuevo = new FotoPrenda[fotos.length - 1];
+        for (int i = 0, j = 0; i < fotos.length; i++) {
+            if (i != indice) {
+                nuevo[j++] = fotos[i];
+            }
+        }
+        fotos = nuevo;
+        return eliminada;
+    }
+
+    public boolean eliminarVersion(FotoPrenda foto) {
+        if (foto == null) return false;
+        for (int i = 0; i < fotos.length; i++) {
+            if (fotos[i] != null && fotos[i].equals(foto)) {
+                eliminarVersion(i);
+                return true;
+            }
+        }
+        return false;
     }
 }

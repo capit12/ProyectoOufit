@@ -68,17 +68,17 @@ public class PrendaInferior extends Prenda {
         }
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof PrendaInferior that)) return false;
-        if (!super.equals(o)) return false;
-        return Objects.equals(corte, that.corte) && Objects.equals(largo, that.largo);
-    }
+//    @Override
+//    public boolean equals(Object o) {
+//        if (!(o instanceof PrendaInferior that)) return false;
+//        if (!super.equals(o)) return false;
+//        return Objects.equals(corte, that.corte) && Objects.equals(largo, that.largo);
+//    }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), corte, largo);
-    }
+//    @Override
+//    public int hashCode() {
+//        return Objects.hash(super.hashCode(), corte, largo);
+//    }
 
     @Override
     public String toString() {

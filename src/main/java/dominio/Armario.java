@@ -2,10 +2,11 @@ package dominio;
 
 import util.Validador;
 import java.io.Serializable;
-import java.util.Arrays;
 import java.util.Objects;
 
 public class Armario implements Serializable {
+    private static final int CAPACIDAD_INICIAL = 3;
+
     private int idArmario;
     private String nombreArmario;
     private int totalPrendas;
@@ -17,11 +18,10 @@ public class Armario implements Serializable {
     }
 
     public Armario(int idArmario, String nombreArmario) {
-        super();
         this.idArmario = (idArmario >= 0) ? idArmario : 0;
         this.nombreArmario = (nombreArmario != null && Validador.validarCaracteres(nombreArmario))
                 ? nombreArmario.trim() : "Mi Armario";
-        this.prendas = new Prenda[0];
+        this.prendas = new Prenda[CAPACIDAD_INICIAL];
         this.totalPrendas = 0;
     }
 
@@ -50,71 +50,89 @@ public class Armario implements Serializable {
         return totalPrendas;
     }
 
-    public void setTotalPrendas(int totalPrendas) {
-        if (totalPrendas >= 0) {
-            this.totalPrendas = totalPrendas;
-        }
-    }
-
     public Prenda[] getPrendas() {
-        return Arrays.copyOf(prendas, prendas.length);
+        Prenda[] copia = new Prenda[totalPrendas];
+        System.arraycopy(prendas, 0, copia, 0, totalPrendas);
+        return copia;
     }
 
-    public void setPrendas(Prenda[] prendas) {
-        if (prendas != null) {
-            this.prendas = Arrays.copyOf(prendas, prendas.length);
-            this.totalPrendas = this.prendas.length;
+    public void setPrendas(Prenda[] nuevasPrendas) {
+        if (nuevasPrendas != null) {
+            int capacidad = Math.max(CAPACIDAD_INICIAL, nuevasPrendas.length);
+            this.prendas = new Prenda[capacidad];
+            this.totalPrendas = 0;
+            for (Prenda p : nuevasPrendas) {
+                if (p != null) {
+                    this.prendas[totalPrendas++] = p;
+                }
+            }
         }
     }
 
-    // CRUD Y RELACIONES (1 A MUCHOS CON PRENDA)
+    // CRUD CONTROLADO POR CONTADOR totalPrendas
     public boolean existePrenda(Prenda prenda) {
         if (prenda == null) return false;
-        for (Prenda p : prendas) {
-            if (p != null && p.equals(prenda)) {
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(prenda)) {
                 return true;
             }
         }
         return false;
     }
 
-    // Crear
-    public void agregarPrenda(Prenda prenda) {
-        if (prenda != null && !existePrenda(prenda)) {
-            prendas = Arrays.copyOf(prendas, prendas.length + 1);
-            prendas[prendas.length - 1] = prenda;
-            totalPrendas = prendas.length;
+    public boolean agregarPrenda(Prenda prenda) {
+        if (prenda == null || existePrenda(prenda)) {
+            return false;
         }
+        if (totalPrendas == prendas.length) {
+            Prenda[] ampliado = new Prenda[prendas.length + CAPACIDAD_INICIAL];
+            System.arraycopy(prendas, 0, ampliado, 0, totalPrendas);
+            prendas = ampliado;
+        }
+        prendas[totalPrendas] = prenda;
+        totalPrendas++;
+        return true;
     }
 
-    public void agregarPrenda(int idPrenda, String nombre, String color, boolean disponibleLimpia,
-                              String ocasionUso, String tipoClimaIdeal) {
-        agregarPrenda(new Prenda(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal));
-    }
-
-    // Consultar
-    public Prenda buscarPrendaPorId(int idPrenda) {
-        for (Prenda p : prendas) {
-            if (p.getIdPrenda() == idPrenda) {
-                return p;
+    // Sobrecarga: busca una Prenda que YA existe en una lista por su ID (sin crear otra)
+    public boolean agregarPrenda(Prenda[] prendasExistentes, int idPrenda) {
+        if (prendasExistentes == null) return false;
+        for (Prenda existente : prendasExistentes) {
+            if (existente != null && existente.getIdPrenda() == idPrenda) {
+                return agregarPrenda(existente);
             }
+        }
+        return false;
+    }
+
+    public Prenda consultarPrenda(int indice) {
+        if (indice >= 0 && indice < totalPrendas) {
+            return prendas[indice];
         }
         return null;
     }
 
     public Prenda consultarPrenda(Prenda buscada) {
         if (buscada == null) return null;
-        for (Prenda p : prendas) {
-            if (p != null && p.equals(buscada)) {
-                return p;
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(buscada)) {
+                return prendas[i];
             }
         }
         return null;
     }
 
-    // Editar
+    public Prenda buscarPrendaPorId(int idPrenda) {
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].getIdPrenda() == idPrenda) {
+                return prendas[i];
+            }
+        }
+        return null;
+    }
+
     public boolean editarPrenda(int indice, Prenda nuevaPrenda) {
-        if (indice < 0 || indice >= prendas.length || nuevaPrenda == null) {
+        if (indice < 0 || indice >= totalPrendas || nuevaPrenda == null) {
             return false;
         }
         if (!prendas[indice].equals(nuevaPrenda) && existePrenda(nuevaPrenda)) {
@@ -126,39 +144,32 @@ public class Armario implements Serializable {
 
     public boolean editarPrenda(Prenda actual, Prenda nuevaPrenda) {
         if (actual == null || nuevaPrenda == null) return false;
-        for (int i = 0; i < prendas.length; i++) {
-            if (prendas[i] != null && prendas[i].equals(actual)) {
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(actual)) {
                 return editarPrenda(i, nuevaPrenda);
             }
         }
         return false;
     }
 
-    // Eliminar
     public Prenda eliminarPrenda(int indice) {
-        if (indice < 0 || indice >= prendas.length) {
-            throw new ArrayIndexOutOfBoundsException("Fuera de rango: " + indice);
+        if (indice < 0 || indice >= totalPrendas) {
+            throw new ArrayIndexOutOfBoundsException("Índice de prenda fuera de rango: " + indice);
         }
         Prenda eliminada = prendas[indice];
-        Prenda[] nuevo = new Prenda[prendas.length - 1];
-
-        int j = 0;
-        for (int i = 0; i < prendas.length; i++) {
-            if (i != indice) {
-                nuevo[j] = prendas[i];
-                j++;
-            }
+        int elementosAMover = totalPrendas - indice - 1;
+        if (elementosAMover > 0) {
+            System.arraycopy(prendas, indice + 1, prendas, indice, elementosAMover);
         }
-
-        prendas = nuevo;
-        totalPrendas = prendas.length;
+        prendas[totalPrendas - 1] = null;
+        totalPrendas--;
         return eliminada;
     }
 
     public boolean eliminarPrenda(Prenda prenda) {
         if (prenda == null) return false;
-        for (int i = 0; i < prendas.length; i++) {
-            if (prendas[i] != null && prendas[i].equals(prenda)) {
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(prenda)) {
                 eliminarPrenda(i);
                 return true;
             }
@@ -166,36 +177,39 @@ public class Armario implements Serializable {
         return false;
     }
 
-    // METODOS
     public boolean estaVacio() {
-        return prendas.length == 0;
+        return totalPrendas == 0;
     }
 
     public Prenda[] buscarPrendasPorPatron(String regex) {
-        Prenda[] encontradas = new Prenda[0];
-        for (Prenda p : prendas) {
+        if (!Validador.esRegexValido(regex)) {
+            return new Prenda[0];
+        }
+        Prenda[] temp = new Prenda[totalPrendas];
+        int encontrados = 0;
+        for (int i = 0; i < totalPrendas; i++) {
+            Prenda p = prendas[i];
             if (Validador.contienePatron(p.getNombre(), regex) || Validador.contienePatron(p.getColor(), regex)) {
-                encontradas = Arrays.copyOf(encontradas, encontradas.length + 1);
-                encontradas[encontradas.length - 1] = p;
+                temp[encontrados++] = p;
             }
         }
-        return encontradas;
+        Prenda[] resultado = new Prenda[encontrados];
+        System.arraycopy(temp, 0, resultado, 0, encontrados);
+        return resultado;
     }
 
     public String consultarInventario() {
         String texto = "Armario: " + nombreArmario + " | Total de prendas: " + totalPrendas;
-
-        if (prendas.length == 0) {
+        if (totalPrendas == 0) {
             return texto + "\nArmario vacío.";
         }
-
-        for (Prenda p : prendas) {
+        for (int i = 0; i < totalPrendas; i++) {
+            Prenda p = prendas[i];
             String estado = p.isDisponibleLimpia() ? "Limpia" : "Sucia";
             texto += "\n- ID: " + p.getIdPrenda()
                     + " | " + p.getNombre() + " (" + p.getColor() + ")"
                     + " | " + p.getClass().getSimpleName()
                     + " | " + estado;
-
             if (p.getClasificacion() != null) {
                 texto += " | " + p.getClasificacion();
             }
@@ -203,58 +217,52 @@ public class Armario implements Serializable {
                 texto += " | Foto: " + p.getFoto().getUrlImagen() + " [" + p.getFoto().getFormato() + "]";
             }
         }
-
         return texto;
     }
 
     public String analizarFaltantes() {
         boolean haySuperior = false, hayInferior = false, hayCalzado = false;
-        for (Prenda p : prendas) {
+        for (int i = 0; i < totalPrendas; i++) {
+            Prenda p = prendas[i];
             if (p instanceof PrendaSuperior) haySuperior = true;
             else if (p instanceof PrendaInferior) hayInferior = true;
             else if (p instanceof Calzado) hayCalzado = true;
         }
-        String[] faltantes = new String[0];
-        if (!haySuperior) {
-            faltantes = Arrays.copyOf(faltantes, faltantes.length + 1);
-            faltantes[faltantes.length - 1] = "prenda superior";
-        }
-        if (!hayInferior) {
-            faltantes = Arrays.copyOf(faltantes, faltantes.length + 1);
-            faltantes[faltantes.length - 1] = "prenda inferior";
-        }
-        if (!hayCalzado) {
-            faltantes = Arrays.copyOf(faltantes, faltantes.length + 1);
-            faltantes[faltantes.length - 1] = "calzado";
-        }
+        String[] faltantes = new String[6];
+        int totalFaltantes = 0;
+        if (!haySuperior) faltantes[totalFaltantes++] = "prenda superior";
+        if (!hayInferior) faltantes[totalFaltantes++] = "prenda inferior";
+        if (!hayCalzado) faltantes[totalFaltantes++] = "calzado";
+
         for (String ocasion : new String[]{"Oficina", "Casual", "Deporte"}) {
             boolean cubierta = false;
-            for (Prenda p : prendas) {
-                if (ocasion.equalsIgnoreCase(p.getOcasionUso())) {
+            for (int i = 0; i < totalPrendas; i++) {
+                if (ocasion.equalsIgnoreCase(prendas[i].getOcasionUso())) {
                     cubierta = true;
                     break;
                 }
             }
             if (!cubierta) {
-                faltantes = Arrays.copyOf(faltantes, faltantes.length + 1);
-                faltantes[faltantes.length - 1] = "prendas para la ocasión " + ocasion;
+                faltantes[totalFaltantes++] = "prendas para la ocasión " + ocasion;
             }
         }
-        if (faltantes.length == 0) {
+        if (totalFaltantes == 0) {
             return "No faltan prendas esenciales en el armario.";
         }
-        return "Faltan: " + String.join(", ", faltantes) + ".";
+        String[] exactos = new String[totalFaltantes];
+        System.arraycopy(faltantes, 0, exactos, 0, totalFaltantes);
+        return "Faltan: " + String.join(", ", exactos) + ".";
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Armario armario)) return false;
-        return idArmario == armario.idArmario && totalPrendas == armario.totalPrendas && Objects.equals(nombreArmario, armario.nombreArmario) && Objects.deepEquals(prendas, armario.prendas);
+        return idArmario == armario.idArmario && Objects.equals(nombreArmario, armario.nombreArmario);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idArmario, nombreArmario, totalPrendas, Arrays.hashCode(prendas));
+        return Objects.hash(idArmario, nombreArmario);
     }
 
     @Override
@@ -263,7 +271,6 @@ public class Armario implements Serializable {
                 "idArmario=" + idArmario +
                 ", nombreArmario='" + nombreArmario + '\'' +
                 ", totalPrendas=" + totalPrendas +
-                ", prendas=" + Arrays.toString(prendas) +
                 '}';
     }
 }

@@ -70,17 +70,18 @@ public class Calzado extends Prenda {
         }
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof Calzado calzado)) return false;
-        if (!super.equals(o)) return false;
-        return impermeable == calzado.impermeable && Objects.equals(tipoSuela, calzado.tipoSuela);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), tipoSuela, impermeable);
-    }
+//    @Override
+//    borrar tipo de zuela
+//    public boolean equals(Object o) {
+//        if (!(o instanceof Calzado calzado)) return false;
+//        if (!super.equals(o)) return false;
+//        return impermeable == calzado.impermeable && Objects.equals(tipoSuela, calzado.tipoSuela);
+//    }
+//
+//    @Override
+//    public int hashCode() {
+//        return Objects.hash(super.hashCode(), tipoSuela, impermeable);
+//    }
 
     @Override
     public String toString() {
