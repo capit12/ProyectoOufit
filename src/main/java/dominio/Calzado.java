@@ -3,15 +3,21 @@ package dominio;
 import util.Validador;
 import java.util.Objects;
 
+/*
+ * Clase Calzado:
+ * Es un tipo especializado de Prenda (hereda de Prenda) para zapatos, tenis o botas.
+ * Añade el tipo de suela y si resiste el agua.
+ */
 public class Calzado extends Prenda {
     private String tipoSuela;
     private boolean impermeable;
 
-    // CONSTRUCTORES
+    /* Constructor vacío: crea un calzado básico de goma no impermeable */
     public Calzado() {
         this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado", "Goma", false);
     }
 
+    /* Constructor completo: envía los datos generales a Prenda y guarda suela e impermeabilidad */
     public Calzado(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso,
                    String tipoClimaIdeal, String tipoSuela, boolean impermeable) {
         super(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal);
@@ -20,7 +26,7 @@ public class Calzado extends Prenda {
         this.impermeable = impermeable;
     }
 
-    // GETTERS Y SETTERS
+    /* Getters y Setters propios del calzado */
     public String getTipoSuela() {
         return tipoSuela;
     }
@@ -39,11 +45,12 @@ public class Calzado extends Prenda {
         this.impermeable = impermeable;
     }
 
-    // METODOS
+    /* Indica si el calzado sirve para días lluviosos */
     public boolean esAptoParaLluvia() {
         return impermeable;
     }
 
+    /* Evalúa si el calzado sirve según un objeto Clima específico */
     public boolean esAptoParaLluvia(Clima clima) {
         if (clima == null) {
             return impermeable;
@@ -51,6 +58,7 @@ public class Calzado extends Prenda {
         return !clima.verificarLluvia() || impermeable;
     }
 
+    /* Compara si este calzado o uno de referencia sirven para la lluvia */
     public boolean esAptoParaLluvia(Calzado otroCalzado) {
         if (otroCalzado == null) {
             return false;
@@ -58,11 +66,13 @@ public class Calzado extends Prenda {
         return this.impermeable || otroCalzado.isImpermeable();
     }
 
+    /* Actualiza la suela y la resistencia al agua */
     public void actualizarCalzado(String tipoSuela, boolean impermeable) {
         setTipoSuela(tipoSuela);
         setImpermeable(impermeable);
     }
 
+    /* Copia las características de suela e impermeabilidad desde otro calzado */
     public void actualizarCalzado(Calzado referencia) {
         if (referencia != null) {
             setTipoSuela(referencia.getTipoSuela());
@@ -70,24 +80,16 @@ public class Calzado extends Prenda {
         }
     }
 
-//    @Override
-//    borrar tipo de zuela
-//    public boolean equals(Object o) {
-//        if (!(o instanceof Calzado calzado)) return false;
-//        if (!super.equals(o)) return false;
-//        return impermeable == calzado.impermeable && Objects.equals(tipoSuela, calzado.tipoSuela);
-//    }
-//
-//    @Override
-//    public int hashCode() {
-//        return Objects.hash(super.hashCode(), tipoSuela, impermeable);
-//    }
-
+    /* Devuelve los datos de Prenda más los detalles del calzado */
     @Override
     public String toString() {
         return "Calzado{" + super.toString() +
                 ", tipoSuela='" + tipoSuela + '\'' +
                 ", impermeable=" + impermeable +
                 '}';
+    }
+    @Override
+    public String obtenerDetalleEspecifico() {
+        return "Suela: " + tipoSuela + (impermeable ? " | Impermeable" : " | No imp.");
     }
 }

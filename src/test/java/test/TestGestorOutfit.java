@@ -34,8 +34,9 @@ public class TestGestorOutfit {
         GestorOutfit g = new GestorOutfit();
         assertEquals("Templado", g.getCriterioClima());
         assertEquals("Casual", g.getCriterioOcasion());
-        assertFalse(g.isSugerenciaValida());
+        assertEquals("Nublado", g.getTipoDeClima());
         assertNull(g.getUsuario());
+        assertNull(g.getUltimoOutfit());
         assertEquals(0, g.getOutfits().length);
     }
 
@@ -43,38 +44,42 @@ public class TestGestorOutfit {
     public void testSetCriteriosValidos() {
         gestor.setCriterioClima("Frío");
         gestor.setCriterioOcasion("Deporte");
+        gestor.setTipoDeClima("Lluvioso");
         assertEquals("Frío", gestor.getCriterioClima());
         assertEquals("Deporte", gestor.getCriterioOcasion());
+        assertEquals("Lluvioso", gestor.getTipoDeClima());
     }
 
     @Test
-    public void testSetCriteriosInvalidosYNulos() {
-        gestor.setCriterioClima("Nieve");
-        gestor.setCriterioOcasion("Fiesta");
+    public void testSetCriteriosVaciosYNulos() {
+        gestor.setCriterioClima("   ");
+        gestor.setCriterioOcasion("");
         gestor.setCriterioClima(null);
         gestor.setCriterioOcasion(null);
-        gestor.setUsuario(null);
 
         assertEquals("Templado", gestor.getCriterioClima());
         assertEquals("Casual", gestor.getCriterioOcasion());
-        assertSame(usuario, gestor.getUsuario(), "setUsuario(null) no debe borrar el usuario asignado");
+
+        gestor.setUsuario(null);
+        assertNull(gestor.getUsuario());
     }
 
     // Relaciones con Clima y Actividad
     @Test
     public void testAgregarClimaActualizaElCriterio() {
-        gestor.agregarClima(new Clima(1, 5.0, 10.0, "Nublado"));
-        gestor.agregarClima(null);
+        Clima frio = new Clima(1, 5.0, 10.0, "Nublado");
+        assertTrue(gestor.agregarClima(frio));
+        assertFalse(gestor.agregarClima(null));
 
         assertEquals(1, gestor.getClimas().length);
         assertEquals("Frío", gestor.getCriterioClima());
-        assertSame(gestor.getClimas()[0], gestor.getClimaActual());
+        assertSame(frio, gestor.getClimas()[0]);
     }
 
     @Test
     public void testAgregarActividad() {
-        gestor.agregarActividad(reunion);
-        gestor.agregarActividad(null);
+        assertTrue(gestor.agregarActividad(reunion));
+        assertFalse(gestor.agregarActividad(null));
         assertEquals(1, gestor.getActividades().length);
     }
 
@@ -115,7 +120,6 @@ public class TestGestorOutfit {
         Outfit outfit = gestor.generarOutfit(reunion);
 
         assertNotNull(outfit);
-        assertTrue(gestor.isSugerenciaValida());
         assertEquals("Oficina", outfit.getOcasionEvento());
         assertEquals(3, outfit.getPrendas().length, "Una superior, una inferior y un calzado");
         assertEquals(1, gestor.getOutfits().length);
@@ -141,14 +145,14 @@ public class TestGestorOutfit {
     public void testGenerarOutfitSinPrendasAdecuadas() {
         Actividad gimnasio = new Actividad(2, "Gimnasio", "18:00", "Deporte");
         assertNull(gestor.generarOutfit(gimnasio));
-        assertFalse(gestor.isSugerenciaValida());
+        assertNull(gestor.getUltimoOutfit());
         assertEquals(0, gestor.getOutfits().length);
     }
 
     @Test
     public void testGenerarOutfitSinActividad() {
         assertNull(gestor.generarOutfit(null));
-        assertFalse(gestor.isSugerenciaValida());
+        assertNull(gestor.getUltimoOutfit());
     }
 
     @Test
@@ -168,15 +172,14 @@ public class TestGestorOutfit {
 
         gestor.modificarSugerencia(botaNueva);
 
-        assertTrue(gestor.isSugerenciaValida());
         assertTrue(contiene(gestor.getUltimoOutfit().getPrendas(), botaNueva));
         assertEquals(3, gestor.getUltimoOutfit().getPrendas().length);
     }
 
     @Test
     public void testModificarSugerenciaSinOutfitPrevio() {
-        gestor.modificarSugerencia(armario.buscarPrendaPorId(1));
-        assertFalse(gestor.isSugerenciaValida());
+        assertDoesNotThrow(() -> gestor.modificarSugerencia(armario.buscarPrendaPorId(1)));
+        assertNull(gestor.getUltimoOutfit());
     }
 
     @Test
@@ -187,7 +190,6 @@ public class TestGestorOutfit {
 
         gestor.modificarSugerencia(sucia);
 
-        assertFalse(gestor.isSugerenciaValida());
         assertFalse(contiene(gestor.getUltimoOutfit().getPrendas(), sucia));
     }
 

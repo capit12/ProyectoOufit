@@ -5,6 +5,11 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Objects;
 
+/*
+ * Clase Outfit:
+ * Representa una combinación completa de ropa (por ejemplo: camisa + pantalón + zapatos)
+ * sugerida para una fecha y una ocasión, con su calificación en estrellas.
+ */
 public class Outfit {
     private static final int CAPACIDAD_INICIAL = 3;
     private static final String[] DIAS = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"};
@@ -16,11 +21,12 @@ public class Outfit {
     private Prenda[] prendas;
     private int totalPrendas;
 
-    // CONSTRUCTORES
+    /* Constructor vacío: crea un outfit casual para hoy con valoración 3 */
     public Outfit() {
         this(0, LocalDate.now(), "Casual", 3);
     }
 
+    /* Constructor con datos: valida la fecha, ocasión y puntuación (1 a 5) */
     public Outfit(int idOutfit, LocalDate fechaSugerencia, String ocasionEvento, int valoracion) {
         this.idOutfit = (idOutfit >= 0) ? idOutfit : 0;
         this.fechaSugerencia = (fechaSugerencia != null) ? fechaSugerencia : LocalDate.now();
@@ -31,7 +37,7 @@ public class Outfit {
         this.totalPrendas = 0;
     }
 
-    // GETTERS Y SETTERS
+    /* Getters y Setters */
     public int getIdOutfit() {
         return idOutfit;
     }
@@ -52,6 +58,7 @@ public class Outfit {
         }
     }
 
+    /* Devuelve el nombre del día de la semana (Lunes a Domingo) según la fecha */
     public String getDiaSemana() {
         LocalDate fecha = (fechaSugerencia != null) ? fechaSugerencia : LocalDate.now();
         return DIAS[fecha.getDayOfWeek().getValue() - 1];
@@ -81,6 +88,7 @@ public class Outfit {
         return totalPrendas;
     }
 
+    /* Devuelve solo las prendas que forman parte del outfit */
     public Prenda[] getPrendas() {
         Prenda[] copia = new Prenda[totalPrendas];
         System.arraycopy(prendas, 0, copia, 0, totalPrendas);
@@ -100,7 +108,7 @@ public class Outfit {
         }
     }
 
-    // CRUD CONTROLADO POR CONTADOR totalPrendas
+    /* Revisa si una prenda ya está incluida en este outfit */
     public boolean existePrenda(Prenda prenda) {
         if (prenda == null) return false;
         for (int i = 0; i < totalPrendas; i++) {
@@ -111,6 +119,7 @@ public class Outfit {
         return false;
     }
 
+    /* Agrega una prenda al conjunto y amplía la capacidad si hace falta */
     public boolean agregarPrenda(Prenda prenda) {
         if (prenda == null || existePrenda(prenda)) {
             return false;
@@ -125,7 +134,7 @@ public class Outfit {
         return true;
     }
 
-    // Sobrecarga: busca una Prenda que YA existe en el armario por su ID (sin crear otra)
+    /* Busca una prenda ya existente en el armario por ID y la agrega al outfit */
     public boolean agregarPrenda(Prenda[] prendasArmario, int idPrenda) {
         if (prendasArmario == null) return false;
         for (Prenda existente : prendasArmario) {
@@ -136,6 +145,7 @@ public class Outfit {
         return false;
     }
 
+    /* Obtiene una prenda del outfit por su posición */
     public Prenda consultarPrenda(int indice) {
         if (indice >= 0 && indice < totalPrendas) {
             return prendas[indice];
@@ -143,6 +153,7 @@ public class Outfit {
         return null;
     }
 
+    /* Busca una prenda dentro del outfit */
     public Prenda consultarPrenda(Prenda buscada) {
         if (buscada == null) return null;
         for (int i = 0; i < totalPrendas; i++) {
@@ -153,6 +164,7 @@ public class Outfit {
         return null;
     }
 
+    /* Cambia la prenda de una posición por otra nueva */
     public boolean editarPrenda(int indice, Prenda nuevaPrenda) {
         if (indice < 0 || indice >= totalPrendas || nuevaPrenda == null) {
             return false;
@@ -164,6 +176,7 @@ public class Outfit {
         return true;
     }
 
+    /* Busca una prenda específica del outfit y la reemplaza por otra */
     public boolean editarPrenda(Prenda actual, Prenda nuevaPrenda) {
         if (actual == null || nuevaPrenda == null) return false;
         for (int i = 0; i < totalPrendas; i++) {
@@ -174,6 +187,7 @@ public class Outfit {
         return false;
     }
 
+    /* Quita una prenda del outfit por índice y reorganiza las demás */
     public Prenda eliminarPrenda(int indice) {
         if (indice < 0 || indice >= totalPrendas) {
             return null;
@@ -188,6 +202,7 @@ public class Outfit {
         return eliminada;
     }
 
+    /* Quita una prenda específica del outfit */
     public boolean eliminarPrenda(Prenda prenda) {
         if (prenda == null) return false;
         for (int i = 0; i < totalPrendas; i++) {
@@ -199,7 +214,7 @@ public class Outfit {
         return false;
     }
 
-    // METODOS
+    /* Cambia una prenda del mismo tipo (ej. camisa por otra camisa) o la agrega si no había */
     public void reemplazarPrenda(Prenda nueva) {
         if (nueva == null) return;
         for (int i = 0; i < totalPrendas; i++) {
@@ -211,6 +226,7 @@ public class Outfit {
         agregarPrenda(nueva);
     }
 
+    /* Asigna una calificación de 1 a 5 estrellas al outfit */
     public void valorarOutfit(int puntos) {
         if (puntos >= 1 && puntos <= 5) {
             this.valoracion = puntos;
@@ -220,24 +236,30 @@ public class Outfit {
         }
     }
 
+    /* Copia la puntuación de estrellas de otro outfit de referencia */
     public void valorarOutfit(Outfit referencia) {
         if (referencia != null) {
             valorarOutfit(referencia.getValoracion());
         }
     }
 
+    /* Dos outfits son iguales si tienen la misma fecha, ocasión y exactamente las mismas prendas */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Outfit outfit)) return false;
-        return idOutfit == outfit.idOutfit
-                && valoracion == outfit.valoracion
-                && Objects.equals(ocasionEvento, outfit.ocasionEvento)
+        return Objects.equals(fechaSugerencia, outfit.fechaSugerencia)
+                && Objects.equals(ocasionEvento != null ? ocasionEvento.toLowerCase() : null,
+                outfit.ocasionEvento != null ? outfit.ocasionEvento.toLowerCase() : null)
                 && Objects.deepEquals(getPrendas(), outfit.getPrendas());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idOutfit, ocasionEvento, valoracion, Arrays.hashCode(getPrendas()));
+        return Objects.hash(
+                fechaSugerencia,
+                ocasionEvento != null ? ocasionEvento.toLowerCase() : null,
+                Arrays.hashCode(getPrendas())
+        );
     }
 
     @Override

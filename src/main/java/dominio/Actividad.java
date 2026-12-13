@@ -4,7 +4,14 @@ import util.Validador;
 import java.util.Arrays;
 import java.util.Objects;
 
+/*
+ * Clase Actividad:
+ * Representa un evento o compromiso en la agenda del usuario (por ejemplo:
+ * una clase, una reunión de trabajo o ir al gimnasio) y guarda los outfits
+ * que se han asignado para ese evento.
+ */
 public class Actividad {
+    /* Cantidad de espacios iniciales para guardar outfits antes de ampliar la lista */
     private static final int CAPACIDAD_INICIAL = 3;
 
     private int idActividad;
@@ -12,13 +19,14 @@ public class Actividad {
     private String fechaHora;
     private String tipoOcasion;
     private Outfit[] outfits;
-    private int totalOutfits; // Contador de elementos reales ocupados
+    private int totalOutfits; /* Cuenta cuántos outfits reales hay guardados */
 
-    // CONSTRUCTORES
+    /* Constructor vacío: crea una actividad con valores por defecto */
     public Actividad() {
         this(0, "Evento General", "00:00", "Casual");
     }
 
+    /* Constructor con datos: valida cada dato y prepara la lista vacía de outfits */
     public Actividad(int idActividad, String nombreActividad, String fechaHora, String tipoOcasion) {
         super();
         this.idActividad = (idActividad >= 0) ? idActividad : 0;
@@ -28,11 +36,11 @@ public class Actividad {
                 ? fechaHora.trim() : "00:00";
         this.tipoOcasion = (tipoOcasion != null && Validador.validarOcasion(tipoOcasion))
                 ? tipoOcasion.trim() : "Casual";
-        this.outfits = new Outfit[CAPACIDAD_INICIAL]; // Nace con espacios libres (null)
-        this.totalOutfits = 0;                        // Contador en 0
+        this.outfits = new Outfit[CAPACIDAD_INICIAL];
+        this.totalOutfits = 0;
     }
 
-    // GETTERS Y SETTERS
+    /* Métodos para leer y modificar los datos de la actividad */
     public int getIdActividad() {
         return idActividad;
     }
@@ -77,13 +85,14 @@ public class Actividad {
         return totalOutfits;
     }
 
-    // Devuelve solo los elementos reales (sin los null sobrantes)
+    /* Devuelve una copia limpia solo con los outfits guardados, sin espacios vacíos */
     public Outfit[] getOutfits() {
         Outfit[] copia = new Outfit[totalOutfits];
         System.arraycopy(outfits, 0, copia, 0, totalOutfits);
         return copia;
     }
 
+    /* Reemplaza toda la lista de outfits ignorando los valores nulos */
     public void setOutfits(Outfit[] nuevosOutfits) {
         if (nuevosOutfits != null) {
             int capacidad = Math.max(CAPACIDAD_INICIAL, nuevosOutfits.length);
@@ -97,10 +106,9 @@ public class Actividad {
         }
     }
 
-    // CRUD Y RELACIONES (CONTROLADO POR CONTADOR totalOutfits)
+    /* Revisa si un outfit ya está guardado en esta actividad para no repetirlo */
     public boolean existeOutfit(Outfit outfit) {
         if (outfit == null) return false;
-        // Solo recorre hasta totalOutfits, ignorando los null del final
         for (int i = 0; i < totalOutfits; i++) {
             if (outfits[i].equals(outfit)) {
                 return true;
@@ -109,8 +117,7 @@ public class Actividad {
         return false;
     }
 
-    // Crear: verifica con el contador si aún hay espacios null disponibles antes de redimensionar
-    // Crear: agrega un objeto Outfit directamente
+    /* Agrega un outfit a la actividad y agranda el arreglo si ya se llenó */
     public boolean agregarOutfit(Outfit outfit) {
         if (outfit == null || existeOutfit(outfit)) {
             return false;
@@ -125,7 +132,7 @@ public class Actividad {
         return true;
     }
 
-    // Sobrecarga: busca un outfit que YA existe en la lista del gestor por su ID (sin crear otro nuevo)
+    /* Busca un outfit que ya existe en la lista del gestor por su ID y lo asocia */
     public boolean agregarOutfit(Outfit[] listaGestor, int idOutfit) {
         if (listaGestor == null) return false;
         for (Outfit existente : listaGestor) {
@@ -136,12 +143,13 @@ public class Actividad {
         return false;
     }
 
+    /* Crea un outfit nuevo con los datos recibidos y lo agrega a la actividad */
     public boolean agregarOutfit(int idOutfit, String ocasionEvento, int valoracion) {
         Outfit nuevo = new Outfit(idOutfit, java.time.LocalDate.now(), ocasionEvento, valoracion);
         return agregarOutfit(nuevo);
     }
 
-    // Consultar: valida contra totalOutfits (no contra outfits.length)
+    /* Busca y devuelve un outfit según su posición en la lista */
     public Outfit consultarOutfit(int indice) {
         if (indice >= 0 && indice < totalOutfits) {
             return outfits[indice];
@@ -149,6 +157,7 @@ public class Actividad {
         return null;
     }
 
+    /* Busca y devuelve un outfit comparándolo con otro de referencia */
     public Outfit consultarOutfit(Outfit buscado) {
         if (buscado == null) return null;
         for (int i = 0; i < totalOutfits; i++) {
@@ -159,7 +168,7 @@ public class Actividad {
         return null;
     }
 
-    // Editar
+    /* Cambia un outfit en una posición específica por uno nuevo sin duplicados */
     public boolean editarOutfit(int indice, Outfit nuevoOutfit) {
         if (indice < 0 || indice >= totalOutfits || nuevoOutfit == null) {
             return false;
@@ -171,6 +180,7 @@ public class Actividad {
         return true;
     }
 
+    /* Busca un outfit existente y lo reemplaza por otro nuevo */
     public boolean editarOutfit(Outfit actual, Outfit nuevoOutfit) {
         if (actual == null || nuevoOutfit == null) return false;
         for (int i = 0; i < totalOutfits; i++) {
@@ -181,7 +191,7 @@ public class Actividad {
         return false;
     }
 
-    // Eliminar: desplaza con System.arraycopy y deja en null la casilla liberada
+    /* Quita un outfit por su posición y recorre los demás para no dejar huecos */
     public Outfit eliminarOutfit(int indice) {
         if (indice < 0 || indice >= totalOutfits) {
             return null;
@@ -191,11 +201,12 @@ public class Actividad {
         if (elementosAMover > 0) {
             System.arraycopy(outfits, indice + 1, outfits, indice, elementosAMover);
         }
-        outfits[totalOutfits - 1] = null; // Libera la referencia del último espacio
+        outfits[totalOutfits - 1] = null;
         totalOutfits--;
         return eliminado;
     }
 
+    /* Busca un outfit específico y lo elimina de la actividad */
     public boolean eliminarOutfit(Outfit outfit) {
         if (outfit == null) return false;
         for (int i = 0; i < totalOutfits; i++) {
@@ -207,7 +218,7 @@ public class Actividad {
         return false;
     }
 
-    // METODOS
+    /* Mensajes de confirmación de acciones en la agenda */
     public void registrarActividad() {
         System.out.println("[RESULTADO]: Actividad agregada a la agenda.");
     }
@@ -220,21 +231,28 @@ public class Actividad {
         System.out.println("[RESULTADO]: Actividad removida de la agenda.");
     }
 
+    /* Dos actividades se consideran iguales si tienen el mismo nombre, hora y ocasión */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Actividad actividad)) return false;
-        return idActividad == actividad.idActividad
-                && Objects.equals(nombreActividad, actividad.nombreActividad)
+        return Objects.equals(nombreActividad != null ? nombreActividad.toLowerCase() : null,
+                actividad.nombreActividad != null ? actividad.nombreActividad.toLowerCase() : null)
                 && Objects.equals(fechaHora, actividad.fechaHora)
-                && Objects.equals(tipoOcasion, actividad.tipoOcasion)
-                && Objects.deepEquals(getOutfits(), actividad.getOutfits());
+                && Objects.equals(tipoOcasion != null ? tipoOcasion.toLowerCase() : null,
+                actividad.tipoOcasion != null ? actividad.tipoOcasion.toLowerCase() : null);
     }
 
+    /* Genera el código numérico único coherente con equals */
     @Override
     public int hashCode() {
-        return Objects.hash(idActividad, nombreActividad, fechaHora, tipoOcasion, Arrays.hashCode(getOutfits()));
+        return Objects.hash(
+                nombreActividad != null ? nombreActividad.toLowerCase() : null,
+                fechaHora,
+                tipoOcasion != null ? tipoOcasion.toLowerCase() : null
+        );
     }
 
+    /* Muestra un resumen en texto de la actividad */
     @Override
     public String toString() {
         return "Actividad{" +

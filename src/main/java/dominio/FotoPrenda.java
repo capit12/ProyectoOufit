@@ -4,23 +4,24 @@ import util.Validador;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Objects;
-//buscar constante con final
+
 /*
-poner id final autogenerado, en base al numero de casillas
+ * Clase FotoPrenda:
+ * Guarda la información de la imagen asociada a una prenda (ruta o enlace,
+ * formato como jpg o png y si ya se le quitó el fondo).
  */
-//clase abstracta
 public class FotoPrenda implements Serializable {
     private int idFoto;
     private String urlImagen;
     private String formato;
     private boolean fondoEliminado;
 
-
-    // CONSTRUCTORES
+    /* Constructor vacío: crea una foto sin ruta y con formato jpg */
     public FotoPrenda() {
         this(0, "", false);
     }
 
+    /* Constructor con datos: válida la URL de la imagen y detecta su formato */
     public FotoPrenda(int idFoto, String urlImagen, boolean fondoEliminado) {
         super();
         this.idFoto = (idFoto >= 0) ? idFoto : 0;
@@ -30,7 +31,7 @@ public class FotoPrenda implements Serializable {
         setUrlImagen(urlImagen);
     }
 
-    // GETTERS Y SETTERS
+    /* Getters y Setters */
     public int getIdFoto() {
         return idFoto;
     }
@@ -45,6 +46,7 @@ public class FotoPrenda implements Serializable {
         return urlImagen;
     }
 
+    /* Guarda la ruta de la foto si es válida y extrae automáticamente su extensión */
     public void setUrlImagen(String urlImagen) {
         if (urlImagen != null && Validador.validarUriImagen(urlImagen)) {
             this.urlImagen = urlImagen.trim();
@@ -70,16 +72,18 @@ public class FotoPrenda implements Serializable {
         this.fondoEliminado = fondoEliminado;
     }
 
-    // METODOS
+    /* Muestra un mensaje indicando que la imagen se cargó */
     public void cargarFoto() {
         System.out.println("[RESULTADO]: Foto cargada desde " + (urlImagen == null || urlImagen.isEmpty() ? "(sin URL)" : urlImagen) + ".");
     }
 
+    /* Cambia la URL de la foto y la carga */
     public void cargarFoto(String nuevaUrl) {
         setUrlImagen(nuevaUrl);
         cargarFoto();
     }
 
+    /* Copia la URL y el estado del fondo desde otra foto de referencia */
     public void cargarFoto(FotoPrenda referencia) {
         if (referencia != null) {
             setUrlImagen(referencia.getUrlImagen());
@@ -88,6 +92,7 @@ public class FotoPrenda implements Serializable {
         }
     }
 
+    /* Marca la foto como sin fondo si tiene una ruta válida */
     public boolean quitarFondo() {
         if (urlImagen == null || urlImagen.isEmpty()) {
             return false;
@@ -96,6 +101,7 @@ public class FotoPrenda implements Serializable {
         return true;
     }
 
+    /* Quita el fondo a otra foto enviada por parámetro */
     public boolean quitarFondo(FotoPrenda referencia) {
         if (referencia == null) {
             return false;
@@ -103,15 +109,18 @@ public class FotoPrenda implements Serializable {
         return referencia.quitarFondo();
     }
 
+    /* Dos fotos son iguales si apuntan a la misma ruta y tienen el mismo formato */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof FotoPrenda that)) return false;
-        return Objects.equals(urlImagen, that.urlImagen) && Objects.equals(formato, that.formato);
+        return Objects.equals(urlImagen, that.urlImagen)
+                && Objects.equals(formato != null ? formato.toLowerCase() : null,
+                that.formato != null ? that.formato.toLowerCase() : null);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(urlImagen, formato);
+        return Objects.hash(urlImagen, formato != null ? formato.toLowerCase() : null);
     }
 
     @Override

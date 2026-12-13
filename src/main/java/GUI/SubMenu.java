@@ -16,6 +16,73 @@ public class SubMenu {
         }
     }
 
+    /* Imprime en consola una tabla formateada con los datos y detalles específicos de cada prenda */
+    public static void mostrarTablaPrendas(Prenda[] prendas) {
+        if (prendas == null || prendas.length == 0) {
+            System.out.println("[AVISO]: No hay prendas registradas para mostrar.");
+            return;
+        }
+
+        String linea = "+----+------------------+---------------+------------+------------+------------+------------+-------------------------------+";
+        System.out.println(linea);
+        System.out.printf("| %-2s | %-16s | %-13s | %-10s | %-10s | %-10s | %-10s | %-29s |%n",
+                "ID", "Nombre", "Tipo", "Color", "Estado", "Ocasión", "Clima", "Detalle Específico");
+        System.out.println(linea);
+
+        for (Prenda p : prendas) {
+            if (p == null) continue;
+
+            String tipo;
+            String detalle;
+
+            if (p instanceof PrendaSuperior sup) {
+                tipo = "Superior";
+                detalle = "Manga: " + sup.getTipoManga() + " | Abrigo: " + sup.getNivelAbrigo();
+            } else if (p instanceof PrendaInferior inf) {
+                tipo = "Inferior";
+                detalle = "Corte: " + inf.getCorte() + " | Largo: " + inf.getLargo();
+            } else if (p instanceof Calzado cal) {
+                tipo = "Calzado";
+                detalle = "Suela: " + cal.getTipoSuela() + (cal.isImpermeable() ? " | Impermeable" : " | No imp.");
+            } else {
+                tipo = "General";
+                detalle = (p.getClasificacion() != null) ? p.getClasificacion().toString() : "Sin detalle";
+            }
+
+            String estado = p.isDisponibleLimpia() ? "Limpia" : "Sucia";
+
+            System.out.printf("| %-2d | %-16s | %-13s | %-10s | %-10s | %-10s | %-10s | %-29s |%n",
+                    p.getIdPrenda(),
+                    acortar(p.getNombre(), 16),
+                    tipo,
+                    acortar(p.getColor(), 10),
+                    estado,
+                    acortar(p.getOcasionUso(), 10),
+                    acortar(p.getTipoClimaIdeal(), 10),
+                    acortar(detalle, 29));
+        }
+        System.out.println(linea);
+    }
+
+    /* Muestra la cabecera de un outfit y la tabla con las prendas que lo componen */
+    public static void mostrarTablaOutfit(Outfit outfit) {
+        if (outfit == null) {
+            System.out.println("[AVISO]: No hay prendas compatibles para generar un outfit.");
+            return;
+        }
+        System.out.println("\n=== OUTFIT #" + outfit.getIdOutfit()
+                + " | Día: " + outfit.getDiaSemana()
+                + " (" + outfit.getFechaSugerencia() + ")"
+                + " | Ocasión: " + outfit.getOcasionEvento()
+                + " | Valoración: " + outfit.getValoracion() + "/5 ===");
+        mostrarTablaPrendas(outfit.getPrendas());
+    }
+
+    private static String acortar(String texto, int max) {
+        if (texto == null) return "";
+        return (texto.length() <= max) ? texto : texto.substring(0, max - 2) + "..";
+    }
+
     public static void mostrarSubMenuCuenta(Usuario usuario) {
         if (usuario == null) return;
         int op;
@@ -99,14 +166,16 @@ public class SubMenu {
                     nuevaPrenda.crearPrenda();
                     break;
                 case 2:
-                    System.out.println("\n--- LISTADO DE PRENDAS ---");
-                    System.out.println(miArmario.consultarInventario());
+                    System.out.println("\n--- ARMARIO: " + miArmario.getNombreArmario().toUpperCase()
+                            + " (Total: " + miArmario.getTotalPrendas() + ") ---");
+                    mostrarTablaPrendas(miArmario.getPrendas());
                     break;
                 case 3:
                     if (miArmario.estaVacio()) {
                         System.out.println("Sin elementos.");
                         break;
                     }
+                    mostrarTablaPrendas(miArmario.getPrendas());
                     System.out.print("Ingrese el ID de la prenda: ");
                     String idTxt = sn.nextLine().trim();
                     Prenda p = Validador.validarEnteroPositivo(idTxt) ? miArmario.buscarPrendaPorId(Integer.parseInt(idTxt)) : null;
@@ -129,9 +198,7 @@ public class SubMenu {
                     }
                     Prenda[] encontradas = miArmario.buscarPrendasPorPatron(patron);
                     System.out.println("Coincidencias: " + encontradas.length);
-                    for (Prenda e : encontradas) {
-                        System.out.println("- ID: " + e.getIdPrenda() + " | " + e.getNombre() + " (" + e.getColor() + ")");
-                    }
+                    mostrarTablaPrendas(encontradas);
                     break;
                 case 6:
                     System.out.println(miArmario.analizarFaltantes());
@@ -160,18 +227,21 @@ public class SubMenu {
             switch (op) {
                 case 1:
                     Outfit generado = gestor.generarOutfit(actividad);
-                    if (generado != null) System.out.println(generado);
+                    mostrarTablaOutfit(generado);
                     break;
                 case 2:
                     if (gestor.getUltimoOutfit() == null) {
                         System.out.println("[ERROR]: Primero genere una sugerencia.");
                         break;
                     }
-                    System.out.print("Ingrese el ID de la prenda nueva del armario: ");
-                    String idTxt = sn.nextLine().trim();
                     Armario armario = (gestor.getUsuario() != null && gestor.getUsuario().getPerfil() != null)
                             ? gestor.getUsuario().getPerfil().getArmario()
                             : null;
+                    if (armario != null) {
+                        mostrarTablaPrendas(armario.getPrendas());
+                    }
+                    System.out.print("Ingrese el ID de la prenda nueva del armario: ");
+                    String idTxt = sn.nextLine().trim();
                     Prenda nueva = (armario != null && Validador.validarEnteroPositivo(idTxt))
                             ? armario.buscarPrendaPorId(Integer.parseInt(idTxt))
                             : null;
@@ -179,7 +249,7 @@ public class SubMenu {
                         System.out.println("[ERROR]: No existe una prenda con ese ID.");
                     } else {
                         gestor.modificarSugerencia(nueva);
-                        System.out.println(gestor.getUltimoOutfit());
+                        mostrarTablaOutfit(gestor.getUltimoOutfit());
                     }
                     break;
                 case 3:
@@ -196,7 +266,9 @@ public class SubMenu {
                     }
                     break;
                 case 4:
-                    System.out.println(gestor.filtrarPrendasPorClima());
+                    System.out.println("\n--- PRENDAS APTAS PARA CLIMA " + gestor.getCriterioClima().toUpperCase()
+                            + " (" + gestor.getTipoDeClima() + ") ---");
+                    mostrarTablaPrendas(gestor.prendasPorClima());
                     break;
                 case 5:
                     break;

@@ -5,17 +5,23 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Objects;
 
+/*
+ * Clase ClasificacionPrenda:
+ * Sirve para etiquetar y agrupar las prendas por categoría y subcategoría
+ * (por ejemplo: Superior / Camisa) y permite guardar subclasificaciones hijas.
+ */
 public class ClasificacionPrenda implements Serializable {
     private int idClasificacion;
     private String categoria;
     private String subcategoria;
     private ClasificacionPrenda[] subclasificaciones;
 
-    // CONSTRUCTORES
+    /* Constructor vacío: crea una clasificación general */
     public ClasificacionPrenda() {
         this(0, "General", "General");
     }
 
+    /* Constructor con datos: valida categoría y subcategoría */
     public ClasificacionPrenda(int idClasificacion, String categoria, String subcategoria) {
         super();
         this.idClasificacion = (idClasificacion >= 0) ? idClasificacion : 0;
@@ -26,7 +32,7 @@ public class ClasificacionPrenda implements Serializable {
         this.subclasificaciones = new ClasificacionPrenda[0];
     }
 
-    // GETTERS Y SETTERS
+    /* Getters y Setters */
     public int getIdClasificacion() {
         return idClasificacion;
     }
@@ -57,6 +63,7 @@ public class ClasificacionPrenda implements Serializable {
         }
     }
 
+    /* Devuelve una copia del arreglo de subclasificaciones */
     public ClasificacionPrenda[] getSubclasificaciones() {
         return Arrays.copyOf(subclasificaciones, subclasificaciones.length);
     }
@@ -67,7 +74,7 @@ public class ClasificacionPrenda implements Serializable {
         }
     }
 
-    // CRUD Y RELACIONES (1 A MUCHOS CON CLASIFICACIONPRENDA)
+    /* Revisa si una subclasificación ya existe en la lista */
     public boolean existeSubclasificacion(ClasificacionPrenda item) {
         if (item == null) return false;
         for (ClasificacionPrenda c : subclasificaciones) {
@@ -78,7 +85,7 @@ public class ClasificacionPrenda implements Serializable {
         return false;
     }
 
-    // Crear
+    /* Agrega una nueva subclasificación al final de la lista */
     public boolean agregarSubclasificacion(ClasificacionPrenda nueva) {
         if (nueva == null || existeSubclasificacion(nueva)) {
             return false;
@@ -88,11 +95,12 @@ public class ClasificacionPrenda implements Serializable {
         return true;
     }
 
+    /* Crea y agrega una subclasificación a partir de sus datos */
     public boolean agregarSubclasificacion(int id, String categoria, String subcategoria) {
         return agregarSubclasificacion(new ClasificacionPrenda(id, categoria, subcategoria));
     }
 
-    // Consultar
+    /* Busca una subclasificación por su posición */
     public ClasificacionPrenda consultarSubclasificacion(int indice) {
         if (indice >= 0 && indice < subclasificaciones.length) {
             return subclasificaciones[indice];
@@ -100,6 +108,7 @@ public class ClasificacionPrenda implements Serializable {
         return null;
     }
 
+    /* Busca una subclasificación comparándola con otra */
     public ClasificacionPrenda consultarSubclasificacion(ClasificacionPrenda buscada) {
         if (buscada == null) return null;
         for (ClasificacionPrenda c : subclasificaciones) {
@@ -110,7 +119,7 @@ public class ClasificacionPrenda implements Serializable {
         return null;
     }
 
-    // Editar
+    /* Reemplaza una subclasificación en una posición específica */
     public boolean editarSubclasificacion(int indice, ClasificacionPrenda nueva) {
         if (indice < 0 || indice >= subclasificaciones.length || nueva == null) {
             return false;
@@ -122,6 +131,7 @@ public class ClasificacionPrenda implements Serializable {
         return true;
     }
 
+    /* Busca una subclasificación existente y la cambia por una nueva */
     public boolean editarSubclasificacion(ClasificacionPrenda actual, ClasificacionPrenda nueva) {
         if (actual == null || nueva == null) return false;
         for (int i = 0; i < subclasificaciones.length; i++) {
@@ -132,7 +142,7 @@ public class ClasificacionPrenda implements Serializable {
         return false;
     }
 
-    // Eliminar
+    /* Elimina una subclasificación por su índice y reduce el tamaño del arreglo */
     public ClasificacionPrenda eliminarSubclasificacion(int indice) {
         if (indice < 0 || indice >= subclasificaciones.length) {
             return null;
@@ -148,6 +158,7 @@ public class ClasificacionPrenda implements Serializable {
         return eliminada;
     }
 
+    /* Busca una subclasificación por objeto y la elimina */
     public boolean eliminarSubclasificacion(ClasificacionPrenda item) {
         if (item == null) return false;
         for (int i = 0; i < subclasificaciones.length; i++) {
@@ -159,13 +170,14 @@ public class ClasificacionPrenda implements Serializable {
         return false;
     }
 
-    // METODOS
+    /* Deduce automáticamente el tipo de prenda según la categoría y subcategoría */
     public String clasificarAutomatico() {
         String cat = (categoria != null) ? categoria : "";
         String sub = (subcategoria != null) ? subcategoria : "";
         return Validador.deducirTipoPrenda(cat + " " + sub);
     }
 
+    /* Deduce el tipo de prenda leyendo el nombre de una Prenda */
     public String clasificarAutomatico(Prenda prenda) {
         if (prenda == null) {
             return clasificarAutomatico();
@@ -173,6 +185,7 @@ public class ClasificacionPrenda implements Serializable {
         return Validador.deducirTipoPrenda(prenda.getNombre());
     }
 
+    /* Clasifica usando otra ClasificacionPrenda como guía */
     public String clasificarAutomatico(ClasificacionPrenda referencia) {
         if (referencia == null) {
             return clasificarAutomatico();
@@ -180,6 +193,7 @@ public class ClasificacionPrenda implements Serializable {
         return referencia.clasificarAutomatico();
     }
 
+    /* Asigna una nueva categoría principal si es texto válido */
     public void asignarCategoria(String categoria) {
         if (categoria != null && Validador.validarCaracteres(categoria)) {
             this.categoria = categoria.trim();
@@ -189,6 +203,7 @@ public class ClasificacionPrenda implements Serializable {
         }
     }
 
+    /* Copia categoría y subcategoría desde otra clasificación */
     public void asignarCategoria(ClasificacionPrenda referencia) {
         if (referencia != null) {
             asignarCategoria(referencia.getCategoria());
@@ -196,15 +211,22 @@ public class ClasificacionPrenda implements Serializable {
         }
     }
 
+    /* Dos clasificaciones son iguales si tienen la misma categoría y subcategoría */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof ClasificacionPrenda that)) return false;
-        return idClasificacion == that.idClasificacion && Objects.equals(categoria, that.categoria) && Objects.equals(subcategoria, that.subcategoria) && Objects.deepEquals(subclasificaciones, that.subclasificaciones);
+        return Objects.equals(categoria != null ? categoria.toLowerCase() : null,
+                that.categoria != null ? that.categoria.toLowerCase() : null)
+                && Objects.equals(subcategoria != null ? subcategoria.toLowerCase() : null,
+                that.subcategoria != null ? that.subcategoria.toLowerCase() : null);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idClasificacion, categoria, subcategoria, Arrays.hashCode(subclasificaciones));
+        return Objects.hash(
+                categoria != null ? categoria.toLowerCase() : null,
+                subcategoria != null ? subcategoria.toLowerCase() : null
+        );
     }
 
     @Override

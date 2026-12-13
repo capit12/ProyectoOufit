@@ -5,8 +5,14 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Objects;
 
-//clase abstracta
-public class Prenda implements Serializable {
+/*
+ * Clase abstracta Prenda:
+ * Es la clase base para cualquier artículo de ropa del armario.
+ * Guarda los datos comunes (nombre, color, si está limpia, ocasión y clima ideal),
+ * su clasificación y sus fotos asociadas. No se instancia directamente, sino a través
+ * de sus subclases: PrendaSuperior, PrendaInferior y Calzado.
+ */
+public abstract class Prenda implements Serializable {
     private int idPrenda;
     private String nombre;
     private String color;
@@ -16,11 +22,12 @@ public class Prenda implements Serializable {
     private ClasificacionPrenda clasificacion;
     private FotoPrenda[] fotos;
 
-    // CONSTRUCTORES
+    /* Constructor vacío: crea una prenda blanca, limpia y casual por defecto */
     public Prenda() {
         this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado");
     }
 
+    /* Constructor con datos: valida todos los textos y deja sin fotos al inicio */
     public Prenda(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso, String tipoClimaIdeal) {
         super();
         this.idPrenda = (idPrenda >= 0) ? idPrenda : 0;
@@ -32,7 +39,10 @@ public class Prenda implements Serializable {
         this.fotos = new FotoPrenda[0];
     }
 
-    // GETTERS Y SETTERS
+    /* Metodo abstracto: obliga a cada subclase (Superior, Inferior, Calzado) a describir su detalle propio */
+    public abstract String obtenerDetalleEspecifico();
+
+    /* Getters y Setters */
     public int getIdPrenda() {
         return idPrenda;
     }
@@ -101,6 +111,7 @@ public class Prenda implements Serializable {
         }
     }
 
+    /* Devuelve una copia de todas las fotos de la prenda */
     public FotoPrenda[] getFotos() {
         return Arrays.copyOf(fotos, fotos.length);
     }
@@ -111,11 +122,12 @@ public class Prenda implements Serializable {
         }
     }
 
+    /* Devuelve la primera foto de la prenda o null si no tiene fotos */
     public FotoPrenda getFoto() {
         return (fotos == null || fotos.length == 0) ? null : fotos[0];
     }
 
-    // CRUD Y RELACIONES (1 A MUCHOS CON FOTOPRENDA)
+    /* Revisa si una foto ya está guardada en esta prenda */
     public boolean existeFoto(FotoPrenda foto) {
         if (foto == null) return false;
         for (FotoPrenda f : fotos) {
@@ -126,7 +138,7 @@ public class Prenda implements Serializable {
         return false;
     }
 
-    // Crear
+    /* Agrega una foto a la prenda si no está repetida */
     public void agregarFoto(FotoPrenda foto) {
         if (foto != null && !existeFoto(foto)) {
             fotos = Arrays.copyOf(fotos, fotos.length + 1);
@@ -134,11 +146,12 @@ public class Prenda implements Serializable {
         }
     }
 
+    /* Crea una FotoPrenda con sus datos y la agrega a la prenda */
     public void agregarFoto(int idFoto, String urlImagen, boolean fondoEliminado) {
         agregarFoto(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
     }
 
-    // Consultar (
+    /* Busca una foto por su posición */
     public FotoPrenda consultarFoto(int indice) {
         if (indice >= 0 && indice < fotos.length) {
             return fotos[indice];
@@ -146,6 +159,7 @@ public class Prenda implements Serializable {
         return null;
     }
 
+    /* Busca una foto comparándola con otra */
     public FotoPrenda consultarFoto(FotoPrenda buscada) {
         if (buscada == null) return null;
         for (FotoPrenda f : fotos) {
@@ -156,7 +170,7 @@ public class Prenda implements Serializable {
         return null;
     }
 
-    // Editar
+    /* Reemplaza una foto en una posición por otra nueva */
     public boolean editarFoto(int indice, FotoPrenda nuevaFoto) {
         if (indice < 0 || indice >= fotos.length || nuevaFoto == null) {
             return false;
@@ -168,6 +182,7 @@ public class Prenda implements Serializable {
         return true;
     }
 
+    /* Busca una foto existente y la reemplaza por otra */
     public boolean editarFoto(FotoPrenda actual, FotoPrenda nuevaFoto) {
         if (actual == null || nuevaFoto == null) return false;
         for (int i = 0; i < fotos.length; i++) {
@@ -178,7 +193,7 @@ public class Prenda implements Serializable {
         return false;
     }
 
-    // Eliminar
+    /* Quita una foto según su posición */
     public FotoPrenda eliminarFoto(int indice) {
         if (indice < 0 || indice >= fotos.length) {
             return null;
@@ -194,6 +209,7 @@ public class Prenda implements Serializable {
         return eliminada;
     }
 
+    /* Busca una foto por objeto y la elimina */
     public boolean eliminarFoto(FotoPrenda foto) {
         if (foto == null) return false;
         for (int i = 0; i < fotos.length; i++) {
@@ -205,7 +221,7 @@ public class Prenda implements Serializable {
         return false;
     }
 
-    // METODOS
+    /* Métodos de acciones sobre la prenda */
     public void crearPrenda() {
         System.out.println("[RESULTADO]: Prenda registrada en el clóset virtual.");
     }
@@ -239,6 +255,7 @@ public class Prenda implements Serializable {
         System.out.println("[RESULTADO]: Prenda removida permanentemente.");
     }
 
+    /* Cambia si la prenda está limpia (true) o sucia (false) */
     public void cambiarDisponibilidad(boolean estado) {
         this.disponibleLimpia = estado;
         System.out.println("[RESULTADO]: Prenda marcada como " + (estado ? "limpia y disponible." : "no disponible (sucia)."));
@@ -250,15 +267,24 @@ public class Prenda implements Serializable {
         }
     }
 
+    /* Dos prendas son iguales si tienen el mismo nombre, color, ocasión y clima ideal */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Prenda prenda)) return false;
-        return  Objects.equals(nombre, prenda.nombre) && Objects.equals(color, prenda.color) && Objects.equals(ocasionUso, prenda.ocasionUso)  && Objects.equals(clasificacion, prenda.clasificacion);
+        return Objects.equals(nombre != null ? nombre.toLowerCase() : null, prenda.nombre != null ? prenda.nombre.toLowerCase() : null)
+                && Objects.equals(color != null ? color.toLowerCase() : null, prenda.color != null ? prenda.color.toLowerCase() : null)
+                && Objects.equals(ocasionUso != null ? ocasionUso.toLowerCase() : null, prenda.ocasionUso != null ? prenda.ocasionUso.toLowerCase() : null)
+                && Objects.equals(tipoClimaIdeal != null ? tipoClimaIdeal.toLowerCase() : null, prenda.tipoClimaIdeal != null ? prenda.tipoClimaIdeal.toLowerCase() : null);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(nombre, color, ocasionUso, tipoClimaIdeal, clasificacion);
+        return Objects.hash(
+                nombre != null ? nombre.toLowerCase() : null,
+                color != null ? color.toLowerCase() : null,
+                ocasionUso != null ? ocasionUso.toLowerCase() : null,
+                tipoClimaIdeal != null ? tipoClimaIdeal.toLowerCase() : null
+        );
     }
 
     @Override
@@ -275,7 +301,7 @@ public class Prenda implements Serializable {
                 '}';
     }
 
-    // CRUD Y RELACIONES (1 A MUCHOS CON FOTOPRENDA)
+    /* Métodos auxiliares para gestionar versiones de fotos de la prenda */
     public boolean existeVersion(FotoPrenda foto) {
         if (foto == null) return false;
         for (FotoPrenda f : fotos) {
@@ -299,7 +325,6 @@ public class Prenda implements Serializable {
         return agregarVersion(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
     }
 
-    // Consultar
     public FotoPrenda consultarVersion(int indice) {
         if (indice >= 0 && indice < fotos.length) {
             return fotos[indice];
@@ -317,7 +342,6 @@ public class Prenda implements Serializable {
         return null;
     }
 
-    // Editar
     public boolean editarVersion(int indice, FotoPrenda nuevaFoto) {
         if (indice < 0 || indice >= fotos.length || nuevaFoto == null) {
             return false;
@@ -339,7 +363,6 @@ public class Prenda implements Serializable {
         return false;
     }
 
-    // Eliminar
     public FotoPrenda eliminarVersion(int indice) {
         if (indice < 0 || indice >= fotos.length) {
             return null;

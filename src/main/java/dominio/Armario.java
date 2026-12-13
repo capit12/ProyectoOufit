@@ -4,7 +4,13 @@ import util.Validador;
 import java.io.Serializable;
 import java.util.Objects;
 
+/*
+ * Clase Armario:
+ * Representa el clóset virtual del usuario donde se guardan, buscan,
+ * editan y organizan todas sus prendas de vestir.
+ */
 public class Armario implements Serializable {
+    /* Espacios iniciales con los que empieza el armario */
     private static final int CAPACIDAD_INICIAL = 3;
 
     private int idArmario;
@@ -12,11 +18,12 @@ public class Armario implements Serializable {
     private int totalPrendas;
     private Prenda[] prendas;
 
-    // CONSTRUCTORES
+    /* Constructor vacío: crea un armario con nombre "Mi Armario" */
     public Armario() {
         this(0, "Mi Armario");
     }
 
+    /* Constructor con datos: inicializa el nombre y deja listo el espacio para prendas */
     public Armario(int idArmario, String nombreArmario) {
         this.idArmario = (idArmario >= 0) ? idArmario : 0;
         this.nombreArmario = (nombreArmario != null && Validador.validarCaracteres(nombreArmario))
@@ -25,7 +32,7 @@ public class Armario implements Serializable {
         this.totalPrendas = 0;
     }
 
-    // GETTERS Y SETTERS
+    /* Getters y Setters de los datos del armario */
     public int getIdArmario() {
         return idArmario;
     }
@@ -50,12 +57,14 @@ public class Armario implements Serializable {
         return totalPrendas;
     }
 
+    /* Devuelve solo las prendas realmente guardadas, sin espacios vacíos */
     public Prenda[] getPrendas() {
         Prenda[] copia = new Prenda[totalPrendas];
         System.arraycopy(prendas, 0, copia, 0, totalPrendas);
         return copia;
     }
 
+    /* Carga un arreglo completo de prendas en el armario */
     public void setPrendas(Prenda[] nuevasPrendas) {
         if (nuevasPrendas != null) {
             int capacidad = Math.max(CAPACIDAD_INICIAL, nuevasPrendas.length);
@@ -69,7 +78,7 @@ public class Armario implements Serializable {
         }
     }
 
-    // CRUD CONTROLADO POR CONTADOR totalPrendas
+    /* Verifica si una prenda ya está registrada dentro del armario */
     public boolean existePrenda(Prenda prenda) {
         if (prenda == null) return false;
         for (int i = 0; i < totalPrendas; i++) {
@@ -80,6 +89,7 @@ public class Armario implements Serializable {
         return false;
     }
 
+    /* Guarda una prenda nueva en el armario y amplía la capacidad si hace falta */
     public boolean agregarPrenda(Prenda prenda) {
         if (prenda == null || existePrenda(prenda)) {
             return false;
@@ -94,7 +104,7 @@ public class Armario implements Serializable {
         return true;
     }
 
-    // Sobrecarga: busca una Prenda que YA existe en una lista por su ID (sin crear otra)
+    /* Busca una prenda existente por su ID en otra lista y la agrega al armario */
     public boolean agregarPrenda(Prenda[] prendasExistentes, int idPrenda) {
         if (prendasExistentes == null) return false;
         for (Prenda existente : prendasExistentes) {
@@ -105,6 +115,7 @@ public class Armario implements Serializable {
         return false;
     }
 
+    /* Obtiene una prenda por su posición */
     public Prenda consultarPrenda(int indice) {
         if (indice >= 0 && indice < totalPrendas) {
             return prendas[indice];
@@ -112,6 +123,7 @@ public class Armario implements Serializable {
         return null;
     }
 
+    /* Busca una prenda que coincida con la prenda enviada */
     public Prenda consultarPrenda(Prenda buscada) {
         if (buscada == null) return null;
         for (int i = 0; i < totalPrendas; i++) {
@@ -122,6 +134,7 @@ public class Armario implements Serializable {
         return null;
     }
 
+    /* Busca una prenda dentro del armario usando su número de ID */
     public Prenda buscarPrendaPorId(int idPrenda) {
         for (int i = 0; i < totalPrendas; i++) {
             if (prendas[i].getIdPrenda() == idPrenda) {
@@ -131,6 +144,7 @@ public class Armario implements Serializable {
         return null;
     }
 
+    /* Reemplaza una prenda en una posición dada por otra nueva */
     public boolean editarPrenda(int indice, Prenda nuevaPrenda) {
         if (indice < 0 || indice >= totalPrendas || nuevaPrenda == null) {
             return false;
@@ -142,6 +156,7 @@ public class Armario implements Serializable {
         return true;
     }
 
+    /* Busca una prenda actual y la actualiza con los datos de una nueva */
     public boolean editarPrenda(Prenda actual, Prenda nuevaPrenda) {
         if (actual == null || nuevaPrenda == null) return false;
         for (int i = 0; i < totalPrendas; i++) {
@@ -152,6 +167,7 @@ public class Armario implements Serializable {
         return false;
     }
 
+    /* Saca una prenda por su posición y acomoda las restantes para no dejar espacios vacíos */
     public Prenda eliminarPrenda(int indice) {
         if (indice < 0 || indice >= totalPrendas) {
             throw new ArrayIndexOutOfBoundsException("Índice de prenda fuera de rango: " + indice);
@@ -166,6 +182,7 @@ public class Armario implements Serializable {
         return eliminada;
     }
 
+    /* Busca una prenda por objeto y la elimina del armario */
     public boolean eliminarPrenda(Prenda prenda) {
         if (prenda == null) return false;
         for (int i = 0; i < totalPrendas; i++) {
@@ -177,10 +194,12 @@ public class Armario implements Serializable {
         return false;
     }
 
+    /* Indica si el armario no tiene ninguna prenda guardada */
     public boolean estaVacio() {
         return totalPrendas == 0;
     }
 
+    /* Filtra prendas cuyo nombre o color coincida con un texto o patrón de búsqueda */
     public Prenda[] buscarPrendasPorPatron(String regex) {
         if (!Validador.esRegexValido(regex)) {
             return new Prenda[0];
@@ -198,6 +217,7 @@ public class Armario implements Serializable {
         return resultado;
     }
 
+    /* Genera un listado en texto con todas las prendas del armario y su estado */
     public String consultarInventario() {
         String texto = "Armario: " + nombreArmario + " | Total de prendas: " + totalPrendas;
         if (totalPrendas == 0) {
@@ -220,6 +240,7 @@ public class Armario implements Serializable {
         return texto;
     }
 
+    /* Revisa qué tipos básicos de ropa u ocasiones faltan en el armario */
     public String analizarFaltantes() {
         boolean haySuperior = false, hayInferior = false, hayCalzado = false;
         for (int i = 0; i < totalPrendas; i++) {
@@ -254,17 +275,21 @@ public class Armario implements Serializable {
         return "Faltan: " + String.join(", ", exactos) + ".";
     }
 
+    /* Dos armarios son iguales si tienen el mismo nombre (sin importar mayúsculas) */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Armario armario)) return false;
-        return idArmario == armario.idArmario && Objects.equals(nombreArmario, armario.nombreArmario);
+        return Objects.equals(nombreArmario != null ? nombreArmario.toLowerCase() : null,
+                armario.nombreArmario != null ? armario.nombreArmario.toLowerCase() : null);
     }
 
+    /* Código numérico basado en el nombre del armario */
     @Override
     public int hashCode() {
-        return Objects.hash(idArmario, nombreArmario);
+        return Objects.hash(nombreArmario != null ? nombreArmario.toLowerCase() : null);
     }
 
+    /* Resumen corto del armario */
     @Override
     public String toString() {
         return "Armario{" +

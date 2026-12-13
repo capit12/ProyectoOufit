@@ -4,6 +4,11 @@ import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.Objects;
 
+/*
+ * Clase GestorOutfit:
+ * Es el cerebro del sistema. Filtra la ropa del armario según el clima y
+ * la ocasión de la actividad para armar y sugerir outfits completos.
+ */
 public class GestorOutfit {
     private static final int CAPACIDAD_INICIAL = 3;
 
@@ -21,11 +26,12 @@ public class GestorOutfit {
     private Outfit[] outfits;
     private int totalOutfits;
 
-    // CONSTRUCTORES
+    /* Constructor vacío */
     public GestorOutfit() {
         this(null);
     }
 
+    /* Constructor con usuario: inicializa criterios por defecto y listas vacías */
     public GestorOutfit(Usuario usuario) {
         this.usuario = usuario;
         this.criterioClima = "Templado";
@@ -39,7 +45,7 @@ public class GestorOutfit {
         this.totalOutfits = 0;
     }
 
-    // GETTERS Y SETTERS
+    /* Getters y Setters de los filtros y listas del gestor */
     public String getCriterioClima() {
         return criterioClima;
     }
@@ -82,6 +88,7 @@ public class GestorOutfit {
         return totalClimas;
     }
 
+    /* Devuelve copia de los climas registrados */
     public Clima[] getClimas() {
         Clima[] copia = new Clima[totalClimas];
         System.arraycopy(climas, 0, copia, 0, totalClimas);
@@ -92,6 +99,7 @@ public class GestorOutfit {
         return totalActividades;
     }
 
+    /* Devuelve copia de las actividades registradas */
     public Actividad[] getActividades() {
         Actividad[] copia = new Actividad[totalActividades];
         System.arraycopy(actividades, 0, copia, 0, totalActividades);
@@ -102,17 +110,19 @@ public class GestorOutfit {
         return totalOutfits;
     }
 
+    /* Devuelve copia de los outfits generados */
     public Outfit[] getOutfits() {
         Outfit[] copia = new Outfit[totalOutfits];
         System.arraycopy(outfits, 0, copia, 0, totalOutfits);
         return copia;
     }
 
+    /* Devuelve el último outfit generado o null si aún no hay ninguno */
     public Outfit getUltimoOutfit() {
         return (totalOutfits == 0) ? null : outfits[totalOutfits - 1];
     }
 
-    // CRUD DE CLIMAS (CONTROLADO POR CONTADOR totalClimas)
+    /* Verifica si un clima ya está guardado en el gestor */
     public boolean existeClima(Clima clima) {
         if (clima == null) return false;
         for (int i = 0; i < totalClimas; i++) {
@@ -121,6 +131,7 @@ public class GestorOutfit {
         return false;
     }
 
+    /* Registra un clima y actualiza los criterios térmicos actuales */
     public boolean agregarClima(Clima clima) {
         if (clima == null) return false;
         this.criterioClima = clima.getSensacionTermica();
@@ -135,7 +146,7 @@ public class GestorOutfit {
         return true;
     }
 
-    // Sobrecarga: busca un Clima que YA existe en la lista del gestor por su ID (sin crear uno nuevo)
+    /* Selecciona un clima existente por ID y actualiza el filtro del gestor */
     public Clima agregarClima(int idClima) {
         for (int i = 0; i < totalClimas; i++) {
             if (climas[i].getIdClima() == idClima) {
@@ -147,7 +158,7 @@ public class GestorOutfit {
         return null;
     }
 
-    // CRUD DE ACTIVIDADES (CONTROLADO POR CONTADOR totalActividades)
+    /* Revisa si una actividad ya está en la lista del gestor */
     public boolean existeActividad(Actividad actividad) {
         if (actividad == null) return false;
         for (int i = 0; i < totalActividades; i++) {
@@ -156,6 +167,7 @@ public class GestorOutfit {
         return false;
     }
 
+    /* Agrega una actividad nueva a la lista del gestor */
     public boolean agregarActividad(Actividad actividad) {
         if (actividad == null || existeActividad(actividad)) return false;
         if (totalActividades == actividades.length) {
@@ -167,7 +179,7 @@ public class GestorOutfit {
         return true;
     }
 
-    // Sobrecarga: busca una Actividad que YA existe en la lista del gestor por su ID (sin crear otra)
+    /* Busca una actividad ya existente por ID y ajusta la ocasión del gestor */
     public Actividad agregarActividad(int idActividad) {
         for (int i = 0; i < totalActividades; i++) {
             if (actividades[i].getIdActividad() == idActividad) {
@@ -178,7 +190,7 @@ public class GestorOutfit {
         return null;
     }
 
-    // CRUD DE OUTFITS (CONTROLADO POR CONTADOR totalOutfits)
+    /* Revisa si un outfit ya está guardado en el gestor */
     public boolean existeOutfit(Outfit outfit) {
         if (outfit == null) return false;
         for (int i = 0; i < totalOutfits; i++) {
@@ -187,6 +199,7 @@ public class GestorOutfit {
         return false;
     }
 
+    /* Guarda un outfit generado en la lista del gestor */
     public boolean agregarOutfit(Outfit outfit) {
         if (outfit == null || existeOutfit(outfit)) return false;
         if (totalOutfits == outfits.length) {
@@ -198,7 +211,7 @@ public class GestorOutfit {
         return true;
     }
 
-    // Sobrecarga: busca un Outfit que YA existe en la lista del gestor por su ID (sin crear uno nuevo)
+    /* Busca y devuelve un outfit ya existente por su ID */
     public Outfit agregarOutfit(int idOutfit) {
         for (int i = 0; i < totalOutfits; i++) {
             if (outfits[i].getIdOutfit() == idOutfit) {
@@ -208,7 +221,7 @@ public class GestorOutfit {
         return null;
     }
 
-    // LÓGICA DE RECOMENDACIÓN
+    /* Obtiene todas las prendas del armario del usuario conectado */
     private Prenda[] prendasDelArmario() {
         if (usuario == null || usuario.getPerfil() == null || usuario.getPerfil().getArmario() == null) {
             return new Prenda[0];
@@ -216,11 +229,13 @@ public class GestorOutfit {
         return usuario.getPerfil().getArmario().getPrendas();
     }
 
+    /* Quita tildes y pasa a minúsculas para comparar palabras sin errores */
     private static String normalizar(String texto) {
         if (texto == null) return "";
         return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
     }
 
+    /* Busca la primera prenda que sea de una clase específica (Superior, Inferior o Calzado) */
     private static Prenda primeraDeTipo(Prenda[] lista, Class<? extends Prenda> tipo) {
         for (Prenda p : lista) {
             if (p != null && tipo.isInstance(p)) {
@@ -230,6 +245,7 @@ public class GestorOutfit {
         return null;
     }
 
+    /* Filtra las prendas limpias del armario que sirven para el clima actual */
     public Prenda[] prendasPorClima() {
         Prenda[] todas = prendasDelArmario();
         Prenda[] temp = new Prenda[todas.length];
@@ -245,6 +261,7 @@ public class GestorOutfit {
         return resultado;
     }
 
+    /* Devuelve en texto la lista de prendas limpias compatibles con el clima */
     public String filtrarPrendasPorClima() {
         Prenda[] filtradas = prendasPorClima();
         if (filtradas.length == 0) {
@@ -257,6 +274,12 @@ public class GestorOutfit {
         return texto;
     }
 
+    /*
+     * Arma un outfit completo para la actividad:
+     * 1. Filtra ropa limpia según el clima y la ocasión.
+     * 2. Elige una prenda superior, una inferior y un calzado (impermeable si llueve).
+     * 3. Guarda el outfit en el gestor y lo asocia a la actividad.
+     */
     public Outfit generarOutfit(Actividad actividad) {
         if (actividad == null) return null;
         this.criterioOcasion = actividad.getTipoOcasion();
@@ -316,6 +339,7 @@ public class GestorOutfit {
         return outfit;
     }
 
+    /* Registra primero el clima recibido y luego genera el outfit para la actividad */
     public Outfit generarOutfit(Actividad actividad, Clima clima) {
         if (clima != null) {
             agregarClima(clima);
@@ -323,11 +347,13 @@ public class GestorOutfit {
         return generarOutfit(actividad);
     }
 
+    /* Cambia una prenda del último outfit sugerido por otra prenda limpia */
     public void modificarSugerencia(Prenda prendaNueva) {
         Outfit ultimo = getUltimoOutfit();
         modificarSugerencia(ultimo, prendaNueva);
     }
 
+    /* Cambia una prenda dentro de un outfit específico por otra prenda limpia */
     public void modificarSugerencia(Outfit outfit, Prenda prendaNueva) {
         if (outfit == null || prendaNueva == null || !prendaNueva.isDisponibleLimpia()) {
             return;
@@ -335,18 +361,27 @@ public class GestorOutfit {
         outfit.reemplazarPrenda(prendaNueva);
     }
 
+    /* Dos gestores son iguales si pertenecen al mismo usuario y usan los mismos filtros */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof GestorOutfit that)) return false;
-        return Objects.equals(criterioClima, that.criterioClima)
-                && Objects.equals(criterioOcasion, that.criterioOcasion)
-                && Objects.equals(tipoDeClima, that.tipoDeClima)
-                && Objects.equals(usuario, that.usuario);
+        return Objects.equals(usuario, that.usuario)
+                && Objects.equals(criterioClima != null ? criterioClima.toLowerCase() : null,
+                that.criterioClima != null ? that.criterioClima.toLowerCase() : null)
+                && Objects.equals(criterioOcasion != null ? criterioOcasion.toLowerCase() : null,
+                that.criterioOcasion != null ? that.criterioOcasion.toLowerCase() : null)
+                && Objects.equals(tipoDeClima != null ? tipoDeClima.toLowerCase() : null,
+                that.tipoDeClima != null ? that.tipoDeClima.toLowerCase() : null);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(criterioClima, criterioOcasion, tipoDeClima, usuario);
+        return Objects.hash(
+                usuario,
+                criterioClima != null ? criterioClima.toLowerCase() : null,
+                criterioOcasion != null ? criterioOcasion.toLowerCase() : null,
+                tipoDeClima != null ? tipoDeClima.toLowerCase() : null
+        );
     }
 
     @Override

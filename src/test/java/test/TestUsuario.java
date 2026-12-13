@@ -1,4 +1,5 @@
 package test;
+
 import dominio.Usuario;
 import dominio.Clima;
 import dominio.Actividad;
@@ -22,10 +23,11 @@ public class TestUsuario {
         Usuario uDefecto = new Usuario();
 
         assertEquals(0, uDefecto.getIdUsuario());
-        assertEquals("Sin Nombre", uDefecto.getNombre());
-        assertEquals("sin@correo.com", uDefecto.getCorreoInstitucional());
+        assertEquals("Usuario", uDefecto.getNombre());
+        assertEquals("correo.invalido@uce.edu.ec", uDefecto.getCorreoInstitucional());
         assertEquals("1234", uDefecto.getContrasenia());
         assertNull(uDefecto.getPerfil());
+        assertNull(uDefecto.getClima());
     }
 
     @Test
@@ -62,10 +64,6 @@ public class TestUsuario {
     }
 
     // Tests de Validadores (Caminos Tristes)
-    /* Nota: Como tus validadores devuelven void y modifican o ignoran el valor,
-     verificamos que la variable interna cambie (o no cambie) según lo esperado.
-     */
-
     @Test
     public void testSetCorreoInvalido() {
         // Según la clase Usuario, un correo inválido se reemplaza por "correo.invalido@uce.edu.ec"
@@ -75,22 +73,24 @@ public class TestUsuario {
 
     @Test
     public void testIniciarSesion() {
-        // Verifica que el metodo iniciarSesion retorne true como está definido
         assertTrue(usuario.iniciarSesion());
+        assertTrue(usuario.iniciarSesion("pablo@uce.edu.ec", "secreta123"));
+        assertFalse(usuario.iniciarSesion("pablo@uce.edu.ec", "incorrecta"));
     }
 
     // Relaciones del diagrama (Usuario - Actividad / Usuario - Clima)
     @Test
     public void testAgregarActividadYClima() {
-        assertTrue(usuario.getActividades().length == 0);
-        assertTrue(usuario.getClimas().length == 0);
+        assertEquals(0, usuario.getActividades().length);
+        assertNull(usuario.getClima());
 
-        usuario.agregarActividad(new Actividad(1, "Reunion", "09:00", "Oficina"));
-        usuario.agregarClima(new Clima());
-        usuario.agregarActividad(null);
-        usuario.agregarClima(null);
+        Clima clima = new Clima();
+        assertTrue(usuario.agregarActividad(new Actividad(1, "Reunion", "09:00", "Oficina")));
+        assertTrue(usuario.agregarClima(clima));
+        assertFalse(usuario.agregarActividad(null));
+        assertFalse(usuario.agregarClima(null));
 
         assertEquals(1, usuario.getActividades().length);
-        assertEquals(1, usuario.getClimas().length);
+        assertSame(clima, usuario.getClima());
     }
 }

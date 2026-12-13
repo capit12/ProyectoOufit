@@ -3,6 +3,11 @@ package dominio;
 import util.Validador;
 import java.util.Objects;
 
+/*
+ * Clase Usuario:
+ * Representa a la persona dueña de la cuenta en la aplicación.
+ * Guarda sus datos de acceso, su perfil, el clima actual y su lista de actividades.
+ */
 public class Usuario {
     private static final int CAPACIDAD_INICIAL = 3;
 
@@ -11,15 +16,16 @@ public class Usuario {
     private String correoInstitucional;
     private String contrasenia;
     private PerfilUsuario perfil;
-    private Clima clima; // Solo 1 clima y no varios
+    private Clima clima; /* El usuario maneja un único clima actual */
     private Actividad[] actividades;
     private int totalActividades;
 
-    // CONSTRUCTORES
+    /* Constructor vacío: crea un usuario genérico */
     public Usuario() {
         this(0, "Usuario", "correo.invalido@uce.edu.ec", "1234");
     }
 
+    /* Constructor con datos: valida nombre, correo institucional y contraseña */
     public Usuario(int idUsuario, String nombre, String correoInstitucional, String contrasenia) {
         this.idUsuario = (idUsuario >= 0) ? idUsuario : 0;
         this.nombre = (nombre != null && Validador.validarCaracteres(nombre)) ? nombre.trim() : "Usuario";
@@ -29,7 +35,7 @@ public class Usuario {
         this.totalActividades = 0;
     }
 
-    // GETTERS Y SETTERS
+    /* Getters y Setters de datos de cuenta */
     public int getIdUsuario() {
         return idUsuario;
     }
@@ -80,7 +86,7 @@ public class Usuario {
         this.perfil = perfil;
     }
 
-    // RELACIÓN 1 A 1 CON CLIMA (solo 1 y no varios)
+    /* Métodos para gestionar el único clima asignado al usuario */
     public Clima getClima() {
         return clima;
     }
@@ -95,7 +101,7 @@ public class Usuario {
         return true;
     }
 
-    // Sobrecarga: toma un Clima que YA existe en la lista del gestor por su ID (sin crear uno nuevo)
+    /* Busca un clima existente en la lista del gestor por ID y se lo asigna al usuario */
     public boolean agregarClima(Clima[] listaGestor, int idClima) {
         if (listaGestor == null) return false;
         for (Clima existente : listaGestor) {
@@ -122,11 +128,12 @@ public class Usuario {
         return anterior;
     }
 
-    // RELACIÓN 1 A MUCHOS CON ACTIVIDAD (CONTROLADO POR CONTADOR totalActividades)
+    /* Métodos para gestionar las actividades del usuario */
     public int getTotalActividades() {
         return totalActividades;
     }
 
+    /* Devuelve solo las actividades reales guardadas */
     public Actividad[] getActividades() {
         Actividad[] copia = new Actividad[totalActividades];
         System.arraycopy(actividades, 0, copia, 0, totalActividades);
@@ -146,6 +153,7 @@ public class Usuario {
         }
     }
 
+    /* Comprueba si una actividad ya está registrada en la agenda del usuario */
     public boolean existeActividad(Actividad actividad) {
         if (actividad == null) return false;
         for (int i = 0; i < totalActividades; i++) {
@@ -156,6 +164,7 @@ public class Usuario {
         return false;
     }
 
+    /* Agrega una actividad nueva a la lista del usuario */
     public boolean agregarActividad(Actividad actividad) {
         if (actividad == null || existeActividad(actividad)) {
             return false;
@@ -170,7 +179,7 @@ public class Usuario {
         return true;
     }
 
-    // Sobrecarga: toma una Actividad que YA existe en la lista del gestor por su ID (sin crear otra)
+    /* Busca una actividad ya existente en la lista del gestor por ID y la asocia al usuario */
     public boolean agregarActividad(Actividad[] listaGestor, int idActividad) {
         if (listaGestor == null) return false;
         for (Actividad existente : listaGestor) {
@@ -181,6 +190,7 @@ public class Usuario {
         return false;
     }
 
+    /* Obtiene una actividad por su posición */
     public Actividad consultarActividad(int indice) {
         if (indice >= 0 && indice < totalActividades) {
             return actividades[indice];
@@ -188,6 +198,7 @@ public class Usuario {
         return null;
     }
 
+    /* Reemplaza una actividad de una posición por otra nueva */
     public boolean editarActividad(int indice, Actividad nueva) {
         if (indice < 0 || indice >= totalActividades || nueva == null) {
             return false;
@@ -199,6 +210,7 @@ public class Usuario {
         return true;
     }
 
+    /* Elimina una actividad por su índice y reorganiza las restantes */
     public Actividad eliminarActividad(int indice) {
         if (indice < 0 || indice >= totalActividades) {
             return null;
@@ -213,16 +225,18 @@ public class Usuario {
         return eliminada;
     }
 
-    // METODOS DE CUENTA
+    /* Verifica que existan correo y contraseña guardados */
     public boolean iniciarSesion() {
         return correoInstitucional != null && contrasenia != null;
     }
 
+    /* Comprueba si el correo y la clave escritos coinciden con los del usuario */
     public boolean iniciarSesion(String correo, String clave) {
         if (correo == null || clave == null) return false;
         return correoInstitucional.equalsIgnoreCase(correo.trim()) && contrasenia.equals(clave);
     }
 
+    /* Valida el inicio de sesión usando los datos de otro objeto Usuario */
     public boolean iniciarSesion(Usuario referencia) {
         if (referencia == null) return false;
         return iniciarSesion(referencia.getCorreoInstitucional(), referencia.getContrasenia());
@@ -244,15 +258,19 @@ public class Usuario {
         System.out.println("[RESULTADO]: Cuenta de " + nombre + " eliminada.");
     }
 
+    /* Dos usuarios son iguales si tienen el mismo correo institucional */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Usuario usuario)) return false;
-        return idUsuario == usuario.idUsuario && Objects.equals(correoInstitucional, usuario.correoInstitucional);
+        return Objects.equals(
+                correoInstitucional != null ? correoInstitucional.toLowerCase() : null,
+                usuario.correoInstitucional != null ? usuario.correoInstitucional.toLowerCase() : null
+        );
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idUsuario, correoInstitucional);
+        return Objects.hash(correoInstitucional != null ? correoInstitucional.toLowerCase() : null);
     }
 
     @Override

@@ -3,17 +3,23 @@ package dominio;
 import util.Validador;
 import java.util.Objects;
 
+/*
+ * Clase PerfilUsuario:
+ * Guarda las preferencias de vestir de una persona (estilo preferido y talla)
+ * y mantiene conectado su propio Armario.
+ */
 public class PerfilUsuario {
     private int idPerfil;
     private String estiloPreferido;
     private String talla;
     private Armario armario;
 
-    // CONSTRUCTORES
+    /* Constructor vacío: crea un perfil Casual talla M */
     public PerfilUsuario() {
         this(0, "Casual", "M");
     }
 
+    /* Constructor con datos: valida estilo, talla y crea su armario personal */
     public PerfilUsuario(int idPerfil, String estiloPreferido, String talla) {
         super();
         this.idPerfil = (idPerfil >= 0) ? idPerfil : 0;
@@ -26,7 +32,7 @@ public class PerfilUsuario {
         this.armario = new Armario(this.idPerfil, "Mi Armario");
     }
 
-    // GETTERS Y SETTERS
+    /* Getters y Setters */
     public int getIdPerfil() {
         return idPerfil;
     }
@@ -67,16 +73,17 @@ public class PerfilUsuario {
         }
     }
 
-    // CRUD Y RELACIONES (1 A 1 CON ARMARIO)
+    /* Comprueba si el armario enviado es el mismo que ya tiene el perfil */
     public boolean existeArmario(Armario candidato) {
         return candidato != null && this.armario != null && this.armario.equals(candidato);
     }
 
-    // Crear
+    /* Crea un armario nuevo con ID y nombre y lo asigna al perfil */
     public boolean crearArmario(int idArmario, String nombreArmario) {
         return crearArmario(new Armario(idArmario, nombreArmario));
     }
 
+    /* Asigna un armario nuevo si no es igual al que ya tiene */
     public boolean crearArmario(Armario nuevoArmario) {
         if (nuevoArmario == null || existeArmario(nuevoArmario)) {
             return false;
@@ -85,11 +92,12 @@ public class PerfilUsuario {
         return true;
     }
 
-    // Consultar
+    /* Devuelve el armario actual del perfil */
     public Armario consultarArmario() {
         return this.armario;
     }
 
+    /* Devuelve el armario si coincide con el buscado */
     public Armario consultarArmario(Armario buscado) {
         if (buscado != null && existeArmario(buscado)) {
             return this.armario;
@@ -97,7 +105,7 @@ public class PerfilUsuario {
         return null;
     }
 
-    // Editar
+    /* Cambia el nombre del armario actual */
     public boolean editarArmario(String nuevoNombre) {
         if (this.armario == null || nuevoNombre == null || !Validador.validarCaracteres(nuevoNombre)) {
             return false;
@@ -106,6 +114,7 @@ public class PerfilUsuario {
         return true;
     }
 
+    /* Reemplaza el armario actual por otro distinto */
     public boolean editarArmario(Armario referencia) {
         if (referencia == null || existeArmario(referencia)) {
             return false;
@@ -114,11 +123,12 @@ public class PerfilUsuario {
         return true;
     }
 
-    // Eliminar
+    /* Reinicia el armario del perfil dejándolo vacío */
     public void eliminarArmario() {
         this.armario = new Armario(this.idPerfil, "Mi Armario");
     }
 
+    /* Reinicia el armario solo si coincide con la referencia enviada */
     public boolean eliminarArmario(Armario referencia) {
         if (referencia != null && existeArmario(referencia)) {
             eliminarArmario();
@@ -127,7 +137,7 @@ public class PerfilUsuario {
         return false;
     }
 
-    // METODOS
+    /* Actualiza estilo y talla y muestra confirmación */
     public void actualizarPerfil() {
         System.out.println("[RESULTADO]: Preferencias del perfil actualizadas.");
     }
@@ -157,15 +167,22 @@ public class PerfilUsuario {
         }
     }
 
+    /* Dos perfiles son iguales si tienen el mismo estilo preferido y la misma talla */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof PerfilUsuario that)) return false;
-        return idPerfil == that.idPerfil && Objects.equals(estiloPreferido, that.estiloPreferido) && Objects.equals(talla, that.talla) && Objects.equals(armario, that.armario);
+        return Objects.equals(estiloPreferido != null ? estiloPreferido.toLowerCase() : null,
+                that.estiloPreferido != null ? that.estiloPreferido.toLowerCase() : null)
+                && Objects.equals(talla != null ? talla.toUpperCase() : null,
+                that.talla != null ? that.talla.toUpperCase() : null);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idPerfil, estiloPreferido, talla, armario);
+        return Objects.hash(
+                estiloPreferido != null ? estiloPreferido.toLowerCase() : null,
+                talla != null ? talla.toUpperCase() : null
+        );
     }
 
     @Override

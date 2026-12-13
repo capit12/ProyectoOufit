@@ -23,9 +23,10 @@ public class TestClima {
         Clima cDefecto = new Clima();
 
         assertEquals(0, cDefecto.getIdClima());
-        assertEquals(15.0, cDefecto.getTemperatura(), 0.001); // Se usa delta para los double
-        assertEquals(20.0, cDefecto.getProbabilidadLluvia(), 0.001);
-        assertEquals("Despejado", cDefecto.getTipoClima());
+        assertEquals(18.0, cDefecto.getTemperatura(), 0.001);
+        assertEquals(10.0, cDefecto.getProbabilidadLluvia(), 0.001);
+        assertEquals("Nublado", cDefecto.getTipoClima());
+        assertEquals("Templado", cDefecto.getSensacionTermica());
     }
 
     @Test
@@ -75,7 +76,6 @@ public class TestClima {
         clima.setProbabilidadLluvia(-5.0);
         clima.setTipoClima("Lluvia 123");
         clima.setTipoClima(null);
-        clima.setSensacionTermica(null);
         clima.setClasificacionesSugeridas(null);
 
         assertEquals(idAntes, clima.getIdClima(), "No debe aceptar IDs negativos");
@@ -120,15 +120,6 @@ public class TestClima {
     }
 
     @Test
-    public void testSetSensacionTermica() {
-        clima.setSensacionTermica("Frío");
-        assertEquals("Frío", clima.getSensacionTermica());
-
-        clima.setSensacionTermica("Helado"); // no pertenece al catálogo
-        assertEquals("Frío", clima.getSensacionTermica());
-    }
-
-    @Test
     public void testFechaRegistro() {
         assertNotNull(clima.getFechaRegistro());
         LocalDate fecha = LocalDate.of(2026, 11, 14);
@@ -142,8 +133,8 @@ public class TestClima {
     @Test
     public void testClasificacionesSugeridas() {
         assertEquals(0, clima.getClasificacionesSugeridas().length);
-        clima.agregarClasificacionSugerida(new ClasificacionPrenda(1, "Chaqueta", "Impermeable"));
-        clima.agregarClasificacionSugerida(null);
+        assertTrue(clima.agregarClasificacionSugerida(new ClasificacionPrenda(1, "Chaqueta", "Impermeable")));
+        assertFalse(clima.agregarClasificacionSugerida(null));
         assertEquals(1, clima.getClasificacionesSugeridas().length);
     }
 

@@ -3,15 +3,21 @@ package dominio;
 import util.Validador;
 import java.util.Objects;
 
+/*
+ * Clase PrendaInferior:
+ * Representa ropa para la parte baja del cuerpo (pantalones, jeans, faldas o shorts).
+ * Hereda de Prenda y añade el tipo de corte y el largo.
+ */
 public class PrendaInferior extends Prenda {
     private String corte;
     private String largo;
 
-    // CONSTRUCTORES
+    /* Constructor vacío: crea una prenda inferior de corte recto y largo */
     public PrendaInferior() {
         this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado", "Recto", "Largo");
     }
 
+    /* Constructor completo: pasa los datos generales a Prenda y guarda corte y largo */
     public PrendaInferior(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso,
                           String tipoClimaIdeal, String corte, String largo) {
         super(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal);
@@ -19,7 +25,7 @@ public class PrendaInferior extends Prenda {
         this.largo = (largo != null && Validador.validarCaracteres(largo)) ? largo.trim() : "Largo";
     }
 
-    // GETTERS Y SETTERS
+    /* Getters y Setters propios */
     public String getCorte() {
         return corte;
     }
@@ -40,7 +46,7 @@ public class PrendaInferior extends Prenda {
         }
     }
 
-    // METODOS
+    /* Verifica si combina con una prenda superior (ambas limpias y para la misma ocasión) */
     public boolean verificarCombinacionSuperior(PrendaSuperior superior) {
         if (superior == null || getOcasionUso() == null) {
             return false;
@@ -49,6 +55,7 @@ public class PrendaInferior extends Prenda {
                 && getOcasionUso().equalsIgnoreCase(superior.getOcasionUso());
     }
 
+    /* Verifica combinación usando otra prenda inferior de referencia */
     public boolean verificarCombinacionSuperior(PrendaSuperior superior, PrendaInferior referencia) {
         if (superior == null || referencia == null) {
             return false;
@@ -56,11 +63,13 @@ public class PrendaInferior extends Prenda {
         return referencia.verificarCombinacionSuperior(superior);
     }
 
+    /* Actualiza el corte y el largo */
     public void actualizarPrendaInferior(String corte, String largo) {
         setCorte(corte);
         setLargo(largo);
     }
 
+    /* Copia el corte y largo desde otra prenda inferior */
     public void actualizarPrendaInferior(PrendaInferior referencia) {
         if (referencia != null) {
             setCorte(referencia.getCorte());
@@ -68,23 +77,15 @@ public class PrendaInferior extends Prenda {
         }
     }
 
-//    @Override
-//    public boolean equals(Object o) {
-//        if (!(o instanceof PrendaInferior that)) return false;
-//        if (!super.equals(o)) return false;
-//        return Objects.equals(corte, that.corte) && Objects.equals(largo, that.largo);
-//    }
-
-//    @Override
-//    public int hashCode() {
-//        return Objects.hash(super.hashCode(), corte, largo);
-//    }
-
     @Override
     public String toString() {
         return "PrendaInferior{" + super.toString() +
                 ", corte='" + corte + '\'' +
                 ", largo='" + largo + '\'' +
                 '}';
+    }
+    @Override
+    public String obtenerDetalleEspecifico() {
+        return "Corte: " + corte + " | Largo: " + largo;
     }
 }
