@@ -5,17 +5,17 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /*
- * Clase Armario:
- * Representa el clóset virtual del usuario donde se guardan, buscan,
- * editan y organizan todas sus prendas de vestir.
+- Clase Armario:
+- Representa el clóset virtual del usuario donde se guardan, buscan,
+- editan y organizan todas sus prendas de vestir.
  */
-public class Armario implements Serializable {
+public class Armario implements Serializable, IGestionable<Prenda> {
     /* Espacios iniciales con los que empieza el armario */
     private static final int CAPACIDAD_INICIAL = 3;
 
     private int idArmario;
     private String nombreArmario;
-    private int totalPrendas;
+    private int totalPrendas; /* Cuenta cuántas prendas reales hay guardadas */
     private Prenda[] prendas;
 
     /* Constructor vacío: crea un armario con nombre "Mi Armario" */
@@ -30,6 +30,37 @@ public class Armario implements Serializable {
                 ? nombreArmario.trim() : "Mi Armario";
         this.prendas = new Prenda[CAPACIDAD_INICIAL];
         this.totalPrendas = 0;
+    }
+
+    /* Implementación de la interfaz IGestionable<Prenda> */
+    @Override
+    public boolean agregar(Prenda elemento) {
+        return agregarPrenda(elemento);
+    }
+
+    @Override
+    public Prenda consultar(int indice) {
+        return consultarPrenda(indice);
+    }
+
+    @Override
+    public boolean editar(int indice, Prenda nuevoElemento) {
+        return editarPrenda(indice, nuevoElemento);
+    }
+
+    @Override
+    public Prenda eliminar(int indice) {
+        return eliminarPrenda(indice);
+    }
+
+    @Override
+    public boolean existe(Prenda elemento) {
+        return existePrenda(elemento);
+    }
+
+    @Override
+    public Prenda[] listar() {
+        return getPrendas();
     }
 
     /* Getters y Setters de los datos del armario */
@@ -255,10 +286,10 @@ public class Armario implements Serializable {
         if (!hayInferior) faltantes[totalFaltantes++] = "prenda inferior";
         if (!hayCalzado) faltantes[totalFaltantes++] = "calzado";
 
-        for (String ocasion : new String[]{"Oficina", "Casual", "Deporte"}) {
+        for (TipoOcasion ocasion : TipoOcasion.values()) {
             boolean cubierta = false;
             for (int i = 0; i < totalPrendas; i++) {
-                if (ocasion.equalsIgnoreCase(prendas[i].getOcasionUso())) {
+                if (prendas[i].getOcasionUso() == ocasion) {
                     cubierta = true;
                     break;
                 }

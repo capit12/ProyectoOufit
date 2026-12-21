@@ -2,32 +2,31 @@ package dominio;
 
 import util.Validador;
 import java.io.Serializable;
-import java.util.Arrays;
 import java.util.Objects;
 
 /*
- * Clase FotoPrenda:
- * Guarda la información de la imagen asociada a una prenda (ruta o enlace,
- * formato como jpg o png y si ya se le quitó el fondo).
+- Clase FotoPrenda:
+- Guarda la información de la imagen asociada a una prenda (ruta o enlace,
+- formato como JPG, PNG o WEBP y si ya se le quitó el fondo).
  */
 public class FotoPrenda implements Serializable {
     private int idFoto;
     private String urlImagen;
-    private String formato;
+    private FormatoImagen formato;
     private boolean fondoEliminado;
 
-    /* Constructor vacío: crea una foto sin ruta y con formato jpg */
+    /* Constructor vacío: crea una foto sin ruta y con formato JPG */
     public FotoPrenda() {
         this(0, "", false);
     }
 
-    /* Constructor con datos: válida la URL de la imagen y detecta su formato */
+    /* Constructor con datos: valida la URL de la imagen y detecta su formato */
     public FotoPrenda(int idFoto, String urlImagen, boolean fondoEliminado) {
         super();
         this.idFoto = (idFoto >= 0) ? idFoto : 0;
         this.fondoEliminado = fondoEliminado;
         this.urlImagen = "";
-        this.formato = "jpg";
+        this.formato = FormatoImagen.JPG;
         setUrlImagen(urlImagen);
     }
 
@@ -50,17 +49,22 @@ public class FotoPrenda implements Serializable {
     public void setUrlImagen(String urlImagen) {
         if (urlImagen != null && Validador.validarUriImagen(urlImagen)) {
             this.urlImagen = urlImagen.trim();
-            this.formato = Validador.extraerFormatoImagen(this.urlImagen);
+            String ext = Validador.extraerFormatoImagen(this.urlImagen).toUpperCase();
+            try {
+                this.formato = FormatoImagen.valueOf(ext);
+            } catch (IllegalArgumentException e) {
+                this.formato = FormatoImagen.JPG;
+            }
         }
     }
 
-    public String getFormato() {
+    public FormatoImagen getFormato() {
         return formato;
     }
 
-    public void setFormato(String formato) {
-        if (formato != null && Validador.validarFormatoImagen(formato)) {
-            this.formato = formato.trim().toLowerCase();
+    public void setFormato(FormatoImagen formato) {
+        if (formato != null) {
+            this.formato = formato;
         }
     }
 
@@ -113,22 +117,22 @@ public class FotoPrenda implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof FotoPrenda that)) return false;
-        return Objects.equals(urlImagen, that.urlImagen)
-                && Objects.equals(formato != null ? formato.toLowerCase() : null,
-                that.formato != null ? that.formato.toLowerCase() : null);
+        return Objects.equals(urlImagen, that.urlImagen) && formato == that.formato;
     }
 
+    /* Genera el código numérico único coherente con equals */
     @Override
     public int hashCode() {
-        return Objects.hash(urlImagen, formato != null ? formato.toLowerCase() : null);
+        return Objects.hash(urlImagen, formato);
     }
 
+    /* Muestra un resumen en texto de la foto */
     @Override
     public String toString() {
         return "FotoPrenda{" +
                 "idFoto=" + idFoto +
                 ", urlImagen='" + urlImagen + '\'' +
-                ", formato='" + formato + '\'' +
+                ", formato=" + formato +
                 ", fondoEliminado=" + fondoEliminado +
                 '}';
     }

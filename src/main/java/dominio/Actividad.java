@@ -1,14 +1,13 @@
 package dominio;
 
 import util.Validador;
-import java.util.Arrays;
 import java.util.Objects;
 
 /*
- * Clase Actividad:
- * Representa un evento o compromiso en la agenda del usuario (por ejemplo:
- * una clase, una reunión de trabajo o ir al gimnasio) y guarda los outfits
- * que se han asignado para ese evento.
+- Clase Actividad:
+- Representa un evento o compromiso en la agenda del usuario (por ejemplo:
+- una clase, una reunión de trabajo o ir al gimnasio) y guarda los outfits
+- que se han asignado para ese evento.
  */
 public class Actividad {
     /* Cantidad de espacios iniciales para guardar outfits antes de ampliar la lista */
@@ -17,25 +16,24 @@ public class Actividad {
     private int idActividad;
     private String nombreActividad;
     private String fechaHora;
-    private String tipoOcasion;
+    private TipoOcasion tipoOcasion;
     private Outfit[] outfits;
     private int totalOutfits; /* Cuenta cuántos outfits reales hay guardados */
 
     /* Constructor vacío: crea una actividad con valores por defecto */
     public Actividad() {
-        this(0, "Evento General", "00:00", "Casual");
+        this(0, "Evento General", "00:00", TipoOcasion.CASUAL);
     }
 
     /* Constructor con datos: valida cada dato y prepara la lista vacía de outfits */
-    public Actividad(int idActividad, String nombreActividad, String fechaHora, String tipoOcasion) {
+    public Actividad(int idActividad, String nombreActividad, String fechaHora, TipoOcasion tipoOcasion) {
         super();
         this.idActividad = (idActividad >= 0) ? idActividad : 0;
         this.nombreActividad = (nombreActividad != null && Validador.validarCaracteres(nombreActividad))
                 ? nombreActividad.trim() : "Evento General";
         this.fechaHora = (fechaHora != null && Validador.validarFechaHora(fechaHora))
                 ? fechaHora.trim() : "00:00";
-        this.tipoOcasion = (tipoOcasion != null && Validador.validarOcasion(tipoOcasion))
-                ? tipoOcasion.trim() : "Casual";
+        this.tipoOcasion = (tipoOcasion != null) ? tipoOcasion : TipoOcasion.CASUAL;
         this.outfits = new Outfit[CAPACIDAD_INICIAL];
         this.totalOutfits = 0;
     }
@@ -71,13 +69,13 @@ public class Actividad {
         }
     }
 
-    public String getTipoOcasion() {
+    public TipoOcasion getTipoOcasion() {
         return tipoOcasion;
     }
 
-    public void setTipoOcasion(String tipoOcasion) {
-        if (tipoOcasion != null && Validador.validarOcasion(tipoOcasion)) {
-            this.tipoOcasion = tipoOcasion.trim();
+    public void setTipoOcasion(TipoOcasion tipoOcasion) {
+        if (tipoOcasion != null) {
+            this.tipoOcasion = tipoOcasion;
         }
     }
 
@@ -144,7 +142,7 @@ public class Actividad {
     }
 
     /* Crea un outfit nuevo con los datos recibidos y lo agrega a la actividad */
-    public boolean agregarOutfit(int idOutfit, String ocasionEvento, int valoracion) {
+    public boolean agregarOutfit(int idOutfit, TipoOcasion ocasionEvento, int valoracion) {
         Outfit nuevo = new Outfit(idOutfit, java.time.LocalDate.now(), ocasionEvento, valoracion);
         return agregarOutfit(nuevo);
     }
@@ -238,8 +236,7 @@ public class Actividad {
         return Objects.equals(nombreActividad != null ? nombreActividad.toLowerCase() : null,
                 actividad.nombreActividad != null ? actividad.nombreActividad.toLowerCase() : null)
                 && Objects.equals(fechaHora, actividad.fechaHora)
-                && Objects.equals(tipoOcasion != null ? tipoOcasion.toLowerCase() : null,
-                actividad.tipoOcasion != null ? actividad.tipoOcasion.toLowerCase() : null);
+                && tipoOcasion == actividad.tipoOcasion;
     }
 
     /* Genera el código numérico único coherente con equals */
@@ -248,7 +245,7 @@ public class Actividad {
         return Objects.hash(
                 nombreActividad != null ? nombreActividad.toLowerCase() : null,
                 fechaHora,
-                tipoOcasion != null ? tipoOcasion.toLowerCase() : null
+                tipoOcasion
         );
     }
 
@@ -259,7 +256,7 @@ public class Actividad {
                 "idActividad=" + idActividad +
                 ", nombreActividad='" + nombreActividad + '\'' +
                 ", fechaHora='" + fechaHora + '\'' +
-                ", tipoOcasion='" + tipoOcasion + '\'' +
+                ", tipoOcasion=" + tipoOcasion +
                 ", totalOutfits=" + totalOutfits +
                 '}';
     }

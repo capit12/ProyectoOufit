@@ -1,37 +1,36 @@
 package dominio;
 
-import util.Validador;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Objects;
 
 /*
- * Clase Outfit:
- * Representa una combinación completa de ropa (por ejemplo: camisa + pantalón + zapatos)
- * sugerida para una fecha y una ocasión, con su calificación en estrellas.
+- Clase Outfit:
+- Representa una combinación completa de ropa (por ejemplo: camisa + pantalón + zapatos)
+- sugerida para una fecha y una ocasión, con su calificación en estrellas.
  */
 public class Outfit {
+    /* Espacios iniciales para guardar prendas en el outfit */
     private static final int CAPACIDAD_INICIAL = 3;
     private static final String[] DIAS = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"};
 
     private int idOutfit;
     private LocalDate fechaSugerencia;
-    private String ocasionEvento;
+    private TipoOcasion ocasionEvento;
     private int valoracion;
     private Prenda[] prendas;
-    private int totalPrendas;
+    private int totalPrendas; /* Cuenta cuántas prendas reales hay en el outfit */
 
     /* Constructor vacío: crea un outfit casual para hoy con valoración 3 */
     public Outfit() {
-        this(0, LocalDate.now(), "Casual", 3);
+        this(0, LocalDate.now(), TipoOcasion.CASUAL, 3);
     }
 
     /* Constructor con datos: valida la fecha, ocasión y puntuación (1 a 5) */
-    public Outfit(int idOutfit, LocalDate fechaSugerencia, String ocasionEvento, int valoracion) {
+    public Outfit(int idOutfit, LocalDate fechaSugerencia, TipoOcasion ocasionEvento, int valoracion) {
         this.idOutfit = (idOutfit >= 0) ? idOutfit : 0;
         this.fechaSugerencia = (fechaSugerencia != null) ? fechaSugerencia : LocalDate.now();
-        this.ocasionEvento = (ocasionEvento != null && Validador.validarOcasion(ocasionEvento))
-                ? ocasionEvento.trim() : "Casual";
+        this.ocasionEvento = (ocasionEvento != null) ? ocasionEvento : TipoOcasion.CASUAL;
         this.valoracion = (valoracion >= 1 && valoracion <= 5) ? valoracion : 3;
         this.prendas = new Prenda[CAPACIDAD_INICIAL];
         this.totalPrendas = 0;
@@ -64,13 +63,13 @@ public class Outfit {
         return DIAS[fecha.getDayOfWeek().getValue() - 1];
     }
 
-    public String getOcasionEvento() {
+    public TipoOcasion getOcasionEvento() {
         return ocasionEvento;
     }
 
-    public void setOcasionEvento(String ocasionEvento) {
-        if (ocasionEvento != null && Validador.validarOcasion(ocasionEvento)) {
-            this.ocasionEvento = ocasionEvento.trim();
+    public void setOcasionEvento(TipoOcasion ocasionEvento) {
+        if (ocasionEvento != null) {
+            this.ocasionEvento = ocasionEvento;
         }
     }
 
@@ -95,6 +94,7 @@ public class Outfit {
         return copia;
     }
 
+    /* Reemplaza todas las prendas del outfit ignorando nulos */
     public void setPrendas(Prenda[] nuevasPrendas) {
         if (nuevasPrendas != null) {
             int capacidad = Math.max(CAPACIDAD_INICIAL, nuevasPrendas.length);
@@ -248,20 +248,17 @@ public class Outfit {
     public boolean equals(Object o) {
         if (!(o instanceof Outfit outfit)) return false;
         return Objects.equals(fechaSugerencia, outfit.fechaSugerencia)
-                && Objects.equals(ocasionEvento != null ? ocasionEvento.toLowerCase() : null,
-                outfit.ocasionEvento != null ? outfit.ocasionEvento.toLowerCase() : null)
+                && ocasionEvento == outfit.ocasionEvento
                 && Objects.deepEquals(getPrendas(), outfit.getPrendas());
     }
 
+    /* Genera el código numérico único coherente con equals */
     @Override
     public int hashCode() {
-        return Objects.hash(
-                fechaSugerencia,
-                ocasionEvento != null ? ocasionEvento.toLowerCase() : null,
-                Arrays.hashCode(getPrendas())
-        );
+        return Objects.hash(fechaSugerencia, ocasionEvento, Arrays.hashCode(getPrendas()));
     }
 
+    /* Muestra un resumen en texto del outfit con sus prendas */
     @Override
     public String toString() {
         String listaNombres = "";
@@ -273,7 +270,7 @@ public class Outfit {
                 "idOutfit=" + idOutfit +
                 ", dia='" + getDiaSemana() + '\'' +
                 ", fechaSugerencia=" + fechaSugerencia +
-                ", ocasionEvento='" + ocasionEvento + '\'' +
+                ", ocasionEvento=" + ocasionEvento +
                 ", valoracion=" + valoracion +
                 ", prendas=[" + listaNombres + "]" +
                 '}';

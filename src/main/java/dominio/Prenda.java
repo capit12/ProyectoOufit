@@ -6,41 +6,75 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /*
- * Clase abstracta Prenda:
- * Es la clase base para cualquier artículo de ropa del armario.
- * Guarda los datos comunes (nombre, color, si está limpia, ocasión y clima ideal),
- * su clasificación y sus fotos asociadas. No se instancia directamente, sino a través
- * de sus subclases: PrendaSuperior, PrendaInferior y Calzado.
+- Clase abstracta Prenda:
+- Es la clase base para cualquier artículo de ropa del armario.
+- Guarda los datos comunes (nombre, color, si está limpia, ocasión y clima ideal),
+- su clasificación y sus fotos asociadas. No se instancia directamente, sino a través
+- de sus subclases: PrendaSuperior, PrendaInferior y Calzado.
  */
-public abstract class Prenda implements Serializable {
+public abstract class Prenda implements Serializable, IGestionable<FotoPrenda> {
     private int idPrenda;
     private String nombre;
     private String color;
     private boolean disponibleLimpia;
-    private String ocasionUso;
-    private String tipoClimaIdeal;
+    private TipoOcasion ocasionUso;
+    private SensacionTermica tipoClimaIdeal;
     private ClasificacionPrenda clasificacion;
     private FotoPrenda[] fotos;
 
     /* Constructor vacío: crea una prenda blanca, limpia y casual por defecto */
     public Prenda() {
-        this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado");
+        this(0, "Nueva Prenda", "Blanco", true, TipoOcasion.CASUAL, SensacionTermica.TEMPLADO);
     }
 
     /* Constructor con datos: valida todos los textos y deja sin fotos al inicio */
-    public Prenda(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso, String tipoClimaIdeal) {
+    public Prenda(int idPrenda, String nombre, String color, boolean disponibleLimpia,
+                  TipoOcasion ocasionUso, SensacionTermica tipoClimaIdeal) {
         super();
         this.idPrenda = (idPrenda >= 0) ? idPrenda : 0;
         this.nombre = (nombre != null && Validador.validarCaracteres(nombre)) ? nombre.trim() : "Nueva Prenda";
         this.color = (color != null && Validador.validarCaracteres(color)) ? color.trim() : "Blanco";
         this.disponibleLimpia = disponibleLimpia;
-        this.ocasionUso = (ocasionUso != null && Validador.validarOcasion(ocasionUso)) ? ocasionUso.trim() : "Casual";
-        this.tipoClimaIdeal = (tipoClimaIdeal != null && Validador.validarClimaIdeal(tipoClimaIdeal)) ? tipoClimaIdeal.trim() : "Templado";
+        this.ocasionUso = (ocasionUso != null) ? ocasionUso : TipoOcasion.CASUAL;
+        this.tipoClimaIdeal = (tipoClimaIdeal != null) ? tipoClimaIdeal : SensacionTermica.TEMPLADO;
         this.fotos = new FotoPrenda[0];
     }
 
-    /* Metodo abstracto: obliga a cada subclase (Superior, Inferior, Calzado) a describir su detalle propio */
+    /* Método abstracto: obliga a cada subclase (Superior, Inferior, Calzado) a describir su detalle propio */
     public abstract String obtenerDetalleEspecifico();
+
+    /* Implementación de la interfaz IGestionable<FotoPrenda> */
+    @Override
+    public boolean agregar(FotoPrenda elemento) {
+        if (elemento == null || existeFoto(elemento)) return false;
+        agregarFoto(elemento);
+        return true;
+    }
+
+    @Override
+    public FotoPrenda consultar(int indice) {
+        return consultarFoto(indice);
+    }
+
+    @Override
+    public boolean editar(int indice, FotoPrenda nuevoElemento) {
+        return editarFoto(indice, nuevoElemento);
+    }
+
+    @Override
+    public FotoPrenda eliminar(int indice) {
+        return eliminarFoto(indice);
+    }
+
+    @Override
+    public boolean existe(FotoPrenda elemento) {
+        return existeFoto(elemento);
+    }
+
+    @Override
+    public FotoPrenda[] listar() {
+        return getFotos();
+    }
 
     /* Getters y Setters */
     public int getIdPrenda() {
@@ -81,23 +115,23 @@ public abstract class Prenda implements Serializable {
         this.disponibleLimpia = disponibleLimpia;
     }
 
-    public String getOcasionUso() {
+    public TipoOcasion getOcasionUso() {
         return ocasionUso;
     }
 
-    public void setOcasionUso(String ocasionUso) {
-        if (ocasionUso != null && Validador.validarOcasion(ocasionUso)) {
-            this.ocasionUso = ocasionUso.trim();
+    public void setOcasionUso(TipoOcasion ocasionUso) {
+        if (ocasionUso != null) {
+            this.ocasionUso = ocasionUso;
         }
     }
 
-    public String getTipoClimaIdeal() {
+    public SensacionTermica getTipoClimaIdeal() {
         return tipoClimaIdeal;
     }
 
-    public void setTipoClimaIdeal(String tipoClimaIdeal) {
-        if (tipoClimaIdeal != null && Validador.validarClimaIdeal(tipoClimaIdeal)) {
-            this.tipoClimaIdeal = tipoClimaIdeal.trim();
+    public void setTipoClimaIdeal(SensacionTermica tipoClimaIdeal) {
+        if (tipoClimaIdeal != null) {
+            this.tipoClimaIdeal = tipoClimaIdeal;
         }
     }
 
@@ -273,20 +307,22 @@ public abstract class Prenda implements Serializable {
         if (!(o instanceof Prenda prenda)) return false;
         return Objects.equals(nombre != null ? nombre.toLowerCase() : null, prenda.nombre != null ? prenda.nombre.toLowerCase() : null)
                 && Objects.equals(color != null ? color.toLowerCase() : null, prenda.color != null ? prenda.color.toLowerCase() : null)
-                && Objects.equals(ocasionUso != null ? ocasionUso.toLowerCase() : null, prenda.ocasionUso != null ? prenda.ocasionUso.toLowerCase() : null)
-                && Objects.equals(tipoClimaIdeal != null ? tipoClimaIdeal.toLowerCase() : null, prenda.tipoClimaIdeal != null ? prenda.tipoClimaIdeal.toLowerCase() : null);
+                && ocasionUso == prenda.ocasionUso
+                && tipoClimaIdeal == prenda.tipoClimaIdeal;
     }
 
+    /* Genera el código numérico único coherente con equals */
     @Override
     public int hashCode() {
         return Objects.hash(
                 nombre != null ? nombre.toLowerCase() : null,
                 color != null ? color.toLowerCase() : null,
-                ocasionUso != null ? ocasionUso.toLowerCase() : null,
-                tipoClimaIdeal != null ? tipoClimaIdeal.toLowerCase() : null
+                ocasionUso,
+                tipoClimaIdeal
         );
     }
 
+    /* Muestra un resumen en texto de la prenda */
     @Override
     public String toString() {
         return "Prenda{" +
@@ -294,98 +330,10 @@ public abstract class Prenda implements Serializable {
                 ", nombre='" + nombre + '\'' +
                 ", color='" + color + '\'' +
                 ", disponibleLimpia=" + disponibleLimpia +
-                ", ocasionUso='" + ocasionUso + '\'' +
-                ", tipoClimaIdeal='" + tipoClimaIdeal + '\'' +
+                ", ocasionUso=" + ocasionUso +
+                ", tipoClimaIdeal=" + tipoClimaIdeal +
                 ", clasificacion=" + clasificacion +
                 ", fotos=" + Arrays.toString(fotos) +
                 '}';
-    }
-
-    /* Métodos auxiliares para gestionar versiones de fotos de la prenda */
-    public boolean existeVersion(FotoPrenda foto) {
-        if (foto == null) return false;
-        for (FotoPrenda f : fotos) {
-            if (f != null && f.equals(foto)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean agregarVersion(FotoPrenda foto) {
-        if (foto == null || existeVersion(foto)) {
-            return false;
-        }
-        fotos = Arrays.copyOf(fotos, fotos.length + 1);
-        fotos[fotos.length - 1] = foto;
-        return true;
-    }
-
-    public boolean agregarVersion(int idFoto, String urlImagen, boolean fondoEliminado) {
-        return agregarVersion(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
-    }
-
-    public FotoPrenda consultarVersion(int indice) {
-        if (indice >= 0 && indice < fotos.length) {
-            return fotos[indice];
-        }
-        return null;
-    }
-
-    public FotoPrenda consultarVersion(FotoPrenda buscada) {
-        if (buscada == null) return null;
-        for (FotoPrenda f : fotos) {
-            if (f != null && f.equals(buscada)) {
-                return f;
-            }
-        }
-        return null;
-    }
-
-    public boolean editarVersion(int indice, FotoPrenda nuevaFoto) {
-        if (indice < 0 || indice >= fotos.length || nuevaFoto == null) {
-            return false;
-        }
-        if (!fotos[indice].equals(nuevaFoto) && existeVersion(nuevaFoto)) {
-            return false;
-        }
-        fotos[indice] = nuevaFoto;
-        return true;
-    }
-
-    public boolean editarVersion(FotoPrenda actual, FotoPrenda nuevaFoto) {
-        if (actual == null || nuevaFoto == null) return false;
-        for (int i = 0; i < fotos.length; i++) {
-            if (fotos[i] != null && fotos[i].equals(actual)) {
-                return editarVersion(i, nuevaFoto);
-            }
-        }
-        return false;
-    }
-
-    public FotoPrenda eliminarVersion(int indice) {
-        if (indice < 0 || indice >= fotos.length) {
-            return null;
-        }
-        FotoPrenda eliminada = fotos[indice];
-        FotoPrenda[] nuevo = new FotoPrenda[fotos.length - 1];
-        for (int i = 0, j = 0; i < fotos.length; i++) {
-            if (i != indice) {
-                nuevo[j++] = fotos[i];
-            }
-        }
-        fotos = nuevo;
-        return eliminada;
-    }
-
-    public boolean eliminarVersion(FotoPrenda foto) {
-        if (foto == null) return false;
-        for (int i = 0; i < fotos.length; i++) {
-            if (fotos[i] != null && fotos[i].equals(foto)) {
-                eliminarVersion(i);
-                return true;
-            }
-        }
-        return false;
     }
 }

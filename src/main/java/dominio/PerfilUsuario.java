@@ -4,32 +4,64 @@ import util.Validador;
 import java.util.Objects;
 
 /*
- * Clase PerfilUsuario:
- * Guarda las preferencias de vestir de una persona (estilo preferido y talla)
- * y mantiene conectado su propio Armario.
+- Clase PerfilUsuario:
+- Guarda las preferencias de vestir de una persona (estilo preferido y talla)
+- y mantiene conectado su propio Armario.
  */
-public class PerfilUsuario {
+public class PerfilUsuario implements IGestionable<Armario> {
     private int idPerfil;
     private String estiloPreferido;
-    private String talla;
+    private Talla talla;
     private Armario armario;
 
     /* Constructor vacío: crea un perfil Casual talla M */
     public PerfilUsuario() {
-        this(0, "Casual", "M");
+        this(0, "Casual", Talla.M);
     }
 
     /* Constructor con datos: valida estilo, talla y crea su armario personal */
-    public PerfilUsuario(int idPerfil, String estiloPreferido, String talla) {
+    public PerfilUsuario(int idPerfil, String estiloPreferido, Talla talla) {
         super();
         this.idPerfil = (idPerfil >= 0) ? idPerfil : 0;
         this.estiloPreferido = (estiloPreferido != null && Validador.validarEstilo(estiloPreferido))
                 ? estiloPreferido.trim()
                 : "Casual";
-        this.talla = (talla != null && Validador.validarTalla(talla))
-                ? talla.trim().toUpperCase()
-                : "M";
+        this.talla = (talla != null) ? talla : Talla.M;
         this.armario = new Armario(this.idPerfil, "Mi Armario");
+    }
+
+    /* Implementación de la interfaz IGestionable<Armario> */
+    @Override
+    public boolean agregar(Armario elemento) {
+        return crearArmario(elemento);
+    }
+
+    @Override
+    public Armario consultar(int indice) {
+        return (indice == 0) ? armario : null;
+    }
+
+    @Override
+    public boolean editar(int indice, Armario nuevoElemento) {
+        return (indice == 0) && editarArmario(nuevoElemento);
+    }
+
+    @Override
+    public Armario eliminar(int indice) {
+        if (indice != 0) return null;
+        Armario anterior = this.armario;
+        eliminarArmario();
+        return anterior;
+    }
+
+    @Override
+    public boolean existe(Armario elemento) {
+        return existeArmario(elemento);
+    }
+
+    @Override
+    public Armario[] listar() {
+        return (armario == null) ? new Armario[0] : new Armario[]{armario};
     }
 
     /* Getters y Setters */
@@ -53,13 +85,13 @@ public class PerfilUsuario {
         }
     }
 
-    public String getTalla() {
+    public Talla getTalla() {
         return talla;
     }
 
-    public void setTalla(String talla) {
-        if (talla != null && Validador.validarTalla(talla)) {
-            this.talla = talla.trim().toUpperCase();
+    public void setTalla(Talla talla) {
+        if (talla != null) {
+            this.talla = talla;
         }
     }
 
@@ -142,7 +174,7 @@ public class PerfilUsuario {
         System.out.println("[RESULTADO]: Preferencias del perfil actualizadas.");
     }
 
-    public void actualizarPerfil(String estiloPreferido, String talla) {
+    public void actualizarPerfil(String estiloPreferido, Talla talla) {
         setEstiloPreferido(estiloPreferido);
         setTalla(talla);
         actualizarPerfil();
@@ -173,24 +205,22 @@ public class PerfilUsuario {
         if (!(o instanceof PerfilUsuario that)) return false;
         return Objects.equals(estiloPreferido != null ? estiloPreferido.toLowerCase() : null,
                 that.estiloPreferido != null ? that.estiloPreferido.toLowerCase() : null)
-                && Objects.equals(talla != null ? talla.toUpperCase() : null,
-                that.talla != null ? that.talla.toUpperCase() : null);
+                && talla == that.talla;
     }
 
+    /* Genera el código numérico único coherente con equals */
     @Override
     public int hashCode() {
-        return Objects.hash(
-                estiloPreferido != null ? estiloPreferido.toLowerCase() : null,
-                talla != null ? talla.toUpperCase() : null
-        );
+        return Objects.hash(estiloPreferido != null ? estiloPreferido.toLowerCase() : null, talla);
     }
 
+    /* Muestra un resumen en texto del perfil */
     @Override
     public String toString() {
         return "PerfilUsuario{" +
                 "idPerfil=" + idPerfil +
                 ", estiloPreferido='" + estiloPreferido + '\'' +
-                ", talla='" + talla + '\'' +
+                ", talla=" + talla +
                 '}';
     }
 }

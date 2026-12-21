@@ -1,12 +1,11 @@
 package dominio;
 
 import util.Validador;
-import java.util.Objects;
 
 /*
- * Clase PrendaInferior:
- * Representa ropa para la parte baja del cuerpo (pantalones, jeans, faldas o shorts).
- * Hereda de Prenda y añade el tipo de corte y el largo.
+- Clase PrendaInferior:
+- Representa ropa para la parte baja del cuerpo (pantalones, jeans, faldas o shorts).
+- Hereda de Prenda y añade el tipo de corte y el largo.
  */
 public class PrendaInferior extends Prenda {
     private String corte;
@@ -14,12 +13,13 @@ public class PrendaInferior extends Prenda {
 
     /* Constructor vacío: crea una prenda inferior de corte recto y largo */
     public PrendaInferior() {
-        this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado", "Recto", "Largo");
+        this(0, "Nueva Prenda", "Blanco", true, TipoOcasion.CASUAL, SensacionTermica.TEMPLADO, "Recto", "Largo");
     }
 
     /* Constructor completo: pasa los datos generales a Prenda y guarda corte y largo */
-    public PrendaInferior(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso,
-                          String tipoClimaIdeal, String corte, String largo) {
+    public PrendaInferior(int idPrenda, String nombre, String color, boolean disponibleLimpia,
+                          TipoOcasion ocasionUso, SensacionTermica tipoClimaIdeal,
+                          String corte, String largo) {
         super(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal);
         this.corte = (corte != null && Validador.validarCaracteres(corte)) ? corte.trim() : "Recto";
         this.largo = (largo != null && Validador.validarCaracteres(largo)) ? largo.trim() : "Largo";
@@ -52,7 +52,7 @@ public class PrendaInferior extends Prenda {
             return false;
         }
         return isDisponibleLimpia() && superior.isDisponibleLimpia()
-                && getOcasionUso().equalsIgnoreCase(superior.getOcasionUso());
+                && getOcasionUso() == superior.getOcasionUso();
     }
 
     /* Verifica combinación usando otra prenda inferior de referencia */
@@ -77,6 +77,7 @@ public class PrendaInferior extends Prenda {
         }
     }
 
+    /* Devuelve los datos de Prenda más los detalles de la prenda inferior */
     @Override
     public String toString() {
         return "PrendaInferior{" + super.toString() +
@@ -84,6 +85,8 @@ public class PrendaInferior extends Prenda {
                 ", largo='" + largo + '\'' +
                 '}';
     }
+
+    /* Devuelve el detalle específico propio de la prenda inferior */
     @Override
     public String obtenerDetalleEspecifico() {
         return "Corte: " + corte + " | Largo: " + largo;

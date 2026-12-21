@@ -6,11 +6,11 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /*
- * Clase ClasificacionPrenda:
- * Sirve para etiquetar y agrupar las prendas por categoría y subcategoría
- * (por ejemplo: Superior / Camisa) y permite guardar subclasificaciones hijas.
+- Clase ClasificacionPrenda:
+- Sirve para etiquetar y agrupar las prendas por categoría y subcategoría
+- (por ejemplo: Superior / Camisa) y permite guardar subclasificaciones hijas.
  */
-public class ClasificacionPrenda implements Serializable {
+public class ClasificacionPrenda implements Serializable, IGestionable<ClasificacionPrenda> {
     private int idClasificacion;
     private String categoria;
     private String subcategoria;
@@ -30,6 +30,37 @@ public class ClasificacionPrenda implements Serializable {
         this.subcategoria = (subcategoria != null && Validador.validarCaracteres(subcategoria))
                 ? subcategoria.trim() : "General";
         this.subclasificaciones = new ClasificacionPrenda[0];
+    }
+
+    /* Implementación de la interfaz IGestionable<ClasificacionPrenda> */
+    @Override
+    public boolean agregar(ClasificacionPrenda elemento) {
+        return agregarSubclasificacion(elemento);
+    }
+
+    @Override
+    public ClasificacionPrenda consultar(int indice) {
+        return consultarSubclasificacion(indice);
+    }
+
+    @Override
+    public boolean editar(int indice, ClasificacionPrenda nuevoElemento) {
+        return editarSubclasificacion(indice, nuevoElemento);
+    }
+
+    @Override
+    public ClasificacionPrenda eliminar(int indice) {
+        return eliminarSubclasificacion(indice);
+    }
+
+    @Override
+    public boolean existe(ClasificacionPrenda elemento) {
+        return existeSubclasificacion(elemento);
+    }
+
+    @Override
+    public ClasificacionPrenda[] listar() {
+        return getSubclasificaciones();
     }
 
     /* Getters y Setters */
@@ -221,6 +252,7 @@ public class ClasificacionPrenda implements Serializable {
                 that.subcategoria != null ? that.subcategoria.toLowerCase() : null);
     }
 
+    /* Genera el código numérico único coherente con equals */
     @Override
     public int hashCode() {
         return Objects.hash(
@@ -229,6 +261,7 @@ public class ClasificacionPrenda implements Serializable {
         );
     }
 
+    /* Muestra la clasificación en formato Categoría / Subcategoría */
     @Override
     public String toString() {
         return categoria + " / " + subcategoria;

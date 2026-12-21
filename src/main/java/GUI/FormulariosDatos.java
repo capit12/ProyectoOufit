@@ -2,13 +2,19 @@ package GUI;
 
 import dominio.*;
 import util.Validador;
+import java.text.Normalizer;
 import java.util.Scanner;
 import java.util.function.Predicate;
 
+/*
+- Clase FormulariosDatos:
+- Muestra los formularios por consola para registrar cuentas, clima,
+- prendas y actividades, validando cada entrada y convirtiéndola a los enums del dominio.
+ */
 public class FormulariosDatos {
     private static Scanner sn = new Scanner(System.in);
 
-    /* Repite la pregunta hasta que el texto cumpla la validación (regex) indicada. */
+    /* Repite la pregunta hasta que el texto cumpla la validación (regex) indicada */
     private static String leerValidado(String mensaje, Predicate<String> validador, String error) {
         String texto;
         while (true) {
@@ -19,6 +25,14 @@ public class FormulariosDatos {
         }
     }
 
+    /* Quita tildes y pasa a mayúsculas para convertir textos como "Frío" o "Cálido" al enum */
+    private static String normalizarEnum(String texto) {
+        return Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toUpperCase();
+    }
+
+    /* Pide los datos por consola y crea un Usuario junto con su PerfilUsuario */
     public static Usuario formularioGestionarCuenta() {
         System.out.println("\n---  REGISTRO DE CUENTA ---");
 
@@ -38,21 +52,24 @@ public class FormulariosDatos {
 
         String estilo = leerValidado("Ingrese su Estilo Preferido (Casual/Formal): ",
                 Validador::validarEstilo, "Elija Casual o Formal.");
-        String talla = leerValidado("Ingrese su Talla de Ropa (XS/S/M/L/XL): ",
+        String tallaStr = leerValidado("Ingrese su Talla de Ropa (XS/S/M/L/XL): ",
                 Validador::validarTalla, "Talla inválida.");
+        Talla talla = Talla.valueOf(normalizarEnum(tallaStr));
 
-        PerfilUsuario perfil = new PerfilUsuario(201, estilo, talla.toUpperCase());
+        PerfilUsuario perfil = new PerfilUsuario(201, estilo, talla);
         nuevoUsuario.setPerfil(perfil);
 
         return nuevoUsuario;
     }
 
+    /* Delega la carga manual del clima a la clase Clima */
     public static void formularioGestionarClima(Clima clima) {
         if (clima != null) {
             clima.ingresarClimaManual(sn);
         }
     }
 
+    /* Pide los datos por consola y crea una PrendaSuperior, PrendaInferior o Calzado */
     public static Prenda formularioGestionarPrenda() {
         System.out.println("\n---  REGISTRO DE PRENDA ---");
 
@@ -65,18 +82,23 @@ public class FormulariosDatos {
                 Validador::validarCaracteres, "Use solo letras y espacios.");
         String color = leerValidado("Ingrese el Color Dominante (Solo letras): ",
                 Validador::validarCaracteres, "Use solo letras y espacios.");
-        String ocasion = leerValidado("Seleccione Ocasión de Uso (Oficina/Casual/Deporte): ",
+
+        String ocasionStr = leerValidado("Seleccione Ocasión de Uso (Oficina/Casual/Deporte): ",
                 Validador::validarOcasion, "Elija Oficina, Casual o Deporte.");
-        String climaIdeal = leerValidado("Seleccione Tipo de Clima Ideal (Frío/Cálido/Templado): ",
+        TipoOcasion ocasion = TipoOcasion.valueOf(normalizarEnum(ocasionStr));
+
+        String climaStr = leerValidado("Seleccione Tipo de Clima Ideal (Frío/Cálido/Templado): ",
                 Validador::validarClimaIdeal, "Elija Frío, Cálido o Templado.");
+        SensacionTermica climaIdeal = SensacionTermica.valueOf(normalizarEnum(climaStr));
 
         Prenda prenda;
         switch (tipo.toLowerCase()) {
             case "superior": {
                 String manga = leerValidado("Ingrese el Tipo de Manga (ej. Larga, Corta): ",
                         Validador::validarCaracteres, "Use solo letras y espacios.");
-                String abrigo = leerValidado("Ingrese el Nivel de Abrigo (Ligero/Medio/Alto): ",
+                String abrigoStr = leerValidado("Ingrese el Nivel de Abrigo (Ligero/Medio/Alto): ",
                         Validador::validarNivelAbrigo, "Elija Ligero, Medio o Alto.");
+                NivelAbrigo abrigo = NivelAbrigo.valueOf(normalizarEnum(abrigoStr));
                 prenda = new PrendaSuperior(id, nombre, color, true, ocasion, climaIdeal, manga, abrigo);
                 break;
             }
@@ -118,6 +140,7 @@ public class FormulariosDatos {
         return prenda;
     }
 
+    /* Pide los datos por consola y crea una nueva Actividad */
     public static Actividad formularioGestionarCalendario() {
         System.out.println("\n---  REGISTRO DE ACTIVIDAD ---");
 
@@ -128,8 +151,9 @@ public class FormulariosDatos {
                 Validador::validarCaracteres, "Use solo letras y espacios.");
         String fechaHora = leerValidado("Ingrese la Fecha y Hora del Compromiso (dd/MM/yyyy HH:mm o HH:mm): ",
                 Validador::validarFechaHora, "Formato inválido. Ejemplo: 25/12/2026 18:30");
-        String categoria = leerValidado("Seleccione la Categoría (Oficina/Casual/Deporte): ",
+        String categoriaStr = leerValidado("Seleccione la Categoría (Oficina/Casual/Deporte): ",
                 Validador::validarOcasion, "Elija Oficina, Casual o Deporte.");
+        TipoOcasion categoria = TipoOcasion.valueOf(normalizarEnum(categoriaStr));
 
         return new Actividad(id, titulo, fechaHora, categoria);
     }

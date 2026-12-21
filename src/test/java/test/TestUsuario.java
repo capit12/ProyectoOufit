@@ -3,6 +3,7 @@ package test;
 import dominio.Usuario;
 import dominio.Clima;
 import dominio.Actividad;
+import dominio.TipoOcasion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -85,7 +86,7 @@ public class TestUsuario {
         assertNull(usuario.getClima());
 
         Clima clima = new Clima();
-        assertTrue(usuario.agregarActividad(new Actividad(1, "Reunion", "09:00", "Oficina")));
+        assertTrue(usuario.agregarActividad(new Actividad(1, "Reunion", "09:00", TipoOcasion.OFICINA)));
         assertTrue(usuario.agregarClima(clima));
         assertFalse(usuario.agregarActividad(null));
         assertFalse(usuario.agregarClima(null));

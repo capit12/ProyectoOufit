@@ -4,11 +4,12 @@ import util.Validador;
 import java.util.Objects;
 
 /*
- * Clase Usuario:
- * Representa a la persona dueña de la cuenta en la aplicación.
- * Guarda sus datos de acceso, su perfil, el clima actual y su lista de actividades.
+- Clase Usuario:
+- Representa a la persona dueña de la cuenta en la aplicación.
+- Guarda sus datos de acceso, su perfil, el clima actual y su lista de actividades.
  */
 public class Usuario {
+    /* Espacios iniciales para las actividades del usuario */
     private static final int CAPACIDAD_INICIAL = 3;
 
     private int idUsuario;
@@ -18,7 +19,7 @@ public class Usuario {
     private PerfilUsuario perfil;
     private Clima clima; /* El usuario maneja un único clima actual */
     private Actividad[] actividades;
-    private int totalActividades;
+    private int totalActividades; /* Cuenta cuántas actividades reales hay guardadas */
 
     /* Constructor vacío: crea un usuario genérico */
     public Usuario() {
@@ -268,11 +269,13 @@ public class Usuario {
         );
     }
 
+    /* Genera el código numérico único coherente con equals */
     @Override
     public int hashCode() {
         return Objects.hash(correoInstitucional != null ? correoInstitucional.toLowerCase() : null);
     }
 
+    /* Muestra un resumen en texto del usuario */
     @Override
     public String toString() {
         return "Usuario{" +

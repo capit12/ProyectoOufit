@@ -2,6 +2,7 @@ package test;
 
 import dominio.Outfit;
 import dominio.Actividad;
+import dominio.TipoOcasion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,7 +13,7 @@ public class TestActividad {
 
     @BeforeEach
     public void setUp() {
-        actividad = new Actividad(5, "Clases", "07:00", "Oficina");
+        actividad = new Actividad(5, "Clases", "07:00", TipoOcasion.OFICINA);
     }
 
     @Test
@@ -22,7 +23,7 @@ public class TestActividad {
         assertEquals(0, aDefecto.getIdActividad());
         assertEquals("Evento General", aDefecto.getNombreActividad());
         assertEquals("00:00", aDefecto.getFechaHora());
-        assertEquals("Casual", aDefecto.getTipoOcasion());
+        assertEquals(TipoOcasion.CASUAL, aDefecto.getTipoOcasion());
     }
 
     @Test
@@ -30,7 +31,7 @@ public class TestActividad {
         assertEquals(5, actividad.getIdActividad());
         assertEquals("Clases", actividad.getNombreActividad());
         assertEquals("07:00", actividad.getFechaHora());
-        assertEquals("Oficina", actividad.getTipoOcasion());
+        assertEquals(TipoOcasion.OFICINA, actividad.getTipoOcasion());
     }
 
     @Test
@@ -53,8 +54,8 @@ public class TestActividad {
 
     @Test
     public void testSetTipoOcasionValida() {
-        actividad.setTipoOcasion("Deporte");
-        assertEquals("Deporte", actividad.getTipoOcasion());
+        actividad.setTipoOcasion(TipoOcasion.DEPORTE);
+        assertEquals(TipoOcasion.DEPORTE, actividad.getTipoOcasion());
     }
 
     @Test
@@ -73,9 +74,9 @@ public class TestActividad {
 
     @Test
     public void testSetTipoOcasionInvalida() {
-        String ocasionAntes = actividad.getTipoOcasion();
-        actividad.setTipoOcasion("Gala");
-        assertEquals(ocasionAntes, actividad.getTipoOcasion(), "La ocasión no debió cambiar si no está permitida");
+        TipoOcasion ocasionAntes = actividad.getTipoOcasion();
+        actividad.setTipoOcasion(null);
+        assertEquals(ocasionAntes, actividad.getTipoOcasion(), "La ocasión no debió cambiar si es nula");
     }
 
     @Test
@@ -87,7 +88,7 @@ public class TestActividad {
 
     @Test
     public void testAgregarOutfit() {
-        assertTrue(actividad.getOutfits().length == 0);
+        assertEquals(0, actividad.getOutfits().length);
         actividad.agregarOutfit(new Outfit());
         actividad.agregarOutfit(null);
         assertEquals(1, actividad.getOutfits().length);

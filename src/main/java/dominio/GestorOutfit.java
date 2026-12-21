@@ -1,30 +1,30 @@
 package dominio;
 
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.Objects;
 
 /*
- * Clase GestorOutfit:
- * Es el cerebro del sistema. Filtra la ropa del armario según el clima y
- * la ocasión de la actividad para armar y sugerir outfits completos.
+- Clase GestorOutfit:
+- Es el cerebro del sistema. Filtra la ropa del armario según el clima y
+- la ocasión de la actividad para armar y sugerir outfits completos.
  */
 public class GestorOutfit {
+    /* Espacios iniciales para climas, actividades y outfits */
     private static final int CAPACIDAD_INICIAL = 3;
 
-    private String criterioClima;
-    private String criterioOcasion;
-    private String tipoDeClima;
+    private SensacionTermica criterioClima;
+    private TipoOcasion criterioOcasion;
+    private TipoClima tipoDeClima;
     private Usuario usuario;
 
     private Clima[] climas;
-    private int totalClimas;
+    private int totalClimas; /* Cuenta cuántos climas reales hay guardados */
 
     private Actividad[] actividades;
-    private int totalActividades;
+    private int totalActividades; /* Cuenta cuántas actividades reales hay guardadas */
 
     private Outfit[] outfits;
-    private int totalOutfits;
+    private int totalOutfits; /* Cuenta cuántos outfits reales hay guardados */
 
     /* Constructor vacío */
     public GestorOutfit() {
@@ -34,9 +34,9 @@ public class GestorOutfit {
     /* Constructor con usuario: inicializa criterios por defecto y listas vacías */
     public GestorOutfit(Usuario usuario) {
         this.usuario = usuario;
-        this.criterioClima = "Templado";
-        this.criterioOcasion = "Casual";
-        this.tipoDeClima = "Nublado";
+        this.criterioClima = SensacionTermica.TEMPLADO;
+        this.criterioOcasion = TipoOcasion.CASUAL;
+        this.tipoDeClima = TipoClima.NUBLADO;
         this.climas = new Clima[CAPACIDAD_INICIAL];
         this.totalClimas = 0;
         this.actividades = new Actividad[CAPACIDAD_INICIAL];
@@ -46,33 +46,33 @@ public class GestorOutfit {
     }
 
     /* Getters y Setters de los filtros y listas del gestor */
-    public String getCriterioClima() {
+    public SensacionTermica getCriterioClima() {
         return criterioClima;
     }
 
-    public void setCriterioClima(String criterioClima) {
-        if (criterioClima != null && !criterioClima.trim().isEmpty()) {
-            this.criterioClima = criterioClima.trim();
+    public void setCriterioClima(SensacionTermica criterioClima) {
+        if (criterioClima != null) {
+            this.criterioClima = criterioClima;
         }
     }
 
-    public String getCriterioOcasion() {
+    public TipoOcasion getCriterioOcasion() {
         return criterioOcasion;
     }
 
-    public void setCriterioOcasion(String criterioOcasion) {
-        if (criterioOcasion != null && !criterioOcasion.trim().isEmpty()) {
-            this.criterioOcasion = criterioOcasion.trim();
+    public void setCriterioOcasion(TipoOcasion criterioOcasion) {
+        if (criterioOcasion != null) {
+            this.criterioOcasion = criterioOcasion;
         }
     }
 
-    public String getTipoDeClima() {
+    public TipoClima getTipoDeClima() {
         return tipoDeClima;
     }
 
-    public void setTipoDeClima(String tipoDeClima) {
-        if (tipoDeClima != null && !tipoDeClima.trim().isEmpty()) {
-            this.tipoDeClima = tipoDeClima.trim();
+    public void setTipoDeClima(TipoClima tipoDeClima) {
+        if (tipoDeClima != null) {
+            this.tipoDeClima = tipoDeClima;
         }
     }
 
@@ -229,12 +229,6 @@ public class GestorOutfit {
         return usuario.getPerfil().getArmario().getPrendas();
     }
 
-    /* Quita tildes y pasa a minúsculas para comparar palabras sin errores */
-    private static String normalizar(String texto) {
-        if (texto == null) return "";
-        return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
-    }
-
     /* Busca la primera prenda que sea de una clase específica (Superior, Inferior o Calzado) */
     private static Prenda primeraDeTipo(Prenda[] lista, Class<? extends Prenda> tipo) {
         for (Prenda p : lista) {
@@ -250,9 +244,8 @@ public class GestorOutfit {
         Prenda[] todas = prendasDelArmario();
         Prenda[] temp = new Prenda[todas.length];
         int encontrados = 0;
-        String climaBuscado = normalizar(criterioClima);
         for (Prenda p : todas) {
-            if (p != null && p.isDisponibleLimpia() && normalizar(p.getTipoClimaIdeal()).equals(climaBuscado)) {
+            if (p != null && p.isDisponibleLimpia() && p.getTipoClimaIdeal() == criterioClima) {
                 temp[encontrados++] = p;
             }
         }
@@ -275,10 +268,10 @@ public class GestorOutfit {
     }
 
     /*
-     * Arma un outfit completo para la actividad:
-     * 1. Filtra ropa limpia según el clima y la ocasión.
-     * 2. Elige una prenda superior, una inferior y un calzado (impermeable si llueve).
-     * 3. Guarda el outfit en el gestor y lo asocia a la actividad.
+    - Arma un outfit completo para la actividad:
+    - 1. Filtra ropa limpia según el clima y la ocasión.
+    - 2. Elige una prenda superior, una inferior y un calzado (impermeable si llueve).
+    - 3. Guarda el outfit en el gestor y lo asocia a la actividad.
      */
     public Outfit generarOutfit(Actividad actividad) {
         if (actividad == null) return null;
@@ -294,9 +287,8 @@ public class GestorOutfit {
         Prenda[] porClima = prendasPorClima();
         Prenda[] candidatas = new Prenda[porClima.length];
         int totalCandidatas = 0;
-        String ocasionBuscada = normalizar(criterioOcasion);
         for (Prenda p : porClima) {
-            if (normalizar(p.getOcasionUso()).equals(ocasionBuscada)) {
+            if (p.getOcasionUso() == criterioOcasion) {
                 candidatas[totalCandidatas++] = p;
             }
         }
@@ -366,30 +358,24 @@ public class GestorOutfit {
     public boolean equals(Object o) {
         if (!(o instanceof GestorOutfit that)) return false;
         return Objects.equals(usuario, that.usuario)
-                && Objects.equals(criterioClima != null ? criterioClima.toLowerCase() : null,
-                that.criterioClima != null ? that.criterioClima.toLowerCase() : null)
-                && Objects.equals(criterioOcasion != null ? criterioOcasion.toLowerCase() : null,
-                that.criterioOcasion != null ? that.criterioOcasion.toLowerCase() : null)
-                && Objects.equals(tipoDeClima != null ? tipoDeClima.toLowerCase() : null,
-                that.tipoDeClima != null ? that.tipoDeClima.toLowerCase() : null);
+                && criterioClima == that.criterioClima
+                && criterioOcasion == that.criterioOcasion
+                && tipoDeClima == that.tipoDeClima;
     }
 
+    /* Genera el código numérico único coherente con equals */
     @Override
     public int hashCode() {
-        return Objects.hash(
-                usuario,
-                criterioClima != null ? criterioClima.toLowerCase() : null,
-                criterioOcasion != null ? criterioOcasion.toLowerCase() : null,
-                tipoDeClima != null ? tipoDeClima.toLowerCase() : null
-        );
+        return Objects.hash(usuario, criterioClima, criterioOcasion, tipoDeClima);
     }
 
+    /* Muestra un resumen en texto del gestor */
     @Override
     public String toString() {
         return "GestorOutfit{" +
-                "criterioClima='" + criterioClima + '\'' +
-                ", tipoDeClima='" + tipoDeClima + '\'' +
-                ", criterioOcasion='" + criterioOcasion + '\'' +
+                "criterioClima=" + criterioClima +
+                ", tipoDeClima=" + tipoDeClima +
+                ", criterioOcasion=" + criterioOcasion +
                 ", totalOutfits=" + totalOutfits +
                 '}';
     }

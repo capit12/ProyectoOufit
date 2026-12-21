@@ -15,26 +15,26 @@ public class TestGestorOutfit {
     @BeforeEach
     public void setUp() {
         usuario = new Usuario(1, "Pablo", "pablo@uce.edu.ec", "1234");
-        usuario.setPerfil(new PerfilUsuario(1, "Formal", "M"));
+        usuario.setPerfil(new PerfilUsuario(1, "Formal", Talla.M));
         armario = usuario.getPerfil().getArmario();
 
-        armario.agregarPrenda(new PrendaSuperior(1, "Camisa", "Blanco", true, "Oficina", "Templado", "Larga", "Ligero"));
-        armario.agregarPrenda(new PrendaInferior(2, "Pantalon", "Negro", true, "Oficina", "Templado", "Recto", "Largo"));
-        armario.agregarPrenda(new Calzado(3, "Zapato", "Negro", true, "Oficina", "Templado", "Cuero", false));
-        armario.agregarPrenda(new Calzado(4, "Bota", "Cafe", true, "Oficina", "Templado", "Goma", true));
-        armario.agregarPrenda(new PrendaSuperior(5, "Buso", "Gris", true, "Casual", "Frío", "Larga", "Alto"));
+        armario.agregarPrenda(new PrendaSuperior(1, "Camisa", "Blanco", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO));
+        armario.agregarPrenda(new PrendaInferior(2, "Pantalon", "Negro", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Recto", "Largo"));
+        armario.agregarPrenda(new Calzado(3, "Zapato", "Negro", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Cuero", false));
+        armario.agregarPrenda(new Calzado(4, "Bota", "Cafe", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Goma", true));
+        armario.agregarPrenda(new PrendaSuperior(5, "Buso", "Gris", true, TipoOcasion.CASUAL, SensacionTermica.FRIO, "Larga", NivelAbrigo.ALTO));
 
         gestor = new GestorOutfit(usuario);
-        reunion = new Actividad(1, "Reunion", "09:00", "Oficina");
+        reunion = new Actividad(1, "Reunion", "09:00", TipoOcasion.OFICINA);
     }
 
     // Constructores y criterios
     @Test
     public void testConstructorDefecto() {
         GestorOutfit g = new GestorOutfit();
-        assertEquals("Templado", g.getCriterioClima());
-        assertEquals("Casual", g.getCriterioOcasion());
-        assertEquals("Nublado", g.getTipoDeClima());
+        assertEquals(SensacionTermica.TEMPLADO, g.getCriterioClima());
+        assertEquals(TipoOcasion.CASUAL, g.getCriterioOcasion());
+        assertEquals(TipoClima.NUBLADO, g.getTipoDeClima());
         assertNull(g.getUsuario());
         assertNull(g.getUltimoOutfit());
         assertEquals(0, g.getOutfits().length);
@@ -42,23 +42,23 @@ public class TestGestorOutfit {
 
     @Test
     public void testSetCriteriosValidos() {
-        gestor.setCriterioClima("Frío");
-        gestor.setCriterioOcasion("Deporte");
-        gestor.setTipoDeClima("Lluvioso");
-        assertEquals("Frío", gestor.getCriterioClima());
-        assertEquals("Deporte", gestor.getCriterioOcasion());
-        assertEquals("Lluvioso", gestor.getTipoDeClima());
+        gestor.setCriterioClima(SensacionTermica.FRIO);
+        gestor.setCriterioOcasion(TipoOcasion.DEPORTE);
+        gestor.setTipoDeClima(TipoClima.LLUVIOSO);
+        assertEquals(SensacionTermica.FRIO, gestor.getCriterioClima());
+        assertEquals(TipoOcasion.DEPORTE, gestor.getCriterioOcasion());
+        assertEquals(TipoClima.LLUVIOSO, gestor.getTipoDeClima());
     }
 
     @Test
-    public void testSetCriteriosVaciosYNulos() {
-        gestor.setCriterioClima("   ");
-        gestor.setCriterioOcasion("");
+    public void testSetCriteriosNulos() {
         gestor.setCriterioClima(null);
         gestor.setCriterioOcasion(null);
+        gestor.setTipoDeClima(null);
 
-        assertEquals("Templado", gestor.getCriterioClima());
-        assertEquals("Casual", gestor.getCriterioOcasion());
+        assertEquals(SensacionTermica.TEMPLADO, gestor.getCriterioClima());
+        assertEquals(TipoOcasion.CASUAL, gestor.getCriterioOcasion());
+        assertEquals(TipoClima.NUBLADO, gestor.getTipoDeClima());
 
         gestor.setUsuario(null);
         assertNull(gestor.getUsuario());
@@ -67,12 +67,12 @@ public class TestGestorOutfit {
     // Relaciones con Clima y Actividad
     @Test
     public void testAgregarClimaActualizaElCriterio() {
-        Clima frio = new Clima(1, 5.0, 10.0, "Nublado");
+        Clima frio = new Clima(1, 5.0, 10.0, TipoClima.NUBLADO);
         assertTrue(gestor.agregarClima(frio));
         assertFalse(gestor.agregarClima(null));
 
         assertEquals(1, gestor.getClimas().length);
-        assertEquals("Frío", gestor.getCriterioClima());
+        assertEquals(SensacionTermica.FRIO, gestor.getCriterioClima());
         assertSame(frio, gestor.getClimas()[0]);
     }
 
@@ -90,7 +90,7 @@ public class TestGestorOutfit {
         assertTrue(templado.contains("Camisa"));
         assertFalse(templado.contains("Buso"), "El buso es para clima frío");
 
-        gestor.setCriterioClima("Frío");
+        gestor.setCriterioClima(SensacionTermica.FRIO);
         String frio = gestor.filtrarPrendasPorClima();
         assertTrue(frio.contains("Buso"));
         assertFalse(frio.contains("Camisa"));
@@ -104,7 +104,7 @@ public class TestGestorOutfit {
 
     @Test
     public void testFiltrarPrendasPorClimaSinResultados() {
-        gestor.setCriterioClima("Cálido");
+        gestor.setCriterioClima(SensacionTermica.CALIDO);
         assertTrue(gestor.filtrarPrendasPorClima().startsWith("No hay prendas"));
     }
 
@@ -120,7 +120,7 @@ public class TestGestorOutfit {
         Outfit outfit = gestor.generarOutfit(reunion);
 
         assertNotNull(outfit);
-        assertEquals("Oficina", outfit.getOcasionEvento());
+        assertEquals(TipoOcasion.OFICINA, outfit.getOcasionEvento());
         assertEquals(3, outfit.getPrendas().length, "Una superior, una inferior y un calzado");
         assertEquals(1, gestor.getOutfits().length);
         assertEquals(1, reunion.getOutfits().length, "El outfit queda asociado a la actividad");
@@ -129,21 +129,21 @@ public class TestGestorOutfit {
 
     @Test
     public void testGenerarOutfitSinLluviaUsaElPrimerCalzado() {
-        gestor.agregarClima(new Clima(1, 15.0, 10.0, "Despejado"));
+        gestor.agregarClima(new Clima(1, 15.0, 10.0, TipoClima.SOLEADO));
         Outfit outfit = gestor.generarOutfit(reunion);
         assertEquals("Zapato", nombreDelCalzado(outfit));
     }
 
     @Test
     public void testGenerarOutfitConLluviaPrefiereCalzadoImpermeable() {
-        gestor.agregarClima(new Clima(1, 15.0, 90.0, "Lluvia"));
+        gestor.agregarClima(new Clima(1, 15.0, 90.0, TipoClima.LLUVIOSO));
         Outfit outfit = gestor.generarOutfit(reunion);
         assertEquals("Bota", nombreDelCalzado(outfit));
     }
 
     @Test
     public void testGenerarOutfitSinPrendasAdecuadas() {
-        Actividad gimnasio = new Actividad(2, "Gimnasio", "18:00", "Deporte");
+        Actividad gimnasio = new Actividad(2, "Gimnasio", "18:00", TipoOcasion.DEPORTE);
         assertNull(gestor.generarOutfit(gimnasio));
         assertNull(gestor.getUltimoOutfit());
         assertEquals(0, gestor.getOutfits().length);

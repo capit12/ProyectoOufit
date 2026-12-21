@@ -1,54 +1,84 @@
 package dominio;
 
-import util.Validador;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.Scanner;
 
 /*
- * Clase Clima:
- * Guarda los datos del estado del tiempo (temperatura, lluvia y tipo de clima)
- * para ayudar a decidir qué ropa es adecuada para el día.
+- Clase Clima:
+- Guarda los datos del estado del tiempo (temperatura, lluvia y tipo de clima)
+- para ayudar a decidir qué ropa es adecuada para el día.
  */
-public class Clima {
+public class Clima implements IGestionable<ClasificacionPrenda> {
+    /* Espacios iniciales para las clasificaciones sugeridas */
     private static final int CAPACIDAD_INICIAL = 3;
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private int idClima;
     private double temperatura;
     private double probabilidadLluvia;
-    private String tipoClima;
-    private String sensacionTermica;
+    private TipoClima tipoClima;
+    private SensacionTermica sensacionTermica;
     private LocalDate fechaRegistro;
     private ClasificacionPrenda[] clasificacionesSugeridas;
-    private int totalClasificaciones;
+    private int totalClasificaciones; /* Cuenta cuántas clasificaciones reales hay guardadas */
 
     /* Constructor vacío: clima templado y nublado por defecto */
     public Clima() {
-        this(0, 18.0, 10.0, "Nublado");
+        this(0, 18.0, 10.0, TipoClima.NUBLADO);
     }
 
     /* Constructor con datos: valida temperatura y lluvia, y calcula si hace frío o calor */
-    public Clima(int idClima, double temperatura, double probabilidadLluvia, String tipoClima) {
+    public Clima(int idClima, double temperatura, double probabilidadLluvia, TipoClima tipoClima) {
         this.idClima = (idClima >= 0) ? idClima : 0;
         this.temperatura = (!Double.isNaN(temperatura) && temperatura >= -50.0 && temperatura <= 60.0)
                 ? temperatura : 18.0;
         this.probabilidadLluvia = (!Double.isNaN(probabilidadLluvia) && probabilidadLluvia >= 0.0 && probabilidadLluvia <= 100.0)
                 ? probabilidadLluvia : 10.0;
-        this.tipoClima = (tipoClima != null && Validador.validarCaracteres(tipoClima))
-                ? tipoClima.trim() : "Nublado";
+        this.tipoClima = (tipoClima != null) ? tipoClima : TipoClima.NUBLADO;
         this.sensacionTermica = calcularSensacion(this.temperatura);
         this.fechaRegistro = LocalDate.now();
         this.clasificacionesSugeridas = new ClasificacionPrenda[CAPACIDAD_INICIAL];
         this.totalClasificaciones = 0;
     }
 
-    /* Clasifica la temperatura en Frío, Templado o Cálido */
-    private static String calcularSensacion(double temp) {
-        if (temp < 12.0) return "Frío";
-        if (temp > 22.0) return "Cálido";
-        return "Templado";
+    /* Clasifica la temperatura en FRIO, TEMPLADO o CALIDO */
+    private static SensacionTermica calcularSensacion(double temp) {
+        if (temp < 12.0) return SensacionTermica.FRIO;
+        if (temp > 22.0) return SensacionTermica.CALIDO;
+        return SensacionTermica.TEMPLADO;
+    }
+
+    /* Implementación de la interfaz IGestionable<ClasificacionPrenda> */
+    @Override
+    public boolean agregar(ClasificacionPrenda elemento) {
+        return agregarClasificacionSugerida(elemento);
+    }
+
+    @Override
+    public ClasificacionPrenda consultar(int indice) {
+        return consultarClasificacionSugerida(indice);
+    }
+
+    @Override
+    public boolean editar(int indice, ClasificacionPrenda nuevoElemento) {
+        return editarClasificacionSugerida(indice, nuevoElemento);
+    }
+
+    @Override
+    public ClasificacionPrenda eliminar(int indice) {
+        return eliminarClasificacionSugerida(indice);
+    }
+
+    @Override
+    public boolean existe(ClasificacionPrenda elemento) {
+        return existeClasificacionSugerida(elemento);
+    }
+
+    @Override
+    public ClasificacionPrenda[] listar() {
+        return getClasificacionesSugeridas();
     }
 
     /* Getters y Setters */
@@ -84,17 +114,17 @@ public class Clima {
         }
     }
 
-    public String getTipoClima() {
+    public TipoClima getTipoClima() {
         return tipoClima;
     }
 
-    public void setTipoClima(String tipoClima) {
-        if (tipoClima != null && Validador.validarCaracteres(tipoClima)) {
-            this.tipoClima = tipoClima.trim();
+    public void setTipoClima(TipoClima tipoClima) {
+        if (tipoClima != null) {
+            this.tipoClima = tipoClima;
         }
     }
 
-    public String getSensacionTermica() {
+    public SensacionTermica getSensacionTermica() {
         return sensacionTermica;
     }
 
@@ -119,6 +149,7 @@ public class Clima {
         return copia;
     }
 
+    /* Reemplaza la lista de clasificaciones ignorando valores nulos */
     public void setClasificacionesSugeridas(ClasificacionPrenda[] nuevas) {
         if (nuevas != null) {
             int capacidad = Math.max(CAPACIDAD_INICIAL, nuevas.length);
@@ -232,13 +263,12 @@ public class Clima {
             System.out.println("[ERROR]: Ingrese un porcentaje válido (0 a 100).");
         }
         while (true) {
-            System.out.print("Tipo de clima (Soleado/Nublado/Lluvioso): ");
-            String tipo = sc.nextLine().trim();
-            if (Validador.validarCaracteres(tipo)) {
-                setTipoClima(tipo);
+            System.out.print("Tipo de clima (SOLEADO/NUBLADO/LLUVIOSO): ");
+            try {
+                setTipoClima(TipoClima.valueOf(sc.nextLine().trim().toUpperCase()));
                 break;
-            }
-            System.out.println("[ERROR]: Solo letras y espacios.");
+            } catch (IllegalArgumentException ignored) {}
+            System.out.println("[ERROR]: Opción inválida.");
         }
         this.fechaRegistro = LocalDate.now();
     }
@@ -270,6 +300,7 @@ public class Clima {
         System.out.println("[PRONÓSTICO]: " + obtenerClimaRegistrado());
     }
 
+    /* Mensajes de confirmación para registro, actualización y eliminación */
     public void registrarClima() {
         System.out.println("[RESULTADO]: Clima registrado correctamente.");
     }
@@ -289,20 +320,16 @@ public class Clima {
         return Double.compare(clima.temperatura, temperatura) == 0
                 && Double.compare(clima.probabilidadLluvia, probabilidadLluvia) == 0
                 && Objects.equals(fechaRegistro, clima.fechaRegistro)
-                && Objects.equals(tipoClima != null ? tipoClima.toLowerCase() : null,
-                clima.tipoClima != null ? clima.tipoClima.toLowerCase() : null);
+                && tipoClima == clima.tipoClima;
     }
 
+    /* Genera el código numérico único coherente con equals */
     @Override
     public int hashCode() {
-        return Objects.hash(
-                fechaRegistro,
-                tipoClima != null ? tipoClima.toLowerCase() : null,
-                temperatura,
-                probabilidadLluvia
-        );
+        return Objects.hash(fechaRegistro, tipoClima, temperatura, probabilidadLluvia);
     }
 
+    /* Muestra un resumen en texto del clima */
     @Override
     public String toString() {
         return obtenerClimaRegistrado();

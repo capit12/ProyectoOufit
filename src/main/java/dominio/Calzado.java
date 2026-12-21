@@ -1,12 +1,11 @@
 package dominio;
 
 import util.Validador;
-import java.util.Objects;
 
 /*
- * Clase Calzado:
- * Es un tipo especializado de Prenda (hereda de Prenda) para zapatos, tenis o botas.
- * Añade el tipo de suela y si resiste el agua.
+- Clase Calzado:
+- Es un tipo especializado de Prenda (hereda de Prenda) para zapatos, tenis o botas.
+- Añade el tipo de suela y si resiste el agua.
  */
 public class Calzado extends Prenda {
     private String tipoSuela;
@@ -14,12 +13,13 @@ public class Calzado extends Prenda {
 
     /* Constructor vacío: crea un calzado básico de goma no impermeable */
     public Calzado() {
-        this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado", "Goma", false);
+        this(0, "Nueva Prenda", "Blanco", true, TipoOcasion.CASUAL, SensacionTermica.TEMPLADO, "Goma", false);
     }
 
     /* Constructor completo: envía los datos generales a Prenda y guarda suela e impermeabilidad */
-    public Calzado(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso,
-                   String tipoClimaIdeal, String tipoSuela, boolean impermeable) {
+    public Calzado(int idPrenda, String nombre, String color, boolean disponibleLimpia,
+                   TipoOcasion ocasionUso, SensacionTermica tipoClimaIdeal,
+                   String tipoSuela, boolean impermeable) {
         super(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal);
         this.tipoSuela = (tipoSuela != null && Validador.validarCaracteres(tipoSuela))
                 ? tipoSuela.trim() : "Goma";
@@ -88,6 +88,8 @@ public class Calzado extends Prenda {
                 ", impermeable=" + impermeable +
                 '}';
     }
+
+    /* Devuelve el detalle específico propio del calzado */
     @Override
     public String obtenerDetalleEspecifico() {
         return "Suela: " + tipoSuela + (impermeable ? " | Impermeable" : " | No imp.");

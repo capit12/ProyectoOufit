@@ -1,28 +1,28 @@
 package dominio;
 
 import util.Validador;
-import java.util.Objects;
 
 /*
- * Clase PrendaSuperior:
- * Representa ropa para el torso (camisetas, camisas, buzos o chaquetas).
- * Hereda de Prenda y añade el tipo de manga y el nivel de abrigo.
+- Clase PrendaSuperior:
+- Representa ropa para el torso (camisetas, camisas, buzos o chaquetas).
+- Hereda de Prenda y añade el tipo de manga y el nivel de abrigo.
  */
 public class PrendaSuperior extends Prenda {
     private String tipoManga;
-    private String nivelAbrigo;
+    private NivelAbrigo nivelAbrigo;
 
     /* Constructor vacío: crea una prenda superior de manga corta y abrigo ligero */
     public PrendaSuperior() {
-        this(0, "Nueva Prenda", "Blanco", true, "Casual", "Templado", "Corta", "Ligero");
+        this(0, "Nueva Prenda", "Blanco", true, TipoOcasion.CASUAL, SensacionTermica.TEMPLADO, "Corta", NivelAbrigo.LIGERO);
     }
 
     /* Constructor completo: envía datos generales a Prenda y guarda manga y nivel de abrigo */
-    public PrendaSuperior(int idPrenda, String nombre, String color, boolean disponibleLimpia, String ocasionUso,
-                          String tipoClimaIdeal, String tipoManga, String nivelAbrigo) {
+    public PrendaSuperior(int idPrenda, String nombre, String color, boolean disponibleLimpia,
+                          TipoOcasion ocasionUso, SensacionTermica tipoClimaIdeal,
+                          String tipoManga, NivelAbrigo nivelAbrigo) {
         super(idPrenda, nombre, color, disponibleLimpia, ocasionUso, tipoClimaIdeal);
         this.tipoManga = (tipoManga != null && Validador.validarCaracteres(tipoManga)) ? tipoManga.trim() : "Corta";
-        this.nivelAbrigo = (nivelAbrigo != null && Validador.validarNivelAbrigo(nivelAbrigo)) ? nivelAbrigo.trim() : "Ligero";
+        this.nivelAbrigo = (nivelAbrigo != null) ? nivelAbrigo : NivelAbrigo.LIGERO;
     }
 
     /* Getters y Setters propios */
@@ -36,19 +36,19 @@ public class PrendaSuperior extends Prenda {
         }
     }
 
-    public String getNivelAbrigo() {
+    public NivelAbrigo getNivelAbrigo() {
         return nivelAbrigo;
     }
 
-    public void setNivelAbrigo(String nivelAbrigo) {
-        if (nivelAbrigo != null && Validador.validarNivelAbrigo(nivelAbrigo)) {
-            this.nivelAbrigo = nivelAbrigo.trim();
+    public void setNivelAbrigo(NivelAbrigo nivelAbrigo) {
+        if (nivelAbrigo != null) {
+            this.nivelAbrigo = nivelAbrigo;
         }
     }
 
-    /* Devuelve true si la prenda abriga lo suficiente (nivel Medio o Alto) */
+    /* Devuelve true si la prenda abriga lo suficiente (nivel MEDIO o ALTO) */
     public boolean evaluarCapas() {
-        return "medio".equalsIgnoreCase(nivelAbrigo) || "alto".equalsIgnoreCase(nivelAbrigo);
+        return nivelAbrigo == NivelAbrigo.MEDIO || nivelAbrigo == NivelAbrigo.ALTO;
     }
 
     /* Evalúa si el nivel de abrigo sirve para el clima enviado */
@@ -56,7 +56,7 @@ public class PrendaSuperior extends Prenda {
         if (clima == null) {
             return evaluarCapas();
         }
-        if ("Frío".equalsIgnoreCase(clima.getSensacionTermica())) {
+        if (clima.getSensacionTermica() == SensacionTermica.FRIO) {
             return evaluarCapas();
         }
         return true;
@@ -71,7 +71,7 @@ public class PrendaSuperior extends Prenda {
     }
 
     /* Actualiza tipo de manga y nivel de abrigo */
-    public void actualizarPrendaSuperior(String tipoManga, String nivelAbrigo) {
+    public void actualizarPrendaSuperior(String tipoManga, NivelAbrigo nivelAbrigo) {
         setTipoManga(tipoManga);
         setNivelAbrigo(nivelAbrigo);
     }
@@ -84,13 +84,16 @@ public class PrendaSuperior extends Prenda {
         }
     }
 
+    /* Devuelve los datos de Prenda más los detalles de la prenda superior */
     @Override
     public String toString() {
         return "PrendaSuperior{" + super.toString() +
                 ", tipoManga='" + tipoManga + '\'' +
-                ", nivelAbrigo='" + nivelAbrigo + '\'' +
+                ", nivelAbrigo=" + nivelAbrigo +
                 '}';
     }
+
+    /* Devuelve el detalle específico propio de la prenda superior */
     @Override
     public String obtenerDetalleEspecifico() {
         return "Manga: " + tipoManga + " | Abrigo: " + nivelAbrigo;
