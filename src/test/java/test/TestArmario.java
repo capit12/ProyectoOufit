@@ -99,7 +99,9 @@ public class TestArmario {
     @Test
     public void testAgregarPrenda() {
         Prenda prenda4 = new PrendaSuperior(4, "Chaqueta", "Gris", true, TipoOcasion.CASUAL, SensacionTermica.FRIO, "Larga", NivelAbrigo.ALTO);
-        armario.agregar(prenda4);
+        assertTrue(armario.agregar(prenda4));
+        assertFalse(armario.agregar(prenda4));
+
 
         assertEquals(4, armario.getPrendas().length);
         assertEquals(4, armario.getTotalPrendas());
