@@ -22,7 +22,7 @@ public class TestFotoPrenda {
 
         assertEquals(0, fDefecto.getIdFoto());
         assertEquals("", fDefecto.getUrlImagen());
-        assertEquals(FormatoImagen.JPEG, fDefecto.getFormato(), "El formato por defecto debería ser JPEG");
+        assertEquals(FormatoImagen.JPG, fDefecto.getFormato(), "El formato por defecto debería ser JPEG");
         assertFalse(fDefecto.isFondoEliminado());
     }
 
@@ -57,8 +57,8 @@ public class TestFotoPrenda {
 
     @Test
     public void testSetFormatoValido() {
-        foto.setFormato(FormatoImagen.JPEG);
-        assertEquals(FormatoImagen.JPEG, foto.getFormato());
+        foto.setFormato(FormatoImagen.JPG);
+        assertEquals(FormatoImagen.JPG, foto.getFormato());
     }
 
     // Tests de Validadores (Caminos Tristes y Nulos)

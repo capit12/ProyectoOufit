@@ -1,3 +1,3 @@
 package dominio;
 
-public enum FormatoImagen {JPEG, PNG, WEBP }
+public enum FormatoImagen {JPG, PNG, WEBP }

@@ -26,7 +26,7 @@ public class FotoPrenda implements Serializable {
         this.idFoto = (idFoto >= 0) ? idFoto : 0;
         this.fondoEliminado = fondoEliminado;
         this.urlImagen = "";
-        this.formato = FormatoImagen.JPEG;
+        this.formato = FormatoImagen.JPG;
         setUrlImagen(urlImagen);
     }
 
@@ -53,7 +53,7 @@ public class FotoPrenda implements Serializable {
             try {
                 this.formato = FormatoImagen.valueOf(ext);
             } catch (IllegalArgumentException e) {
-                this.formato = FormatoImagen.JPEG;
+                this.formato = FormatoImagen.JPG;
             }
         }
     }
