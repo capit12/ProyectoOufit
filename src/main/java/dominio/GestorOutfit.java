@@ -327,7 +327,7 @@ public class GestorOutfit {
         }
 
         agregarOutfit(outfit);
-        actividad.agregarOutfit(outfit);
+        actividad.agregar(outfit);
         return outfit;
     }
 

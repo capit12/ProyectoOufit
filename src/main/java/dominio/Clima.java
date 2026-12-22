@@ -50,7 +50,6 @@ public class Clima implements IGestionable<ClasificacionPrenda> {
         return SensacionTermica.TEMPLADO;
     }
 
-    /* ================= CRUD DIRECTO (IGestionable<ClasificacionPrenda>) ================= */
 
     /* Agrega una clasificación sugerida y amplía el arreglo si se llena */
     @Override

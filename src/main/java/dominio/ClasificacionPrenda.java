@@ -32,7 +32,6 @@ public class ClasificacionPrenda implements Serializable, IGestionable<Clasifica
         this.subclasificaciones = new ClasificacionPrenda[0];
     }
 
-    /* ================= CRUD DIRECTO (IGestionable<ClasificacionPrenda>) ================= */
 
     /* Agrega una nueva subclasificación al final de la lista */
     @Override

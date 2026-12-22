@@ -40,7 +40,7 @@ public abstract class Prenda implements Serializable, IGestionable<FotoPrenda> {
         this.fotos = new FotoPrenda[0];
     }
 
-    /* Método abstracto: obliga a cada subclase (Superior, Inferior, Calzado) a describir su detalle propio */
+    /* Metodo abstracto: obliga a cada subclase (Superior, Inferior, Calzado) a describir su detalle propio */
     public abstract String obtenerDetalleEspecifico();
 
     /* ================= CRUD DIRECTO (IGestionable<FotoPrenda>) ================= */

@@ -32,7 +32,6 @@ public class Armario implements Serializable, IGestionable<Prenda> {
         this.totalPrendas = 0;
     }
 
-    /* ================= CRUD DIRECTO (IGestionable<Prenda>) ================= */
 
     /* Guarda una prenda nueva en el armario y amplía la capacidad si hace falta */
     @Override

@@ -89,8 +89,8 @@ public class TestActividad {
     @Test
     public void testAgregarOutfit() {
         assertEquals(0, actividad.getOutfits().length);
-        actividad.agregarOutfit(new Outfit());
-        actividad.agregarOutfit(null);
+        actividad.agregar(new Outfit());
+        actividad.agregar(null);
         assertEquals(1, actividad.getOutfits().length);
     }
 }

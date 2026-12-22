@@ -30,8 +30,6 @@ public class PerfilUsuario implements IGestionable<Armario> {
         this.armario = new Armario(this.idPerfil, "Mi Armario");
     }
 
-    /* ================= CRUD DIRECTO (IGestionable<Armario>) ================= */
-
     /* Asigna un armario nuevo si no es igual al que ya tiene */
     @Override
     public boolean agregar(Armario nuevoArmario) {

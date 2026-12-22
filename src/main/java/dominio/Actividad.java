@@ -9,7 +9,7 @@ import java.util.Objects;
 - una clase, una reunión de trabajo o ir al gimnasio) y guarda los outfits
 - que se han asignado para ese evento.
  */
-public class Actividad {
+public class Actividad implements IGestionable<Outfit>{
     /* Cantidad de espacios iniciales para guardar outfits antes de ampliar la lista */
     private static final int CAPACIDAD_INICIAL = 3;
 
@@ -103,9 +103,9 @@ public class Actividad {
             }
         }
     }
-
+    @Override
     /* Revisa si un outfit ya está guardado en esta actividad para no repetirlo */
-    public boolean existeOutfit(Outfit outfit) {
+    public boolean existe(Outfit outfit) {
         if (outfit == null) return false;
         for (int i = 0; i < totalOutfits; i++) {
             if (outfits[i].equals(outfit)) {
@@ -115,9 +115,10 @@ public class Actividad {
         return false;
     }
 
+    @Override
     /* Agrega un outfit a la actividad y agranda el arreglo si ya se llenó */
-    public boolean agregarOutfit(Outfit outfit) {
-        if (outfit == null || existeOutfit(outfit)) {
+    public boolean agregar(Outfit outfit) {
+        if (outfit == null || existe(outfit)) {
             return false;
         }
         if (totalOutfits == outfits.length) {
@@ -131,24 +132,26 @@ public class Actividad {
     }
 
     /* Busca un outfit que ya existe en la lista del gestor por su ID y lo asocia */
-    public boolean agregarOutfit(Outfit[] listaGestor, int idOutfit) {
+    public boolean agregar(Outfit[] listaGestor, int idOutfit) {
         if (listaGestor == null) return false;
         for (Outfit existente : listaGestor) {
             if (existente != null && existente.getIdOutfit() == idOutfit) {
-                return agregarOutfit(existente);
+                return agregar(existente);
             }
         }
         return false;
     }
 
     /* Crea un outfit nuevo con los datos recibidos y lo agrega a la actividad */
-    public boolean agregarOutfit(int idOutfit, TipoOcasion ocasionEvento, int valoracion) {
+    public boolean agregar(int idOutfit, TipoOcasion ocasionEvento, int valoracion) {
         Outfit nuevo = new Outfit(idOutfit, java.time.LocalDate.now(), ocasionEvento, valoracion);
-        return agregarOutfit(nuevo);
+        return agregar(nuevo);
     }
 
+
+    @Override
     /* Busca y devuelve un outfit según su posición en la lista */
-    public Outfit consultarOutfit(int indice) {
+    public Outfit consultar(int indice) {
         if (indice >= 0 && indice < totalOutfits) {
             return outfits[indice];
         }
@@ -156,7 +159,7 @@ public class Actividad {
     }
 
     /* Busca y devuelve un outfit comparándolo con otro de referencia */
-    public Outfit consultarOutfit(Outfit buscado) {
+    public Outfit consultar(Outfit buscado) {
         if (buscado == null) return null;
         for (int i = 0; i < totalOutfits; i++) {
             if (outfits[i].equals(buscado)) {
@@ -165,13 +168,13 @@ public class Actividad {
         }
         return null;
     }
-
+    @Override
     /* Cambia un outfit en una posición específica por uno nuevo sin duplicados */
-    public boolean editarOutfit(int indice, Outfit nuevoOutfit) {
+    public boolean editar(int indice, Outfit nuevoOutfit) {
         if (indice < 0 || indice >= totalOutfits || nuevoOutfit == null) {
             return false;
         }
-        if (!outfits[indice].equals(nuevoOutfit) && existeOutfit(nuevoOutfit)) {
+        if (!outfits[indice].equals(nuevoOutfit) && existe(nuevoOutfit)) {
             return false;
         }
         outfits[indice] = nuevoOutfit;
@@ -179,18 +182,18 @@ public class Actividad {
     }
 
     /* Busca un outfit existente y lo reemplaza por otro nuevo */
-    public boolean editarOutfit(Outfit actual, Outfit nuevoOutfit) {
+    public boolean editar(Outfit actual, Outfit nuevoOutfit) {
         if (actual == null || nuevoOutfit == null) return false;
         for (int i = 0; i < totalOutfits; i++) {
             if (outfits[i].equals(actual)) {
-                return editarOutfit(i, nuevoOutfit);
+                return editar(i, nuevoOutfit);
             }
         }
         return false;
     }
-
+    @Override
     /* Quita un outfit por su posición y recorre los demás para no dejar huecos */
-    public Outfit eliminarOutfit(int indice) {
+    public Outfit eliminar(int indice) {
         if (indice < 0 || indice >= totalOutfits) {
             return null;
         }
@@ -205,15 +208,23 @@ public class Actividad {
     }
 
     /* Busca un outfit específico y lo elimina de la actividad */
-    public boolean eliminarOutfit(Outfit outfit) {
+    public boolean eliminar(Outfit outfit) {
         if (outfit == null) return false;
         for (int i = 0; i < totalOutfits; i++) {
             if (outfits[i].equals(outfit)) {
-                eliminarOutfit(i);
+                eliminar(i);
                 return true;
             }
         }
         return false;
+    }
+
+    @Override
+    /* Devuelve una copia limpia solo con los outfits guardados, sin espacios vacíos */
+    public Outfit[] listar() {
+        Outfit[] copia = new Outfit[totalOutfits];
+        System.arraycopy(outfits, 0, copia, 0, totalOutfits);
+        return copia;
     }
 
     /* Mensajes de confirmación de acciones en la agenda */
