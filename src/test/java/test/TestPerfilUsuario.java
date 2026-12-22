@@ -1,6 +1,7 @@
 package test;
 
 import dominio.PerfilUsuario;
+import dominio.Talla;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -11,8 +12,7 @@ public class TestPerfilUsuario {
 
     @BeforeEach
     public void setUp() {
-        // Configuramos un perfil inicial válido antes de cada prueba (sin ubicación)
-        perfil = new PerfilUsuario(1, "Formal", "L");
+        perfil = new PerfilUsuario(1, "Formal", Talla.L);
     }
 
     // Tests de Constructores
@@ -22,14 +22,14 @@ public class TestPerfilUsuario {
 
         assertEquals(0, pDefecto.getIdPerfil());
         assertEquals("Casual", pDefecto.getEstiloPreferido());
-        assertEquals("M", pDefecto.getTalla());
+        assertEquals(Talla.M, pDefecto.getTalla());
     }
 
     @Test
     public void testConstructorParametrizado() {
         assertEquals(1, perfil.getIdPerfil());
         assertEquals("Formal", perfil.getEstiloPreferido());
-        assertEquals("L", perfil.getTalla());
+        assertEquals(Talla.L, perfil.getTalla());
     }
 
     // Tests de Setters (Caminos Felices)
@@ -47,11 +47,8 @@ public class TestPerfilUsuario {
 
     @Test
     public void testSetTallaValida() {
-        // Probamos enviando una talla en minúscula
-        perfil.setTalla("s");
-
-        // Verificamos que se guarde correctamente y convertida a mayúscula
-        assertEquals("S", perfil.getTalla(), "La talla debió guardarse en mayúsculas");
+        perfil.setTalla(Talla.S);
+        assertEquals(Talla.S, perfil.getTalla());
     }
 
     // Tests de Validadores (Caminos Tristes y Nulos)
@@ -64,7 +61,7 @@ public class TestPerfilUsuario {
 
     @Test
     public void testSetEstiloPreferidoInvalido() {
-        String estiloAntes = perfil.getEstiloPreferido(); // "Formal"
+        String estiloAntes = perfil.getEstiloPreferido();
 
         perfil.setEstiloPreferido("Deportivo");
         assertEquals(estiloAntes, perfil.getEstiloPreferido(), "El estilo no debió cambiar");
@@ -75,10 +72,7 @@ public class TestPerfilUsuario {
 
     @Test
     public void testSetTallaInvalida() {
-        String tallaAntes = perfil.getTalla(); // "L"
-
-        perfil.setTalla("XXL");
-        assertEquals(tallaAntes, perfil.getTalla(), "La talla no debió cambiar al ser inválida");
+        Talla tallaAntes = perfil.getTalla();
 
         perfil.setTalla(null);
         assertEquals(tallaAntes, perfil.getTalla(), "La talla no debe cambiar con null");
@@ -87,7 +81,6 @@ public class TestPerfilUsuario {
     // Tests de Métodos de Acción
     @Test
     public void testMetodosConsolaNoFallan() {
-        // Verificamos que los métodos que imprimen en consola se ejecuten sin lanzar excepciones
         assertDoesNotThrow(() -> perfil.actualizarPerfil(), "actualizarPerfil no debe fallar");
         assertDoesNotThrow(() -> perfil.guardarPreferencias(), "guardarPreferencias no debe fallar");
     }

@@ -1,8 +1,11 @@
 package test;
 
+import dominio.NivelAbrigo;
 import dominio.Prenda;
 import dominio.PrendaInferior;
 import dominio.PrendaSuperior;
+import dominio.SensacionTermica;
+import dominio.TipoOcasion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -13,7 +16,7 @@ public class TestPrendaInferior {
 
     @BeforeEach
     public void setUp() {
-        pantalon = new PrendaInferior(1, "Pantalon", "Negro", true, "Oficina", "Templado", "Recto", "Largo");
+        pantalon = new PrendaInferior(1, "Pantalon", "Negro", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Recto", "Largo");
     }
 
     @Test
@@ -62,19 +65,19 @@ public class TestPrendaInferior {
 
     @Test
     public void testVerificarCombinacionSuperiorValida() {
-        PrendaSuperior camisa = new PrendaSuperior(2, "Camisa", "Blanco", true, "oficina", "Templado", "Larga", "Ligero");
+        PrendaSuperior camisa = new PrendaSuperior(2, "Camisa", "Blanco", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO);
         assertTrue(pantalon.verificarCombinacionSuperior(camisa));
     }
 
     @Test
     public void testVerificarCombinacionSuperiorOcasionDistinta() {
-        PrendaSuperior camiseta = new PrendaSuperior(2, "Camiseta", "Rojo", true, "Deporte", "Templado", "Corta", "Ligero");
+        PrendaSuperior camiseta = new PrendaSuperior(2, "Camiseta", "Rojo", true, TipoOcasion.DEPORTE, SensacionTermica.TEMPLADO, "Corta", NivelAbrigo.LIGERO);
         assertFalse(pantalon.verificarCombinacionSuperior(camiseta));
     }
 
     @Test
     public void testVerificarCombinacionSuperiorPrendaSucia() {
-        PrendaSuperior camisa = new PrendaSuperior(2, "Camisa", "Blanco", false, "Oficina", "Templado", "Larga", "Ligero");
+        PrendaSuperior camisa = new PrendaSuperior(2, "Camisa", "Blanco", false, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO);
         assertFalse(pantalon.verificarCombinacionSuperior(camisa));
         assertFalse(pantalon.verificarCombinacionSuperior(null));
     }

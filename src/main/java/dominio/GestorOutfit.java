@@ -5,7 +5,7 @@ import java.util.Objects;
 
 /*
 - Clase GestorOutfit:
-- Es el cerebro del sistema. Filtra la ropa del armario según el clima y
+- Filtra la ropa del armario según el clima y
 - la ocasión de la actividad para armar y sugerir outfits completos.
  */
 public class GestorOutfit {

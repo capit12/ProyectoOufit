@@ -30,41 +30,88 @@ public class PerfilUsuario implements IGestionable<Armario> {
         this.armario = new Armario(this.idPerfil, "Mi Armario");
     }
 
-    /* Implementación de la interfaz IGestionable<Armario> */
+    /* ================= CRUD DIRECTO (IGestionable<Armario>) ================= */
+
+    /* Asigna un armario nuevo si no es igual al que ya tiene */
     @Override
-    public boolean agregar(Armario elemento) {
-        return crearArmario(elemento);
+    public boolean agregar(Armario nuevoArmario) {
+        if (nuevoArmario == null || existe(nuevoArmario)) {
+            return false;
+        }
+        this.armario = nuevoArmario;
+        return true;
     }
 
+    /* Sobrecarga: crea un armario nuevo con ID y nombre y lo asigna */
+    public boolean agregar(int idArmario, String nombreArmario) {
+        return agregar(new Armario(idArmario, nombreArmario));
+    }
+
+    /* Devuelve el armario actual si el índice es 0 */
     @Override
     public Armario consultar(int indice) {
         return (indice == 0) ? armario : null;
     }
 
-    @Override
-    public boolean editar(int indice, Armario nuevoElemento) {
-        return (indice == 0) && editarArmario(nuevoElemento);
+    /* Sobrecarga: devuelve el armario si coincide con el buscado */
+    public Armario consultar(Armario buscado) {
+        if (buscado != null && existe(buscado)) {
+            return this.armario;
+        }
+        return null;
     }
 
+    /* Reemplaza el armario actual por otro distinto */
+    @Override
+    public boolean editar(int indice, Armario nuevoElemento) {
+        if (indice != 0 || nuevoElemento == null || existe(nuevoElemento)) {
+            return false;
+        }
+        this.armario = nuevoElemento;
+        return true;
+    }
+
+    /* Sobrecarga: cambia el nombre del armario actual */
+    public boolean editar(String nuevoNombre) {
+        if (this.armario == null || nuevoNombre == null || !Validador.validarCaracteres(nuevoNombre)) {
+            return false;
+        }
+        this.armario.setNombreArmario(nuevoNombre);
+        return true;
+    }
+
+    /* Reinicia el armario del perfil dejándolo vacío y devuelve el anterior */
     @Override
     public Armario eliminar(int indice) {
         if (indice != 0) return null;
         Armario anterior = this.armario;
-        eliminarArmario();
+        this.armario = new Armario(this.idPerfil, "Mi Armario");
         return anterior;
     }
 
-    @Override
-    public boolean existe(Armario elemento) {
-        return existeArmario(elemento);
+    /* Sobrecarga: reinicia el armario solo si coincide con la referencia enviada */
+    public boolean eliminar(Armario referencia) {
+        if (referencia != null && existe(referencia)) {
+            eliminar(0);
+            return true;
+        }
+        return false;
     }
 
+    /* Comprueba si el armario enviado es el mismo que ya tiene el perfil */
+    @Override
+    public boolean existe(Armario candidato) {
+        return candidato != null && this.armario != null && this.armario.equals(candidato);
+    }
+
+    /* Devuelve el armario dentro de un arreglo de 1 posición */
     @Override
     public Armario[] listar() {
         return (armario == null) ? new Armario[0] : new Armario[]{armario};
     }
 
-    /* Getters y Setters */
+    /* ================= GETTERS, SETTERS Y LÓGICA ================= */
+
     public int getIdPerfil() {
         return idPerfil;
     }
@@ -103,70 +150,6 @@ public class PerfilUsuario implements IGestionable<Armario> {
         if (armario != null) {
             this.armario = armario;
         }
-    }
-
-    /* Comprueba si el armario enviado es el mismo que ya tiene el perfil */
-    public boolean existeArmario(Armario candidato) {
-        return candidato != null && this.armario != null && this.armario.equals(candidato);
-    }
-
-    /* Crea un armario nuevo con ID y nombre y lo asigna al perfil */
-    public boolean crearArmario(int idArmario, String nombreArmario) {
-        return crearArmario(new Armario(idArmario, nombreArmario));
-    }
-
-    /* Asigna un armario nuevo si no es igual al que ya tiene */
-    public boolean crearArmario(Armario nuevoArmario) {
-        if (nuevoArmario == null || existeArmario(nuevoArmario)) {
-            return false;
-        }
-        this.armario = nuevoArmario;
-        return true;
-    }
-
-    /* Devuelve el armario actual del perfil */
-    public Armario consultarArmario() {
-        return this.armario;
-    }
-
-    /* Devuelve el armario si coincide con el buscado */
-    public Armario consultarArmario(Armario buscado) {
-        if (buscado != null && existeArmario(buscado)) {
-            return this.armario;
-        }
-        return null;
-    }
-
-    /* Cambia el nombre del armario actual */
-    public boolean editarArmario(String nuevoNombre) {
-        if (this.armario == null || nuevoNombre == null || !Validador.validarCaracteres(nuevoNombre)) {
-            return false;
-        }
-        this.armario.setNombreArmario(nuevoNombre);
-        return true;
-    }
-
-    /* Reemplaza el armario actual por otro distinto */
-    public boolean editarArmario(Armario referencia) {
-        if (referencia == null || existeArmario(referencia)) {
-            return false;
-        }
-        this.armario = referencia;
-        return true;
-    }
-
-    /* Reinicia el armario del perfil dejándolo vacío */
-    public void eliminarArmario() {
-        this.armario = new Armario(this.idPerfil, "Mi Armario");
-    }
-
-    /* Reinicia el armario solo si coincide con la referencia enviada */
-    public boolean eliminarArmario(Armario referencia) {
-        if (referencia != null && existeArmario(referencia)) {
-            eliminarArmario();
-            return true;
-        }
-        return false;
     }
 
     /* Actualiza estilo y talla y muestra confirmación */

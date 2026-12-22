@@ -13,7 +13,7 @@ public class Menu {
 
     public Menu() {
         // El armario pertenece al perfil del usuario (composición Perfil - Armario)
-        usuarioActual.setPerfil(new PerfilUsuario(1, "Casual", "M"));
+        usuarioActual.setPerfil(new PerfilUsuario(1, "Casual", Talla.M));
         gestor = new GestorOutfit(usuarioActual);
         usuarioActual.agregarClima(climaActual);
         gestor.agregarClima(climaActual);

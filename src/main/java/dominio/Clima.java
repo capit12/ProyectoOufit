@@ -50,38 +50,93 @@ public class Clima implements IGestionable<ClasificacionPrenda> {
         return SensacionTermica.TEMPLADO;
     }
 
-    /* Implementación de la interfaz IGestionable<ClasificacionPrenda> */
+    /* ================= CRUD DIRECTO (IGestionable<ClasificacionPrenda>) ================= */
+
+    /* Agrega una clasificación sugerida y amplía el arreglo si se llena */
     @Override
-    public boolean agregar(ClasificacionPrenda elemento) {
-        return agregarClasificacionSugerida(elemento);
+    public boolean agregar(ClasificacionPrenda c) {
+        if (c == null || existe(c)) {
+            return false;
+        }
+        if (totalClasificaciones == clasificacionesSugeridas.length) {
+            ClasificacionPrenda[] ampliado = new ClasificacionPrenda[clasificacionesSugeridas.length + CAPACIDAD_INICIAL];
+            System.arraycopy(clasificacionesSugeridas, 0, ampliado, 0, totalClasificaciones);
+            clasificacionesSugeridas = ampliado;
+        }
+        clasificacionesSugeridas[totalClasificaciones++] = c;
+        return true;
     }
 
+    /* Sobrecarga: busca una clasificación existente por ID y la asocia a este clima */
+    public boolean agregar(ClasificacionPrenda[] listaExistente, int idClasificacion) {
+        if (listaExistente == null) return false;
+        for (ClasificacionPrenda existente : listaExistente) {
+            if (existente != null && existente.getIdClasificacion() == idClasificacion) {
+                return agregar(existente);
+            }
+        }
+        return false;
+    }
+
+    /* Obtiene una clasificación sugerida por su posición */
     @Override
     public ClasificacionPrenda consultar(int indice) {
-        return consultarClasificacionSugerida(indice);
+        if (indice >= 0 && indice < totalClasificaciones) {
+            return clasificacionesSugeridas[indice];
+        }
+        return null;
     }
 
+    /* Cambia una clasificación sugerida por otra nueva */
     @Override
-    public boolean editar(int indice, ClasificacionPrenda nuevoElemento) {
-        return editarClasificacionSugerida(indice, nuevoElemento);
+    public boolean editar(int indice, ClasificacionPrenda nueva) {
+        if (indice < 0 || indice >= totalClasificaciones || nueva == null) {
+            return false;
+        }
+        if (!clasificacionesSugeridas[indice].equals(nueva) && existe(nueva)) {
+            return false;
+        }
+        clasificacionesSugeridas[indice] = nueva;
+        return true;
     }
 
+    /* Elimina una clasificación sugerida y acomoda las restantes */
     @Override
     public ClasificacionPrenda eliminar(int indice) {
-        return eliminarClasificacionSugerida(indice);
+        if (indice < 0 || indice >= totalClasificaciones) {
+            return null;
+        }
+        ClasificacionPrenda eliminada = clasificacionesSugeridas[indice];
+        int elementosAMover = totalClasificaciones - indice - 1;
+        if (elementosAMover > 0) {
+            System.arraycopy(clasificacionesSugeridas, indice + 1, clasificacionesSugeridas, indice, elementosAMover);
+        }
+        clasificacionesSugeridas[--totalClasificaciones] = null;
+        return eliminada;
     }
 
+    /* Revisa si una clasificación ya está sugerida para este clima */
     @Override
-    public boolean existe(ClasificacionPrenda elemento) {
-        return existeClasificacionSugerida(elemento);
+    public boolean existe(ClasificacionPrenda c) {
+        if (c == null) return false;
+        for (int i = 0; i < totalClasificaciones; i++) {
+            if (clasificacionesSugeridas[i].equals(c)) {
+                return true;
+            }
+        }
+        return false;
     }
 
+    /* Devuelve solo las clasificaciones sugeridas reales sin espacios nulos */
     @Override
     public ClasificacionPrenda[] listar() {
-        return getClasificacionesSugeridas();
+        ClasificacionPrenda[] copia = new ClasificacionPrenda[totalClasificaciones];
+        System.arraycopy(clasificacionesSugeridas, 0, copia, 0, totalClasificaciones);
+        return copia;
     }
 
-    /* Getters y Setters */
+    /* ================= GETTERS, SETTERS Y LÓGICA ================= */
+
     public int getIdClima() {
         return idClima;
     }
@@ -142,11 +197,8 @@ public class Clima implements IGestionable<ClasificacionPrenda> {
         return totalClasificaciones;
     }
 
-    /* Devuelve solo las clasificaciones sugeridas reales sin espacios nulos */
     public ClasificacionPrenda[] getClasificacionesSugeridas() {
-        ClasificacionPrenda[] copia = new ClasificacionPrenda[totalClasificaciones];
-        System.arraycopy(clasificacionesSugeridas, 0, copia, 0, totalClasificaciones);
-        return copia;
+        return listar();
     }
 
     /* Reemplaza la lista de clasificaciones ignorando valores nulos */
@@ -161,78 +213,6 @@ public class Clima implements IGestionable<ClasificacionPrenda> {
                 }
             }
         }
-    }
-
-    /* Revisa si una clasificación ya está sugerida para este clima */
-    public boolean existeClasificacionSugerida(ClasificacionPrenda c) {
-        if (c == null) return false;
-        for (int i = 0; i < totalClasificaciones; i++) {
-            if (clasificacionesSugeridas[i].equals(c)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /* Agrega una clasificación sugerida y amplía el arreglo si se llena */
-    public boolean agregarClasificacionSugerida(ClasificacionPrenda c) {
-        if (c == null || existeClasificacionSugerida(c)) {
-            return false;
-        }
-        if (totalClasificaciones == clasificacionesSugeridas.length) {
-            ClasificacionPrenda[] ampliado = new ClasificacionPrenda[clasificacionesSugeridas.length + CAPACIDAD_INICIAL];
-            System.arraycopy(clasificacionesSugeridas, 0, ampliado, 0, totalClasificaciones);
-            clasificacionesSugeridas = ampliado;
-        }
-        clasificacionesSugeridas[totalClasificaciones] = c;
-        totalClasificaciones++;
-        return true;
-    }
-
-    /* Busca una clasificación existente por ID y la asocia a este clima */
-    public boolean agregarClasificacionSugerida(ClasificacionPrenda[] listaExistente, int idClasificacion) {
-        if (listaExistente == null) return false;
-        for (ClasificacionPrenda existente : listaExistente) {
-            if (existente != null && existente.getIdClasificacion() == idClasificacion) {
-                return agregarClasificacionSugerida(existente);
-            }
-        }
-        return false;
-    }
-
-    /* Obtiene una clasificación sugerida por su posición */
-    public ClasificacionPrenda consultarClasificacionSugerida(int indice) {
-        if (indice >= 0 && indice < totalClasificaciones) {
-            return clasificacionesSugeridas[indice];
-        }
-        return null;
-    }
-
-    /* Cambia una clasificación sugerida por otra nueva */
-    public boolean editarClasificacionSugerida(int indice, ClasificacionPrenda nueva) {
-        if (indice < 0 || indice >= totalClasificaciones || nueva == null) {
-            return false;
-        }
-        if (!clasificacionesSugeridas[indice].equals(nueva) && existeClasificacionSugerida(nueva)) {
-            return false;
-        }
-        clasificacionesSugeridas[indice] = nueva;
-        return true;
-    }
-
-    /* Elimina una clasificación sugerida y acomoda las restantes */
-    public ClasificacionPrenda eliminarClasificacionSugerida(int indice) {
-        if (indice < 0 || indice >= totalClasificaciones) {
-            return null;
-        }
-        ClasificacionPrenda eliminada = clasificacionesSugeridas[indice];
-        int elementosAMover = totalClasificaciones - indice - 1;
-        if (elementosAMover > 0) {
-            System.arraycopy(clasificacionesSugeridas, indice + 1, clasificacionesSugeridas, indice, elementosAMover);
-        }
-        clasificacionesSugeridas[totalClasificaciones - 1] = null;
-        totalClasificaciones--;
-        return eliminada;
     }
 
     /* Pide al usuario por consola escribir la temperatura, probabilidad de lluvia y tipo de clima */

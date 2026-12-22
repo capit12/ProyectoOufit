@@ -1,10 +1,13 @@
 package test;
 
+import dominio.Armario;
 import dominio.Calzado;
+import dominio.NivelAbrigo;
+import dominio.Prenda;
 import dominio.PrendaInferior;
 import dominio.PrendaSuperior;
-import dominio.Armario;
-import dominio.Prenda;
+import dominio.SensacionTermica;
+import dominio.TipoOcasion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,17 +21,17 @@ public class TestArmario {
 
     @BeforeEach
     public void setUp() {
-        // Inicializamos el armario y algunas prendas para las pruebas
+        // Inicializamos el armario y algunas prendas usando subclases y enums
         armario = new Armario(1, "Armario Principal");
 
-        prenda1 = new Prenda(1, "Camisa", "Azul", true, "Oficina", "Templado");
-        prenda2 = new Prenda(2, "Jean", "Negro", true, "Casual", "Frío");
-        prenda3 = new Prenda(3, "Camiseta", "Blanco", true, "Deporte", "Cálido");
+        prenda1 = new PrendaSuperior(1, "Camisa", "Azul", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO);
+        prenda2 = new PrendaInferior(2, "Jean", "Negro", true, TipoOcasion.CASUAL, SensacionTermica.FRIO, "Recto", "Largo");
+        prenda3 = new PrendaSuperior(3, "Camiseta", "Blanco", true, TipoOcasion.DEPORTE, SensacionTermica.CALIDO, "Corta", NivelAbrigo.LIGERO);
 
-        // Llenamos el armario base
-        armario.agregarPrenda(prenda1);
-        armario.agregarPrenda(prenda2);
-        armario.agregarPrenda(prenda3);
+        // Llenamos el armario base con el método de IGestionable<Prenda>
+        armario.agregar(prenda1);
+        armario.agregar(prenda2);
+        armario.agregar(prenda3);
     }
 
     // Tests de Constructores
@@ -85,18 +88,18 @@ public class TestArmario {
         armario.setIdArmario(-5);
         armario.setNombreArmario(null);
         armario.setPrendas(null);
-        armario.agregarPrenda(null);
+        armario.agregar(null);
 
         assertEquals(idAntes, armario.getIdArmario(), "El ID no debe aceptar negativos");
         assertEquals(nombreAntes, armario.getNombreArmario(), "El nombre no debe cambiar con null");
-        assertEquals(totalAntes, armario.getTotalPrendas(), "Ni setPrendas(null) ni agregarPrenda(null) deben alterar el total");
+        assertEquals(totalAntes, armario.getTotalPrendas(), "Ni setPrendas(null) ni agregar(null) deben alterar el total");
     }
 
     // Tests de Lógica de Listas
     @Test
     public void testAgregarPrenda() {
-        Prenda prenda4 = new Prenda(4, "Chaqueta", "Gris", true, "Casual", "Frío");
-        armario.agregarPrenda(prenda4);
+        Prenda prenda4 = new PrendaSuperior(4, "Chaqueta", "Gris", true, TipoOcasion.CASUAL, SensacionTermica.FRIO, "Larga", NivelAbrigo.ALTO);
+        armario.agregar(prenda4);
 
         assertEquals(4, armario.getPrendas().length);
         assertEquals(4, armario.getTotalPrendas());
@@ -105,7 +108,7 @@ public class TestArmario {
     @Test
     public void testEliminarPrenda() {
         // Eliminamos el elemento en el índice 0 (que es la Camisa Azul)
-        Prenda eliminada = armario.eliminarPrenda(0);
+        Prenda eliminada = armario.eliminar(0);
 
         assertEquals("Camisa", eliminada.getNombre());
         assertEquals(2, armario.getPrendas().length);
@@ -116,9 +119,9 @@ public class TestArmario {
     public void testEstaVacio() {
         assertFalse(armario.estaVacio());
 
-        armario.eliminarPrenda(2);
-        armario.eliminarPrenda(1);
-        armario.eliminarPrenda(0);
+        armario.eliminar(2);
+        armario.eliminar(1);
+        armario.eliminar(0);
 
         assertTrue(armario.estaVacio(), "El armario debería estar vacío tras eliminar todo");
     }
@@ -183,9 +186,9 @@ public class TestArmario {
     @Test
     public void testAnalizarFaltantesArmarioCompleto() {
         Armario completo = new Armario(5, "Completo");
-        completo.agregarPrenda(new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Medio"));
-        completo.agregarPrenda(new PrendaInferior(2, "Pantalon", "Negro", true, "Casual", "Templado", "Recto", "Largo"));
-        completo.agregarPrenda(new Calzado(3, "Zapatilla", "Blanco", true, "Deporte", "Templado", "Goma", false));
+        completo.agregar(new PrendaSuperior(1, "Camisa", "Azul", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.MEDIO));
+        completo.agregar(new PrendaInferior(2, "Pantalon", "Negro", true, TipoOcasion.CASUAL, SensacionTermica.TEMPLADO, "Recto", "Largo"));
+        completo.agregar(new Calzado(3, "Zapatilla", "Blanco", true, TipoOcasion.DEPORTE, SensacionTermica.TEMPLADO, "Goma", false));
         assertEquals("No faltan prendas esenciales en el armario.", completo.analizarFaltantes());
     }
 }

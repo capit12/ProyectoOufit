@@ -2,6 +2,8 @@ package test;
 
 import dominio.Calzado;
 import dominio.Prenda;
+import dominio.SensacionTermica;
+import dominio.TipoOcasion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,7 +14,7 @@ public class TestCalzado {
 
     @BeforeEach
     public void setUp() {
-        calzado = new Calzado(1, "Bota", "Negro", true, "Casual", "Frío", "Goma", true);
+        calzado = new Calzado(1, "Bota", "Negro", true, TipoOcasion.CASUAL, SensacionTermica.FRIO, "Goma", true);
     }
 
     @Test

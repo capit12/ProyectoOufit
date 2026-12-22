@@ -1,5 +1,6 @@
 package test;
 
+import dominio.FormatoImagen;
 import dominio.FotoPrenda;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,8 +12,6 @@ public class TestFotoPrenda {
 
     @BeforeEach
     public void setUp() {
-        // Configuramos una foto válida. Al pasar la URI, el constructor debe
-        // usar el setter internamente para deducir que el formato es "png".
         foto = new FotoPrenda(1, "fotos/camisa_azul.png", true);
     }
 
@@ -23,7 +22,7 @@ public class TestFotoPrenda {
 
         assertEquals(0, fDefecto.getIdFoto());
         assertEquals("", fDefecto.getUrlImagen());
-        assertEquals("jpg", fDefecto.getFormato(), "El formato por defecto debería ser jpg");
+        assertEquals(FormatoImagen.JPEG, fDefecto.getFormato(), "El formato por defecto debería ser JPEG");
         assertFalse(fDefecto.isFondoEliminado());
     }
 
@@ -31,8 +30,7 @@ public class TestFotoPrenda {
     public void testConstructorParametrizado() {
         assertEquals(1, foto.getIdFoto());
         assertEquals("fotos/camisa_azul.png", foto.getUrlImagen());
-        // Verificamos la deducción automática del formato
-        assertEquals("png", foto.getFormato(), "El formato debió extraerse automáticamente de la URI");
+        assertEquals(FormatoImagen.PNG, foto.getFormato(), "El formato debió extraerse automáticamente de la URI");
         assertTrue(foto.isFondoEliminado());
     }
 
@@ -51,18 +49,16 @@ public class TestFotoPrenda {
 
     @Test
     public void testSetUrlImagenValida() {
-        // Probamos enviando una nueva URI con otra extensión (incluso en mayúsculas)
         foto.setUrlImagen("archivos/pantalon.WEBP");
 
         assertEquals("archivos/pantalon.WEBP", foto.getUrlImagen());
-        assertEquals("webp", foto.getFormato(), "El formato debió actualizarse a webp (en minúsculas)");
+        assertEquals(FormatoImagen.WEBP, foto.getFormato(), "El formato debió actualizarse a WEBP");
     }
 
     @Test
     public void testSetFormatoValido() {
-        // El setter de formato debe aceptar el valor y guardarlo en minúsculas
-        foto.setFormato("JPEG");
-        assertEquals("jpeg", foto.getFormato());
+        foto.setFormato(FormatoImagen.JPEG);
+        assertEquals(FormatoImagen.JPEG, foto.getFormato());
     }
 
     // Tests de Validadores (Caminos Tristes y Nulos)
@@ -70,7 +66,7 @@ public class TestFotoPrenda {
     public void testValidacionesNulosEIdNegativo() {
         int idAntes = foto.getIdFoto();
         String urlAntes = foto.getUrlImagen();
-        String formatoAntes = foto.getFormato();
+        FormatoImagen formatoAntes = foto.getFormato();
 
         foto.setIdFoto(-3);
         foto.setUrlImagen(null);
@@ -84,23 +80,12 @@ public class TestFotoPrenda {
     @Test
     public void testSetUrlImagenInvalida() {
         String urlAntes = foto.getUrlImagen();
-        String formatoAntes = foto.getFormato();
+        FormatoImagen formatoAntes = foto.getFormato();
 
-        // Intentamos pasar un PDF (no es imagen permitida en tu sistema)
         foto.setUrlImagen("documentos/manual.pdf");
 
         assertEquals(urlAntes, foto.getUrlImagen(), "La URI no debió cambiar porque es inválida");
         assertEquals(formatoAntes, foto.getFormato(), "El formato tampoco debió verse afectado");
-    }
-
-    @Test
-    public void testSetFormatoInvalido() {
-        String formatoAntes = foto.getFormato();
-
-        // Intentamos forzar un formato no admitido
-        foto.setFormato("gif");
-
-        assertEquals(formatoAntes, foto.getFormato(), "El formato no debió cambiar si no es jpg/jpeg/png/webp");
     }
 
     // Tests de Métodos del diagrama

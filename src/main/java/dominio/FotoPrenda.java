@@ -7,7 +7,7 @@ import java.util.Objects;
 /*
 - Clase FotoPrenda:
 - Guarda la información de la imagen asociada a una prenda (ruta o enlace,
-- formato como JPG, PNG o WEBP y si ya se le quitó el fondo).
+- formato como JPEG, PNG o WEBP y si ya se le quitó el fondo).
  */
 public class FotoPrenda implements Serializable {
     private int idFoto;
@@ -15,7 +15,7 @@ public class FotoPrenda implements Serializable {
     private FormatoImagen formato;
     private boolean fondoEliminado;
 
-    /* Constructor vacío: crea una foto sin ruta y con formato JPG */
+    /* Constructor vacío: crea una foto sin ruta y con formato JPEG */
     public FotoPrenda() {
         this(0, "", false);
     }
@@ -26,7 +26,7 @@ public class FotoPrenda implements Serializable {
         this.idFoto = (idFoto >= 0) ? idFoto : 0;
         this.fondoEliminado = fondoEliminado;
         this.urlImagen = "";
-        this.formato = FormatoImagen.JPG;
+        this.formato = FormatoImagen.JPEG;
         setUrlImagen(urlImagen);
     }
 
@@ -53,7 +53,7 @@ public class FotoPrenda implements Serializable {
             try {
                 this.formato = FormatoImagen.valueOf(ext);
             } catch (IllegalArgumentException e) {
-                this.formato = FormatoImagen.JPG;
+                this.formato = FormatoImagen.JPEG;
             }
         }
     }

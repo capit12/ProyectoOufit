@@ -18,11 +18,11 @@ public class TestGestorOutfit {
         usuario.setPerfil(new PerfilUsuario(1, "Formal", Talla.M));
         armario = usuario.getPerfil().getArmario();
 
-        armario.agregarPrenda(new PrendaSuperior(1, "Camisa", "Blanco", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO));
-        armario.agregarPrenda(new PrendaInferior(2, "Pantalon", "Negro", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Recto", "Largo"));
-        armario.agregarPrenda(new Calzado(3, "Zapato", "Negro", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Cuero", false));
-        armario.agregarPrenda(new Calzado(4, "Bota", "Cafe", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Goma", true));
-        armario.agregarPrenda(new PrendaSuperior(5, "Buso", "Gris", true, TipoOcasion.CASUAL, SensacionTermica.FRIO, "Larga", NivelAbrigo.ALTO));
+        armario.agregar(new PrendaSuperior(1, "Camisa", "Blanco", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO));
+        armario.agregar(new PrendaInferior(2, "Pantalon", "Negro", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Recto", "Largo"));
+        armario.agregar(new Calzado(3, "Zapato", "Negro", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Cuero", false));
+        armario.agregar(new Calzado(4, "Bota", "Cafe", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Goma", true));
+        armario.agregar(new PrendaSuperior(5, "Buso", "Gris", true, TipoOcasion.CASUAL, SensacionTermica.FRIO, "Larga", NivelAbrigo.ALTO));
 
         gestor = new GestorOutfit(usuario);
         reunion = new Actividad(1, "Reunion", "09:00", TipoOcasion.OFICINA);

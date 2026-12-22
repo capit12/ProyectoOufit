@@ -57,8 +57,8 @@ public class SubMenu {
                     tipo,
                     acortar(p.getColor(), 10),
                     estado,
-                    acortar(p.getOcasionUso(), 10),
-                    acortar(p.getTipoClimaIdeal(), 10),
+                    acortar(String.valueOf(p.getOcasionUso()), 10),
+                    acortar(String.valueOf(p.getTipoClimaIdeal()), 10),
                     acortar(detalle, 29));
         }
         System.out.println(linea);
@@ -162,20 +162,20 @@ public class SubMenu {
             switch (op) {
                 case 1:
                     Prenda nuevaPrenda = FormulariosDatos.formularioGestionarPrenda();
-                    miArmario.agregarPrenda(nuevaPrenda);
+                    miArmario.agregar(nuevaPrenda);
                     nuevaPrenda.crearPrenda();
                     break;
                 case 2:
                     System.out.println("\n--- ARMARIO: " + miArmario.getNombreArmario().toUpperCase()
                             + " (Total: " + miArmario.getTotalPrendas() + ") ---");
-                    mostrarTablaPrendas(miArmario.getPrendas());
+                    mostrarTablaPrendas(miArmario.listar());
                     break;
                 case 3:
                     if (miArmario.estaVacio()) {
                         System.out.println("Sin elementos.");
                         break;
                     }
-                    mostrarTablaPrendas(miArmario.getPrendas());
+                    mostrarTablaPrendas(miArmario.listar());
                     System.out.print("Ingrese el ID de la prenda: ");
                     String idTxt = sn.nextLine().trim();
                     Prenda p = Validador.validarEnteroPositivo(idTxt) ? miArmario.buscarPrendaPorId(Integer.parseInt(idTxt)) : null;
@@ -186,7 +186,7 @@ public class SubMenu {
                     }
                     break;
                 case 4:
-                    if (!miArmario.estaVacio()) miArmario.eliminarPrenda(0).eliminarPrenda();
+                    if (!miArmario.estaVacio()) miArmario.eliminar(0).eliminarPrenda();
                     else System.out.println("Sin elementos.");
                     break;
                 case 5:
@@ -238,7 +238,7 @@ public class SubMenu {
                             ? gestor.getUsuario().getPerfil().getArmario()
                             : null;
                     if (armario != null) {
-                        mostrarTablaPrendas(armario.getPrendas());
+                        mostrarTablaPrendas(armario.listar());
                     }
                     System.out.print("Ingrese el ID de la prenda nueva del armario: ");
                     String idTxt = sn.nextLine().trim();
@@ -266,7 +266,7 @@ public class SubMenu {
                     }
                     break;
                 case 4:
-                    System.out.println("\n--- PRENDAS APTAS PARA CLIMA " + gestor.getCriterioClima().toUpperCase()
+                    System.out.println("\n--- PRENDAS APTAS PARA CLIMA " + gestor.getCriterioClima()
                             + " (" + gestor.getTipoDeClima() + ") ---");
                     mostrarTablaPrendas(gestor.prendasPorClima());
                     break;

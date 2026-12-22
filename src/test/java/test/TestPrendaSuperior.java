@@ -1,7 +1,10 @@
 package test;
 
+import dominio.NivelAbrigo;
 import dominio.Prenda;
 import dominio.PrendaSuperior;
+import dominio.SensacionTermica;
+import dominio.TipoOcasion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,7 +15,7 @@ public class TestPrendaSuperior {
 
     @BeforeEach
     public void setUp() {
-        chaqueta = new PrendaSuperior(1, "Chaqueta", "Gris", true, "Casual", "Frío", "Larga", "Alto");
+        chaqueta = new PrendaSuperior(1, "Chaqueta", "Gris", true, TipoOcasion.CASUAL, SensacionTermica.FRIO, "Larga", NivelAbrigo.ALTO);
     }
 
     @Test
@@ -20,14 +23,14 @@ public class TestPrendaSuperior {
         PrendaSuperior pDefecto = new PrendaSuperior();
 
         assertEquals("Corta", pDefecto.getTipoManga());
-        assertEquals("Ligero", pDefecto.getNivelAbrigo());
+        assertEquals(NivelAbrigo.LIGERO, pDefecto.getNivelAbrigo());
     }
 
     @Test
     public void testConstructorParametrizado() {
         assertEquals("Chaqueta", chaqueta.getNombre());
         assertEquals("Larga", chaqueta.getTipoManga());
-        assertEquals("Alto", chaqueta.getNivelAbrigo());
+        assertEquals(NivelAbrigo.ALTO, chaqueta.getNivelAbrigo());
         assertTrue(chaqueta instanceof Prenda);
     }
 
@@ -42,18 +45,15 @@ public class TestPrendaSuperior {
 
     @Test
     public void testSetNivelAbrigo() {
-        chaqueta.setNivelAbrigo("Medio");
-        assertEquals("Medio", chaqueta.getNivelAbrigo());
-
-        chaqueta.setNivelAbrigo("Extremo"); // fuera del catálogo
-        assertEquals("Medio", chaqueta.getNivelAbrigo());
+        chaqueta.setNivelAbrigo(NivelAbrigo.MEDIO);
+        assertEquals(NivelAbrigo.MEDIO, chaqueta.getNivelAbrigo());
     }
 
     @Test
     public void testValidacionesNulosEIdNegativo() {
         int idAntes = chaqueta.getIdPrenda();
         String mangaAntes = chaqueta.getTipoManga();
-        String abrigoAntes = chaqueta.getNivelAbrigo();
+        NivelAbrigo abrigoAntes = chaqueta.getNivelAbrigo();
 
         chaqueta.setIdPrenda(-1);
         chaqueta.setTipoManga(null);
@@ -66,10 +66,10 @@ public class TestPrendaSuperior {
 
     @Test
     public void testEvaluarCapas() {
-        assertTrue(chaqueta.evaluarCapas()); // Alto
-        chaqueta.setNivelAbrigo("Medio");
+        assertTrue(chaqueta.evaluarCapas()); // ALTO
+        chaqueta.setNivelAbrigo(NivelAbrigo.MEDIO);
         assertTrue(chaqueta.evaluarCapas());
-        chaqueta.setNivelAbrigo("Ligero");
+        chaqueta.setNivelAbrigo(NivelAbrigo.LIGERO);
         assertFalse(chaqueta.evaluarCapas());
     }
 }

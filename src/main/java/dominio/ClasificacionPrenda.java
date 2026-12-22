@@ -32,38 +32,117 @@ public class ClasificacionPrenda implements Serializable, IGestionable<Clasifica
         this.subclasificaciones = new ClasificacionPrenda[0];
     }
 
-    /* Implementación de la interfaz IGestionable<ClasificacionPrenda> */
+    /* ================= CRUD DIRECTO (IGestionable<ClasificacionPrenda>) ================= */
+
+    /* Agrega una nueva subclasificación al final de la lista */
     @Override
-    public boolean agregar(ClasificacionPrenda elemento) {
-        return agregarSubclasificacion(elemento);
+    public boolean agregar(ClasificacionPrenda nueva) {
+        if (nueva == null || existe(nueva)) {
+            return false;
+        }
+        subclasificaciones = Arrays.copyOf(subclasificaciones, subclasificaciones.length + 1);
+        subclasificaciones[subclasificaciones.length - 1] = nueva;
+        return true;
     }
 
+    /* Sobrecarga: crea y agrega una subclasificación a partir de sus datos */
+    public boolean agregar(int id, String categoria, String subcategoria) {
+        return agregar(new ClasificacionPrenda(id, categoria, subcategoria));
+    }
+
+    /* Busca una subclasificación por su posición */
     @Override
     public ClasificacionPrenda consultar(int indice) {
-        return consultarSubclasificacion(indice);
+        if (indice >= 0 && indice < subclasificaciones.length) {
+            return subclasificaciones[indice];
+        }
+        return null;
     }
 
+    /* Sobrecarga: busca una subclasificación comparándola con otra */
+    public ClasificacionPrenda consultar(ClasificacionPrenda buscada) {
+        if (buscada == null) return null;
+        for (ClasificacionPrenda c : subclasificaciones) {
+            if (c != null && c.equals(buscada)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    /* Reemplaza una subclasificación en una posición específica */
     @Override
-    public boolean editar(int indice, ClasificacionPrenda nuevoElemento) {
-        return editarSubclasificacion(indice, nuevoElemento);
+    public boolean editar(int indice, ClasificacionPrenda nueva) {
+        if (indice < 0 || indice >= subclasificaciones.length || nueva == null) {
+            return false;
+        }
+        if (!subclasificaciones[indice].equals(nueva) && existe(nueva)) {
+            return false;
+        }
+        subclasificaciones[indice] = nueva;
+        return true;
     }
 
+    /* Sobrecarga: busca una subclasificación existente y la cambia por una nueva */
+    public boolean editar(ClasificacionPrenda actual, ClasificacionPrenda nueva) {
+        if (actual == null || nueva == null) return false;
+        for (int i = 0; i < subclasificaciones.length; i++) {
+            if (subclasificaciones[i] != null && subclasificaciones[i].equals(actual)) {
+                return editar(i, nueva);
+            }
+        }
+        return false;
+    }
+
+    /* Elimina una subclasificación por su índice y reduce el tamaño del arreglo */
     @Override
     public ClasificacionPrenda eliminar(int indice) {
-        return eliminarSubclasificacion(indice);
+        if (indice < 0 || indice >= subclasificaciones.length) {
+            return null;
+        }
+        ClasificacionPrenda eliminada = subclasificaciones[indice];
+        ClasificacionPrenda[] nuevo = new ClasificacionPrenda[subclasificaciones.length - 1];
+        for (int i = 0, j = 0; i < subclasificaciones.length; i++) {
+            if (i != indice) {
+                nuevo[j++] = subclasificaciones[i];
+            }
+        }
+        subclasificaciones = nuevo;
+        return eliminada;
     }
 
+    /* Sobrecarga: busca una subclasificación por objeto y la elimina */
+    public boolean eliminar(ClasificacionPrenda item) {
+        if (item == null) return false;
+        for (int i = 0; i < subclasificaciones.length; i++) {
+            if (subclasificaciones[i] != null && subclasificaciones[i].equals(item)) {
+                eliminar(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /* Revisa si una subclasificación ya existe en la lista */
     @Override
-    public boolean existe(ClasificacionPrenda elemento) {
-        return existeSubclasificacion(elemento);
+    public boolean existe(ClasificacionPrenda item) {
+        if (item == null) return false;
+        for (ClasificacionPrenda c : subclasificaciones) {
+            if (c != null && c.equals(item)) {
+                return true;
+            }
+        }
+        return false;
     }
 
+    /* Devuelve una copia del arreglo de subclasificaciones */
     @Override
     public ClasificacionPrenda[] listar() {
-        return getSubclasificaciones();
+        return Arrays.copyOf(subclasificaciones, subclasificaciones.length);
     }
 
-    /* Getters y Setters */
+    /* ================= GETTERS, SETTERS Y LÓGICA ================= */
+
     public int getIdClasificacion() {
         return idClasificacion;
     }
@@ -94,111 +173,14 @@ public class ClasificacionPrenda implements Serializable, IGestionable<Clasifica
         }
     }
 
-    /* Devuelve una copia del arreglo de subclasificaciones */
     public ClasificacionPrenda[] getSubclasificaciones() {
-        return Arrays.copyOf(subclasificaciones, subclasificaciones.length);
+        return listar();
     }
 
     public void setSubclasificaciones(ClasificacionPrenda[] subclasificaciones) {
         if (subclasificaciones != null) {
             this.subclasificaciones = Arrays.copyOf(subclasificaciones, subclasificaciones.length);
         }
-    }
-
-    /* Revisa si una subclasificación ya existe en la lista */
-    public boolean existeSubclasificacion(ClasificacionPrenda item) {
-        if (item == null) return false;
-        for (ClasificacionPrenda c : subclasificaciones) {
-            if (c != null && c.equals(item)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /* Agrega una nueva subclasificación al final de la lista */
-    public boolean agregarSubclasificacion(ClasificacionPrenda nueva) {
-        if (nueva == null || existeSubclasificacion(nueva)) {
-            return false;
-        }
-        subclasificaciones = Arrays.copyOf(subclasificaciones, subclasificaciones.length + 1);
-        subclasificaciones[subclasificaciones.length - 1] = nueva;
-        return true;
-    }
-
-    /* Crea y agrega una subclasificación a partir de sus datos */
-    public boolean agregarSubclasificacion(int id, String categoria, String subcategoria) {
-        return agregarSubclasificacion(new ClasificacionPrenda(id, categoria, subcategoria));
-    }
-
-    /* Busca una subclasificación por su posición */
-    public ClasificacionPrenda consultarSubclasificacion(int indice) {
-        if (indice >= 0 && indice < subclasificaciones.length) {
-            return subclasificaciones[indice];
-        }
-        return null;
-    }
-
-    /* Busca una subclasificación comparándola con otra */
-    public ClasificacionPrenda consultarSubclasificacion(ClasificacionPrenda buscada) {
-        if (buscada == null) return null;
-        for (ClasificacionPrenda c : subclasificaciones) {
-            if (c != null && c.equals(buscada)) {
-                return c;
-            }
-        }
-        return null;
-    }
-
-    /* Reemplaza una subclasificación en una posición específica */
-    public boolean editarSubclasificacion(int indice, ClasificacionPrenda nueva) {
-        if (indice < 0 || indice >= subclasificaciones.length || nueva == null) {
-            return false;
-        }
-        if (!subclasificaciones[indice].equals(nueva) && existeSubclasificacion(nueva)) {
-            return false;
-        }
-        subclasificaciones[indice] = nueva;
-        return true;
-    }
-
-    /* Busca una subclasificación existente y la cambia por una nueva */
-    public boolean editarSubclasificacion(ClasificacionPrenda actual, ClasificacionPrenda nueva) {
-        if (actual == null || nueva == null) return false;
-        for (int i = 0; i < subclasificaciones.length; i++) {
-            if (subclasificaciones[i] != null && subclasificaciones[i].equals(actual)) {
-                return editarSubclasificacion(i, nueva);
-            }
-        }
-        return false;
-    }
-
-    /* Elimina una subclasificación por su índice y reduce el tamaño del arreglo */
-    public ClasificacionPrenda eliminarSubclasificacion(int indice) {
-        if (indice < 0 || indice >= subclasificaciones.length) {
-            return null;
-        }
-        ClasificacionPrenda eliminada = subclasificaciones[indice];
-        ClasificacionPrenda[] nuevo = new ClasificacionPrenda[subclasificaciones.length - 1];
-        for (int i = 0, j = 0; i < subclasificaciones.length; i++) {
-            if (i != indice) {
-                nuevo[j++] = subclasificaciones[i];
-            }
-        }
-        subclasificaciones = nuevo;
-        return eliminada;
-    }
-
-    /* Busca una subclasificación por objeto y la elimina */
-    public boolean eliminarSubclasificacion(ClasificacionPrenda item) {
-        if (item == null) return false;
-        for (int i = 0; i < subclasificaciones.length; i++) {
-            if (subclasificaciones[i] != null && subclasificaciones[i].equals(item)) {
-                eliminarSubclasificacion(i);
-                return true;
-            }
-        }
-        return false;
     }
 
     /* Deduce automáticamente el tipo de prenda según la categoría y subcategoría */

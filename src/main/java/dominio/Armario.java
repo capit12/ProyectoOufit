@@ -32,38 +32,127 @@ public class Armario implements Serializable, IGestionable<Prenda> {
         this.totalPrendas = 0;
     }
 
-    /* Implementación de la interfaz IGestionable<Prenda> */
+    /* ================= CRUD DIRECTO (IGestionable<Prenda>) ================= */
+
+    /* Guarda una prenda nueva en el armario y amplía la capacidad si hace falta */
     @Override
-    public boolean agregar(Prenda elemento) {
-        return agregarPrenda(elemento);
+    public boolean agregar(Prenda prenda) {
+        if (prenda == null || existe(prenda)) {
+            return false;
+        }
+        if (totalPrendas == prendas.length) {
+            Prenda[] ampliado = new Prenda[prendas.length + CAPACIDAD_INICIAL];
+            System.arraycopy(prendas, 0, ampliado, 0, totalPrendas);
+            prendas = ampliado;
+        }
+        prendas[totalPrendas++] = prenda;
+        return true;
     }
 
+    /* Sobrecarga: busca una prenda existente por su ID en otra lista y la agrega */
+    public boolean agregar(Prenda[] prendasExistentes, int idPrenda) {
+        if (prendasExistentes == null) return false;
+        for (Prenda existente : prendasExistentes) {
+            if (existente != null && existente.getIdPrenda() == idPrenda) {
+                return agregar(existente);
+            }
+        }
+        return false;
+    }
+
+    /* Obtiene una prenda por su posición */
     @Override
     public Prenda consultar(int indice) {
-        return consultarPrenda(indice);
+        if (indice >= 0 && indice < totalPrendas) {
+            return prendas[indice];
+        }
+        return null;
     }
 
+    /* Sobrecarga: busca una prenda que coincida con la enviada */
+    public Prenda consultar(Prenda buscada) {
+        if (buscada == null) return null;
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(buscada)) {
+                return prendas[i];
+            }
+        }
+        return null;
+    }
+
+    /* Reemplaza una prenda en una posición dada por otra nueva */
     @Override
-    public boolean editar(int indice, Prenda nuevoElemento) {
-        return editarPrenda(indice, nuevoElemento);
+    public boolean editar(int indice, Prenda nuevaPrenda) {
+        if (indice < 0 || indice >= totalPrendas || nuevaPrenda == null) {
+            return false;
+        }
+        if (!prendas[indice].equals(nuevaPrenda) && existe(nuevaPrenda)) {
+            return false;
+        }
+        prendas[indice] = nuevaPrenda;
+        return true;
     }
 
+    /* Sobrecarga: busca una prenda actual y la actualiza con los datos de una nueva */
+    public boolean editar(Prenda actual, Prenda nuevaPrenda) {
+        if (actual == null || nuevaPrenda == null) return false;
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(actual)) {
+                return editar(i, nuevaPrenda);
+            }
+        }
+        return false;
+    }
+
+    /* Saca una prenda por su posición y acomoda las restantes para no dejar huecos */
     @Override
     public Prenda eliminar(int indice) {
-        return eliminarPrenda(indice);
+        if (indice < 0 || indice >= totalPrendas) {
+            throw new ArrayIndexOutOfBoundsException("Índice de prenda fuera de rango: " + indice);
+        }
+        Prenda eliminada = prendas[indice];
+        int elementosAMover = totalPrendas - indice - 1;
+        if (elementosAMover > 0) {
+            System.arraycopy(prendas, indice + 1, prendas, indice, elementosAMover);
+        }
+        prendas[--totalPrendas] = null;
+        return eliminada;
     }
 
+    /* Sobrecarga: busca una prenda por objeto y la elimina del armario */
+    public boolean eliminar(Prenda prenda) {
+        if (prenda == null) return false;
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(prenda)) {
+                eliminar(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /* Verifica si una prenda ya está registrada dentro del armario */
     @Override
-    public boolean existe(Prenda elemento) {
-        return existePrenda(elemento);
+    public boolean existe(Prenda prenda) {
+        if (prenda == null) return false;
+        for (int i = 0; i < totalPrendas; i++) {
+            if (prendas[i].equals(prenda)) {
+                return true;
+            }
+        }
+        return false;
     }
 
+    /* Devuelve solo las prendas realmente guardadas, sin espacios vacíos */
     @Override
     public Prenda[] listar() {
-        return getPrendas();
+        Prenda[] copia = new Prenda[totalPrendas];
+        System.arraycopy(prendas, 0, copia, 0, totalPrendas);
+        return copia;
     }
 
-    /* Getters y Setters de los datos del armario */
+    /* ================= GETTERS, SETTERS Y LÓGICA DEL ARMARIO ================= */
+
     public int getIdArmario() {
         return idArmario;
     }
@@ -88,11 +177,8 @@ public class Armario implements Serializable, IGestionable<Prenda> {
         return totalPrendas;
     }
 
-    /* Devuelve solo las prendas realmente guardadas, sin espacios vacíos */
     public Prenda[] getPrendas() {
-        Prenda[] copia = new Prenda[totalPrendas];
-        System.arraycopy(prendas, 0, copia, 0, totalPrendas);
-        return copia;
+        return listar();
     }
 
     /* Carga un arreglo completo de prendas en el armario */
@@ -109,62 +195,6 @@ public class Armario implements Serializable, IGestionable<Prenda> {
         }
     }
 
-    /* Verifica si una prenda ya está registrada dentro del armario */
-    public boolean existePrenda(Prenda prenda) {
-        if (prenda == null) return false;
-        for (int i = 0; i < totalPrendas; i++) {
-            if (prendas[i].equals(prenda)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /* Guarda una prenda nueva en el armario y amplía la capacidad si hace falta */
-    public boolean agregarPrenda(Prenda prenda) {
-        if (prenda == null || existePrenda(prenda)) {
-            return false;
-        }
-        if (totalPrendas == prendas.length) {
-            Prenda[] ampliado = new Prenda[prendas.length + CAPACIDAD_INICIAL];
-            System.arraycopy(prendas, 0, ampliado, 0, totalPrendas);
-            prendas = ampliado;
-        }
-        prendas[totalPrendas] = prenda;
-        totalPrendas++;
-        return true;
-    }
-
-    /* Busca una prenda existente por su ID en otra lista y la agrega al armario */
-    public boolean agregarPrenda(Prenda[] prendasExistentes, int idPrenda) {
-        if (prendasExistentes == null) return false;
-        for (Prenda existente : prendasExistentes) {
-            if (existente != null && existente.getIdPrenda() == idPrenda) {
-                return agregarPrenda(existente);
-            }
-        }
-        return false;
-    }
-
-    /* Obtiene una prenda por su posición */
-    public Prenda consultarPrenda(int indice) {
-        if (indice >= 0 && indice < totalPrendas) {
-            return prendas[indice];
-        }
-        return null;
-    }
-
-    /* Busca una prenda que coincida con la prenda enviada */
-    public Prenda consultarPrenda(Prenda buscada) {
-        if (buscada == null) return null;
-        for (int i = 0; i < totalPrendas; i++) {
-            if (prendas[i].equals(buscada)) {
-                return prendas[i];
-            }
-        }
-        return null;
-    }
-
     /* Busca una prenda dentro del armario usando su número de ID */
     public Prenda buscarPrendaPorId(int idPrenda) {
         for (int i = 0; i < totalPrendas; i++) {
@@ -173,56 +203,6 @@ public class Armario implements Serializable, IGestionable<Prenda> {
             }
         }
         return null;
-    }
-
-    /* Reemplaza una prenda en una posición dada por otra nueva */
-    public boolean editarPrenda(int indice, Prenda nuevaPrenda) {
-        if (indice < 0 || indice >= totalPrendas || nuevaPrenda == null) {
-            return false;
-        }
-        if (!prendas[indice].equals(nuevaPrenda) && existePrenda(nuevaPrenda)) {
-            return false;
-        }
-        prendas[indice] = nuevaPrenda;
-        return true;
-    }
-
-    /* Busca una prenda actual y la actualiza con los datos de una nueva */
-    public boolean editarPrenda(Prenda actual, Prenda nuevaPrenda) {
-        if (actual == null || nuevaPrenda == null) return false;
-        for (int i = 0; i < totalPrendas; i++) {
-            if (prendas[i].equals(actual)) {
-                return editarPrenda(i, nuevaPrenda);
-            }
-        }
-        return false;
-    }
-
-    /* Saca una prenda por su posición y acomoda las restantes para no dejar espacios vacíos */
-    public Prenda eliminarPrenda(int indice) {
-        if (indice < 0 || indice >= totalPrendas) {
-            throw new ArrayIndexOutOfBoundsException("Índice de prenda fuera de rango: " + indice);
-        }
-        Prenda eliminada = prendas[indice];
-        int elementosAMover = totalPrendas - indice - 1;
-        if (elementosAMover > 0) {
-            System.arraycopy(prendas, indice + 1, prendas, indice, elementosAMover);
-        }
-        prendas[totalPrendas - 1] = null;
-        totalPrendas--;
-        return eliminada;
-    }
-
-    /* Busca una prenda por objeto y la elimina del armario */
-    public boolean eliminarPrenda(Prenda prenda) {
-        if (prenda == null) return false;
-        for (int i = 0; i < totalPrendas; i++) {
-            if (prendas[i].equals(prenda)) {
-                eliminarPrenda(i);
-                return true;
-            }
-        }
-        return false;
     }
 
     /* Indica si el armario no tiene ninguna prenda guardada */

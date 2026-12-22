@@ -2,6 +2,9 @@ package test;
 
 import dominio.FotoPrenda;
 import dominio.Prenda;
+import dominio.PrendaInferior;
+import dominio.SensacionTermica;
+import dominio.TipoOcasion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,21 +15,21 @@ public class TestPrenda {
 
     @BeforeEach
     public void setUp() {
-        // Objeto base para pruebas con datos correctos
-        prenda = new Prenda(1, "Jean", "Azul", true, "Casual", "Templado");
+        // Prenda es abstracta; se instancia una subclase para probar sus métodos base
+        prenda = new PrendaInferior(1, "Jean", "Azul", true, TipoOcasion.CASUAL, SensacionTermica.TEMPLADO, "Recto", "Largo");
     }
 
     // Tests de Constructores
     @Test
     public void testConstructorDefecto() {
-        Prenda pDefecto = new Prenda();
+        Prenda pDefecto = new PrendaInferior();
 
         assertEquals(0, pDefecto.getIdPrenda());
         assertEquals("Nueva Prenda", pDefecto.getNombre());
         assertEquals("Blanco", pDefecto.getColor());
         assertTrue(pDefecto.isDisponibleLimpia());
-        assertEquals("Casual", pDefecto.getOcasionUso());
-        assertEquals("Templado", pDefecto.getTipoClimaIdeal());
+        assertEquals(TipoOcasion.CASUAL, pDefecto.getOcasionUso());
+        assertEquals(SensacionTermica.TEMPLADO, pDefecto.getTipoClimaIdeal());
         assertNull(pDefecto.getClasificacion());
         assertNull(pDefecto.getFoto());
     }
@@ -37,8 +40,8 @@ public class TestPrenda {
         assertEquals("Jean", prenda.getNombre());
         assertEquals("Azul", prenda.getColor());
         assertTrue(prenda.isDisponibleLimpia());
-        assertEquals("Casual", prenda.getOcasionUso());
-        assertEquals("Templado", prenda.getTipoClimaIdeal());
+        assertEquals(TipoOcasion.CASUAL, prenda.getOcasionUso());
+        assertEquals(SensacionTermica.TEMPLADO, prenda.getTipoClimaIdeal());
     }
 
     // Tests de Setters (Caminos Felices)
@@ -56,14 +59,14 @@ public class TestPrenda {
 
     @Test
     public void testSetOcasionUsoValido() {
-        prenda.setOcasionUso("Oficina");
-        assertEquals("Oficina", prenda.getOcasionUso());
+        prenda.setOcasionUso(TipoOcasion.OFICINA);
+        assertEquals(TipoOcasion.OFICINA, prenda.getOcasionUso());
     }
 
     @Test
     public void testSetTipoClimaIdealValido() {
-        prenda.setTipoClimaIdeal("Frío");
-        assertEquals("Frío", prenda.getTipoClimaIdeal());
+        prenda.setTipoClimaIdeal(SensacionTermica.FRIO);
+        assertEquals(SensacionTermica.FRIO, prenda.getTipoClimaIdeal());
     }
 
     @Test
@@ -78,8 +81,8 @@ public class TestPrenda {
         int idAntes = prenda.getIdPrenda();
         String nombreAntes = prenda.getNombre();
         String colorAntes = prenda.getColor();
-        String ocasionAntes = prenda.getOcasionUso();
-        String climaAntes = prenda.getTipoClimaIdeal();
+        TipoOcasion ocasionAntes = prenda.getOcasionUso();
+        SensacionTermica climaAntes = prenda.getTipoClimaIdeal();
 
         prenda.setIdPrenda(-1);
         prenda.setNombre(null);
@@ -100,34 +103,16 @@ public class TestPrenda {
 
     @Test
     public void testSetNombreInvalido() {
-        String nombreAntes = prenda.getNombre(); // "Jean"
-
+        String nombreAntes = prenda.getNombre();
         prenda.setNombre("Jean 123");
         assertEquals(nombreAntes, prenda.getNombre(), "El nombre no debió cambiar si contiene números");
     }
 
     @Test
     public void testSetColorInvalido() {
-        String colorAntes = prenda.getColor(); // "Azul"
-
+        String colorAntes = prenda.getColor();
         prenda.setColor("Azul@");
         assertEquals(colorAntes, prenda.getColor(), "El color no debió cambiar si contiene caracteres especiales");
-    }
-
-    @Test
-    public void testSetOcasionUsoInvalida() {
-        String ocasionAntes = prenda.getOcasionUso(); // "Casual"
-
-        prenda.setOcasionUso("Fiesta");
-        assertEquals(ocasionAntes, prenda.getOcasionUso(), "La ocasión no debió cambiar si no está en el catálogo");
-    }
-
-    @Test
-    public void testSetTipoClimaIdealInvalido() {
-        String climaAntes = prenda.getTipoClimaIdeal(); // "Templado"
-
-        prenda.setTipoClimaIdeal("Nieve");
-        assertEquals(climaAntes, prenda.getTipoClimaIdeal(), "El clima no debió cambiar si no está en el catálogo");
     }
 
     // Tests de Métodos de Acción
@@ -154,9 +139,9 @@ public class TestPrenda {
 
         FotoPrenda f1 = new FotoPrenda(1, "fotos/jean_frente.png", false);
         FotoPrenda f2 = new FotoPrenda(2, "fotos/jean_atras.png", false);
-        prenda.agregarFoto(f1);
-        prenda.agregarFoto(f2);
-        prenda.agregarFoto(null);
+        prenda.agregar(f1);
+        prenda.agregar(f2);
+        prenda.agregar(null);
 
         assertEquals(2, prenda.getFotos().length);
         assertSame(f1, prenda.getFoto(), "La foto principal es la primera cargada");

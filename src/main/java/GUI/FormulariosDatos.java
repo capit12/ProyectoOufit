@@ -135,7 +135,7 @@ public class FormulariosDatos {
             System.out.print("Ingrese la URL de la foto o Enter para omitir: ");
             url = sn.nextLine().trim();
         }
-        if (!url.isEmpty()) prenda.agregarFoto(new FotoPrenda(id, url, false));
+        if (!url.isEmpty()) prenda.agregar(new FotoPrenda(id, url, false));
 
         return prenda;
     }

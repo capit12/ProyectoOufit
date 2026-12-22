@@ -43,40 +43,117 @@ public abstract class Prenda implements Serializable, IGestionable<FotoPrenda> {
     /* Método abstracto: obliga a cada subclase (Superior, Inferior, Calzado) a describir su detalle propio */
     public abstract String obtenerDetalleEspecifico();
 
-    /* Implementación de la interfaz IGestionable<FotoPrenda> */
+    /* ================= CRUD DIRECTO (IGestionable<FotoPrenda>) ================= */
+
+    /* Agrega una foto a la prenda si no está repetida */
     @Override
-    public boolean agregar(FotoPrenda elemento) {
-        if (elemento == null || existeFoto(elemento)) return false;
-        agregarFoto(elemento);
+    public boolean agregar(FotoPrenda foto) {
+        if (foto == null || existe(foto)) {
+            return false;
+        }
+        fotos = Arrays.copyOf(fotos, fotos.length + 1);
+        fotos[fotos.length - 1] = foto;
         return true;
     }
 
+    /* Sobrecarga: crea una FotoPrenda con sus datos y la agrega */
+    public boolean agregar(int idFoto, String urlImagen, boolean fondoEliminado) {
+        return agregar(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
+    }
+
+    /* Busca una foto por su posición */
     @Override
     public FotoPrenda consultar(int indice) {
-        return consultarFoto(indice);
+        if (indice >= 0 && indice < fotos.length) {
+            return fotos[indice];
+        }
+        return null;
     }
 
+    /* Sobrecarga: busca una foto comparándola con otra */
+    public FotoPrenda consultar(FotoPrenda buscada) {
+        if (buscada == null) return null;
+        for (FotoPrenda f : fotos) {
+            if (f != null && f.equals(buscada)) {
+                return f;
+            }
+        }
+        return null;
+    }
+
+    /* Reemplaza una foto en una posición por otra nueva */
     @Override
-    public boolean editar(int indice, FotoPrenda nuevoElemento) {
-        return editarFoto(indice, nuevoElemento);
+    public boolean editar(int indice, FotoPrenda nuevaFoto) {
+        if (indice < 0 || indice >= fotos.length || nuevaFoto == null) {
+            return false;
+        }
+        if (!fotos[indice].equals(nuevaFoto) && existe(nuevaFoto)) {
+            return false;
+        }
+        fotos[indice] = nuevaFoto;
+        return true;
     }
 
+    /* Sobrecarga: busca una foto existente y la reemplaza por otra */
+    public boolean editar(FotoPrenda actual, FotoPrenda nuevaFoto) {
+        if (actual == null || nuevaFoto == null) return false;
+        for (int i = 0; i < fotos.length; i++) {
+            if (fotos[i] != null && fotos[i].equals(actual)) {
+                return editar(i, nuevaFoto);
+            }
+        }
+        return false;
+    }
+
+    /* Quita una foto según su posición */
     @Override
     public FotoPrenda eliminar(int indice) {
-        return eliminarFoto(indice);
+        if (indice < 0 || indice >= fotos.length) {
+            return null;
+        }
+        FotoPrenda eliminada = fotos[indice];
+        FotoPrenda[] nuevo = new FotoPrenda[fotos.length - 1];
+        for (int i = 0, j = 0; i < fotos.length; i++) {
+            if (i != indice) {
+                nuevo[j++] = fotos[i];
+            }
+        }
+        fotos = nuevo;
+        return eliminada;
     }
 
+    /* Sobrecarga: busca una foto por objeto y la elimina */
+    public boolean eliminar(FotoPrenda foto) {
+        if (foto == null) return false;
+        for (int i = 0; i < fotos.length; i++) {
+            if (fotos[i] != null && fotos[i].equals(foto)) {
+                eliminar(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /* Revisa si una foto ya está guardada en esta prenda */
     @Override
-    public boolean existe(FotoPrenda elemento) {
-        return existeFoto(elemento);
+    public boolean existe(FotoPrenda foto) {
+        if (foto == null) return false;
+        for (FotoPrenda f : fotos) {
+            if (f != null && f.equals(foto)) {
+                return true;
+            }
+        }
+        return false;
     }
 
+    /* Devuelve una copia de todas las fotos de la prenda */
     @Override
     public FotoPrenda[] listar() {
-        return getFotos();
+        return Arrays.copyOf(fotos, fotos.length);
     }
 
-    /* Getters y Setters */
+    /* ================= GETTERS, SETTERS Y LÓGICA ================= */
+
     public int getIdPrenda() {
         return idPrenda;
     }
@@ -145,9 +222,8 @@ public abstract class Prenda implements Serializable, IGestionable<FotoPrenda> {
         }
     }
 
-    /* Devuelve una copia de todas las fotos de la prenda */
     public FotoPrenda[] getFotos() {
-        return Arrays.copyOf(fotos, fotos.length);
+        return listar();
     }
 
     public void setFotos(FotoPrenda[] fotos) {
@@ -159,100 +235,6 @@ public abstract class Prenda implements Serializable, IGestionable<FotoPrenda> {
     /* Devuelve la primera foto de la prenda o null si no tiene fotos */
     public FotoPrenda getFoto() {
         return (fotos == null || fotos.length == 0) ? null : fotos[0];
-    }
-
-    /* Revisa si una foto ya está guardada en esta prenda */
-    public boolean existeFoto(FotoPrenda foto) {
-        if (foto == null) return false;
-        for (FotoPrenda f : fotos) {
-            if (f != null && f.equals(foto)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /* Agrega una foto a la prenda si no está repetida */
-    public void agregarFoto(FotoPrenda foto) {
-        if (foto != null && !existeFoto(foto)) {
-            fotos = Arrays.copyOf(fotos, fotos.length + 1);
-            fotos[fotos.length - 1] = foto;
-        }
-    }
-
-    /* Crea una FotoPrenda con sus datos y la agrega a la prenda */
-    public void agregarFoto(int idFoto, String urlImagen, boolean fondoEliminado) {
-        agregarFoto(new FotoPrenda(idFoto, urlImagen, fondoEliminado));
-    }
-
-    /* Busca una foto por su posición */
-    public FotoPrenda consultarFoto(int indice) {
-        if (indice >= 0 && indice < fotos.length) {
-            return fotos[indice];
-        }
-        return null;
-    }
-
-    /* Busca una foto comparándola con otra */
-    public FotoPrenda consultarFoto(FotoPrenda buscada) {
-        if (buscada == null) return null;
-        for (FotoPrenda f : fotos) {
-            if (f != null && f.equals(buscada)) {
-                return f;
-            }
-        }
-        return null;
-    }
-
-    /* Reemplaza una foto en una posición por otra nueva */
-    public boolean editarFoto(int indice, FotoPrenda nuevaFoto) {
-        if (indice < 0 || indice >= fotos.length || nuevaFoto == null) {
-            return false;
-        }
-        if (!fotos[indice].equals(nuevaFoto) && existeFoto(nuevaFoto)) {
-            return false;
-        }
-        fotos[indice] = nuevaFoto;
-        return true;
-    }
-
-    /* Busca una foto existente y la reemplaza por otra */
-    public boolean editarFoto(FotoPrenda actual, FotoPrenda nuevaFoto) {
-        if (actual == null || nuevaFoto == null) return false;
-        for (int i = 0; i < fotos.length; i++) {
-            if (fotos[i] != null && fotos[i].equals(actual)) {
-                return editarFoto(i, nuevaFoto);
-            }
-        }
-        return false;
-    }
-
-    /* Quita una foto según su posición */
-    public FotoPrenda eliminarFoto(int indice) {
-        if (indice < 0 || indice >= fotos.length) {
-            return null;
-        }
-        FotoPrenda eliminada = fotos[indice];
-        FotoPrenda[] nuevo = new FotoPrenda[fotos.length - 1];
-        for (int i = 0, j = 0; i < fotos.length; i++) {
-            if (i != indice) {
-                nuevo[j++] = fotos[i];
-            }
-        }
-        fotos = nuevo;
-        return eliminada;
-    }
-
-    /* Busca una foto por objeto y la elimina */
-    public boolean eliminarFoto(FotoPrenda foto) {
-        if (foto == null) return false;
-        for (int i = 0; i < fotos.length; i++) {
-            if (fotos[i] != null && fotos[i].equals(foto)) {
-                eliminarFoto(i);
-                return true;
-            }
-        }
-        return false;
     }
 
     /* Métodos de acciones sobre la prenda */

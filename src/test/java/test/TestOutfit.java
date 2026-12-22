@@ -1,9 +1,12 @@
 package test;
 
+import dominio.NivelAbrigo;
 import dominio.Outfit;
 import dominio.Prenda;
 import dominio.PrendaInferior;
 import dominio.PrendaSuperior;
+import dominio.SensacionTermica;
+import dominio.TipoOcasion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
@@ -16,8 +19,7 @@ public class TestOutfit {
 
     @BeforeEach
     public void setUp() {
-        // Configuramos un outfit parametrizado antes de cada prueba
-        outfit = new Outfit(1, martes, "Oficina", 4);
+        outfit = new Outfit(1, martes, TipoOcasion.OFICINA, 4);
     }
 
     // Tests de Constructores
@@ -27,8 +29,8 @@ public class TestOutfit {
 
         assertEquals(0, oDefecto.getIdOutfit());
         assertNotNull(oDefecto.getFechaSugerencia());
-        assertEquals("Casual", oDefecto.getOcasionEvento());
-        assertEquals(5, oDefecto.getValoracion());
+        assertEquals(TipoOcasion.CASUAL, oDefecto.getOcasionEvento());
+        assertEquals(3, oDefecto.getValoracion());
         assertEquals(0, oDefecto.getPrendas().length);
     }
 
@@ -36,7 +38,7 @@ public class TestOutfit {
     public void testConstructorParametrizado() {
         assertEquals(1, outfit.getIdOutfit());
         assertEquals(martes, outfit.getFechaSugerencia());
-        assertEquals("Oficina", outfit.getOcasionEvento());
+        assertEquals(TipoOcasion.OFICINA, outfit.getOcasionEvento());
         assertEquals(4, outfit.getValoracion());
     }
 
@@ -60,14 +62,11 @@ public class TestOutfit {
 
     @Test
     public void testSetOcasionEvento() {
-        outfit.setOcasionEvento("Deporte");
-        assertEquals("Deporte", outfit.getOcasionEvento());
-
-        outfit.setOcasionEvento("Fiesta"); // no está en el catálogo
-        assertEquals("Deporte", outfit.getOcasionEvento());
+        outfit.setOcasionEvento(TipoOcasion.DEPORTE);
+        assertEquals(TipoOcasion.DEPORTE, outfit.getOcasionEvento());
 
         outfit.setOcasionEvento(null);
-        assertEquals("Deporte", outfit.getOcasionEvento());
+        assertEquals(TipoOcasion.DEPORTE, outfit.getOcasionEvento());
     }
 
     @Test
@@ -95,7 +94,7 @@ public class TestOutfit {
     // Agregación Outfit - Prenda
     @Test
     public void testAgregarPrendas() {
-        Prenda camisa = new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Ligero");
+        Prenda camisa = new PrendaSuperior(1, "Camisa", "Azul", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO);
         outfit.agregarPrenda(camisa);
         outfit.agregarPrenda(null);
 
@@ -105,9 +104,9 @@ public class TestOutfit {
 
     @Test
     public void testReemplazarPrendaDelMismoTipo() {
-        Prenda camisa = new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Ligero");
-        Prenda pantalon = new PrendaInferior(2, "Pantalon", "Negro", true, "Oficina", "Templado", "Recto", "Largo");
-        Prenda blusa = new PrendaSuperior(3, "Blusa", "Blanco", true, "Oficina", "Templado", "Corta", "Ligero");
+        Prenda camisa = new PrendaSuperior(1, "Camisa", "Azul", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO);
+        Prenda pantalon = new PrendaInferior(2, "Pantalon", "Negro", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Recto", "Largo");
+        Prenda blusa = new PrendaSuperior(3, "Blusa", "Blanco", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Corta", NivelAbrigo.LIGERO);
         outfit.agregarPrenda(camisa);
         outfit.agregarPrenda(pantalon);
 
@@ -119,10 +118,10 @@ public class TestOutfit {
 
     @Test
     public void testReemplazarPrendaDeTipoNuevoLaAgrega() {
-        Prenda camisa = new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Ligero");
+        Prenda camisa = new PrendaSuperior(1, "Camisa", "Azul", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO);
         outfit.agregarPrenda(camisa);
 
-        outfit.reemplazarPrenda(new PrendaInferior(2, "Pantalon", "Negro", true, "Oficina", "Templado", "Recto", "Largo"));
+        outfit.reemplazarPrenda(new PrendaInferior(2, "Pantalon", "Negro", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Recto", "Largo"));
 
         assertEquals(2, outfit.getPrendas().length);
     }
@@ -130,14 +129,13 @@ public class TestOutfit {
     // Tests de Métodos de Acción
     @Test
     public void testValorarOutfit() {
-        // El metodo valorarOutfit debe actualizar la variable interna "valoracion"
         outfit.valorarOutfit(2);
         assertEquals(2, outfit.getValoracion(), "La valoración debería actualizarse a 2");
     }
 
     @Test
     public void testToStringIncluyeLasPrendas() {
-        outfit.agregarPrenda(new PrendaSuperior(1, "Camisa", "Azul", true, "Oficina", "Templado", "Larga", "Ligero"));
+        outfit.agregarPrenda(new PrendaSuperior(1, "Camisa", "Azul", true, TipoOcasion.OFICINA, SensacionTermica.TEMPLADO, "Larga", NivelAbrigo.LIGERO));
         assertTrue(outfit.toString().contains("Camisa"));
     }
 }
