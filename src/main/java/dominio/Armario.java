@@ -12,6 +12,7 @@ import java.util.Objects;
 public class Armario implements Serializable, IGestionable<Prenda> {
     /* Espacios iniciales con los que empieza el armario */
     private static final int CAPACIDAD_INICIAL = 3;
+    private static int contadorId = 1;
 
     private int idArmario;
     private String nombreArmario;
@@ -25,13 +26,24 @@ public class Armario implements Serializable, IGestionable<Prenda> {
 
     /* Constructor con datos: inicializa el nombre y deja listo el espacio para prendas */
     public Armario(int idArmario, String nombreArmario) {
-        this.idArmario = (idArmario >= 0) ? idArmario : 0;
+        if (idArmario >= 1) {
+            this.idArmario = idArmario;
+            if (idArmario >= contadorId) {
+                contadorId = idArmario + 1;
+            }
+        } else {
+            this.idArmario = contadorId++;
+        }
         this.nombreArmario = (nombreArmario != null && Validador.validarCaracteres(nombreArmario))
                 ? nombreArmario.trim() : "Mi Armario";
         this.prendas = new Prenda[CAPACIDAD_INICIAL];
         this.totalPrendas = 0;
     }
 
+    /* Reinicia el contador a 1 (útil para pruebas unitarias) */
+    public static void reiniciarContadorId() {
+        contadorId = 1;
+    }
 
     /* Guarda una prenda nueva en el armario y amplía la capacidad si hace falta */
     @Override

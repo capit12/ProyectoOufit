@@ -10,6 +10,8 @@ import java.util.Objects;
 - formato como JPEG, PNG o WEBP y si ya se le quitó el fondo).
  */
 public class FotoPrenda implements Serializable {
+    private static int contadorId = 1;
+
     private int idFoto;
     private String urlImagen;
     private FormatoImagen formato;
@@ -23,11 +25,23 @@ public class FotoPrenda implements Serializable {
     /* Constructor con datos: valida la URL de la imagen y detecta su formato */
     public FotoPrenda(int idFoto, String urlImagen, boolean fondoEliminado) {
         super();
-        this.idFoto = (idFoto >= 0) ? idFoto : 0;
+        if (idFoto >= 1) {
+            this.idFoto = idFoto;
+            if (idFoto >= contadorId) {
+                contadorId = idFoto + 1;
+            }
+        } else {
+            this.idFoto = contadorId++;
+        }
         this.fondoEliminado = fondoEliminado;
         this.urlImagen = "";
         this.formato = FormatoImagen.JPG;
         setUrlImagen(urlImagen);
+    }
+
+    /* Reinicia el contador a 1 (útil para pruebas unitarias) */
+    public static void reiniciarContadorId() {
+        contadorId = 1;
     }
 
     /* Getters y Setters */

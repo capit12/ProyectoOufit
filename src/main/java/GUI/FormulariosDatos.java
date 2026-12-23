@@ -13,6 +13,7 @@ import java.util.function.Predicate;
  */
 public class FormulariosDatos {
     private static Scanner sn = new Scanner(System.in);
+    int id = 0; // Prenda le asignará un ID aleatorio entre 1000 y 9999
 
     /* Repite la pregunta hasta que el texto cumpla la validación (regex) indicada */
     private static String leerValidado(String mensaje, Predicate<String> validador, String error) {

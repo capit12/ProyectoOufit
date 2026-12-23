@@ -11,6 +11,8 @@ import java.util.Objects;
 - (por ejemplo: Superior / Camisa) y permite guardar subclasificaciones hijas.
  */
 public class ClasificacionPrenda implements Serializable, IGestionable<ClasificacionPrenda> {
+    private static int contadorId = 1;
+
     private int idClasificacion;
     private String categoria;
     private String subcategoria;
@@ -24,7 +26,14 @@ public class ClasificacionPrenda implements Serializable, IGestionable<Clasifica
     /* Constructor con datos: valida categoría y subcategoría */
     public ClasificacionPrenda(int idClasificacion, String categoria, String subcategoria) {
         super();
-        this.idClasificacion = (idClasificacion >= 0) ? idClasificacion : 0;
+        if (idClasificacion >= 1) {
+            this.idClasificacion = idClasificacion;
+            if (idClasificacion >= contadorId) {
+                contadorId = idClasificacion + 1;
+            }
+        } else {
+            this.idClasificacion = contadorId++;
+        }
         this.categoria = (categoria != null && Validador.validarCaracteres(categoria))
                 ? categoria.trim() : "General";
         this.subcategoria = (subcategoria != null && Validador.validarCaracteres(subcategoria))
@@ -32,6 +41,10 @@ public class ClasificacionPrenda implements Serializable, IGestionable<Clasifica
         this.subclasificaciones = new ClasificacionPrenda[0];
     }
 
+    /* Reinicia el contador a 1 (útil para pruebas unitarias) */
+    public static void reiniciarContadorId() {
+        contadorId = 1;
+    }
 
     /* Agrega una nueva subclasificación al final de la lista */
     @Override

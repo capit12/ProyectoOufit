@@ -23,12 +23,13 @@ public class SubMenu {
             return;
         }
 
-        String linea = "+----+------------------+---------------+------------+------------+------------+------------+-------------------------------+";
+        String linea = "+----+------+------------------+---------------+------------+------------+------------+------------+-------------------------------+";
         System.out.println(linea);
-        System.out.printf("| %-2s | %-16s | %-13s | %-10s | %-10s | %-10s | %-10s | %-29s |%n",
-                "ID", "Nombre", "Tipo", "Color", "Estado", "Ocasión", "Clima", "Detalle Específico");
+        System.out.printf("| %-2s | %-4s | %-16s | %-13s | %-10s | %-10s | %-10s | %-10s | %-29s |%n",
+                "N°", "ID", "Nombre", "Tipo", "Color", "Estado", "Ocasión", "Clima", "Detalle Específico");
         System.out.println(linea);
 
+        int contador = 1;
         for (Prenda p : prendas) {
             if (p == null) continue;
 
@@ -51,7 +52,8 @@ public class SubMenu {
 
             String estado = p.isDisponibleLimpia() ? "Limpia" : "Sucia";
 
-            System.out.printf("| %-2d | %-16s | %-13s | %-10s | %-10s | %-10s | %-10s | %-29s |%n",
+            System.out.printf("| %-2d | %-4d | %-16s | %-13s | %-10s | %-10s | %-10s | %-10s | %-29s |%n",
+                    contador++,
                     p.getIdPrenda(),
                     acortar(p.getNombre(), 16),
                     tipo,

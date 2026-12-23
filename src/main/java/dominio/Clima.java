@@ -14,6 +14,7 @@ public class Clima implements IGestionable<ClasificacionPrenda> {
     /* Espacios iniciales para las clasificaciones sugeridas */
     private static final int CAPACIDAD_INICIAL = 3;
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static int contadorId = 1;
 
     private int idClima;
     private double temperatura;
@@ -31,7 +32,14 @@ public class Clima implements IGestionable<ClasificacionPrenda> {
 
     /* Constructor con datos: valida temperatura y lluvia, y calcula si hace frío o calor */
     public Clima(int idClima, double temperatura, double probabilidadLluvia, TipoClima tipoClima) {
-        this.idClima = (idClima >= 0) ? idClima : 0;
+        if (idClima >= 1) {
+            this.idClima = idClima;
+            if (idClima >= contadorId) {
+                contadorId = idClima + 1;
+            }
+        } else {
+            this.idClima = contadorId++;
+        }
         this.temperatura = (!Double.isNaN(temperatura) && temperatura >= -50.0 && temperatura <= 60.0)
                 ? temperatura : 18.0;
         this.probabilidadLluvia = (!Double.isNaN(probabilidadLluvia) && probabilidadLluvia >= 0.0 && probabilidadLluvia <= 100.0)
@@ -43,13 +51,17 @@ public class Clima implements IGestionable<ClasificacionPrenda> {
         this.totalClasificaciones = 0;
     }
 
+    /* Reinicia el contador a 1 (útil para pruebas unitarias) */
+    public static void reiniciarContadorId() {
+        contadorId = 1;
+    }
+
     /* Clasifica la temperatura en FRIO, TEMPLADO o CALIDO */
     private static SensacionTermica calcularSensacion(double temp) {
         if (temp < 12.0) return SensacionTermica.FRIO;
         if (temp > 22.0) return SensacionTermica.CALIDO;
         return SensacionTermica.TEMPLADO;
     }
-
 
     /* Agrega una clasificación sugerida y amplía el arreglo si se llena */
     @Override

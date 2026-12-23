@@ -13,6 +13,7 @@ public class Outfit {
     /* Espacios iniciales para guardar prendas en el outfit */
     private static final int CAPACIDAD_INICIAL = 3;
     private static final String[] DIAS = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"};
+    private static int contadorId = 1;
 
     private int idOutfit;
     private LocalDate fechaSugerencia;
@@ -28,12 +29,24 @@ public class Outfit {
 
     /* Constructor con datos: valida la fecha, ocasión y puntuación (1 a 5) */
     public Outfit(int idOutfit, LocalDate fechaSugerencia, TipoOcasion ocasionEvento, int valoracion) {
-        this.idOutfit = (idOutfit >= 0) ? idOutfit : 0;
+        if (idOutfit >= 1) {
+            this.idOutfit = idOutfit;
+            if (idOutfit >= contadorId) {
+                contadorId = idOutfit + 1;
+            }
+        } else {
+            this.idOutfit = contadorId++;
+        }
         this.fechaSugerencia = (fechaSugerencia != null) ? fechaSugerencia : LocalDate.now();
         this.ocasionEvento = (ocasionEvento != null) ? ocasionEvento : TipoOcasion.CASUAL;
         this.valoracion = (valoracion >= 1 && valoracion <= 5) ? valoracion : 3;
         this.prendas = new Prenda[CAPACIDAD_INICIAL];
         this.totalPrendas = 0;
+    }
+
+    /* Reinicia el contador a 1 (útil para pruebas unitarias) */
+    public static void reiniciarContadorId() {
+        contadorId = 1;
     }
 
     /* Getters y Setters */

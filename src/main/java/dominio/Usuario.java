@@ -11,6 +11,7 @@ import java.util.Objects;
 public class Usuario {
     /* Espacios iniciales para las actividades del usuario */
     private static final int CAPACIDAD_INICIAL = 3;
+    private static int contadorId = 1;
 
     private int idUsuario;
     private String nombre;
@@ -28,12 +29,24 @@ public class Usuario {
 
     /* Constructor con datos: valida nombre, correo institucional y contraseña */
     public Usuario(int idUsuario, String nombre, String correoInstitucional, String contrasenia) {
-        this.idUsuario = (idUsuario >= 0) ? idUsuario : 0;
+        if (idUsuario >= 1) {
+            this.idUsuario = idUsuario;
+            if (idUsuario >= contadorId) {
+                contadorId = idUsuario + 1;
+            }
+        } else {
+            this.idUsuario = contadorId++;
+        }
         this.nombre = (nombre != null && Validador.validarCaracteres(nombre)) ? nombre.trim() : "Usuario";
         setCorreoInstitucional(correoInstitucional);
         this.contrasenia = (contrasenia != null && Validador.validarContrasenia(contrasenia)) ? contrasenia : "1234";
         this.actividades = new Actividad[CAPACIDAD_INICIAL];
         this.totalActividades = 0;
+    }
+
+    /* Reinicia el contador a 1 (útil para pruebas unitarias) */
+    public static void reiniciarContadorId() {
+        contadorId = 1;
     }
 
     /* Getters y Setters de datos de cuenta */

@@ -4,15 +4,11 @@ import util.Validador;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.Random;
 
-/*
-- Clase abstracta Prenda:
-- Es la clase base para cualquier artículo de ropa del armario.
-- Guarda los datos comunes (nombre, color, si está limpia, ocasión y clima ideal),
-- su clasificación y sus fotos asociadas. No se instancia directamente, sino a través
-- de sus subclases: PrendaSuperior, PrendaInferior y Calzado.
- */
 public abstract class Prenda implements Serializable, IGestionable<FotoPrenda> {
+    private static final Random RANDOM = new Random();
+
     private int idPrenda;
     private String nombre;
     private String color;
@@ -30,8 +26,12 @@ public abstract class Prenda implements Serializable, IGestionable<FotoPrenda> {
     /* Constructor con datos: valida todos los textos y deja sin fotos al inicio */
     public Prenda(int idPrenda, String nombre, String color, boolean disponibleLimpia,
                   TipoOcasion ocasionUso, SensacionTermica tipoClimaIdeal) {
-        //super();
-        this.idPrenda = (idPrenda >= 0) ? idPrenda : 0;
+        if (idPrenda >= 1) {
+            this.idPrenda = idPrenda;
+        } else {
+            // Genera un ID aleatorio de 4 dígitos (1000 a 9999)
+            this.idPrenda = 1000 + RANDOM.nextInt(9000);
+        }
         this.nombre = (nombre != null && Validador.validarCaracteres(nombre)) ? nombre.trim() : "Nueva Prenda";
         this.color = (color != null && Validador.validarCaracteres(color)) ? color.trim() : "Blanco";
         this.disponibleLimpia = disponibleLimpia;
@@ -42,7 +42,6 @@ public abstract class Prenda implements Serializable, IGestionable<FotoPrenda> {
 
     /* Metodo abstracto: obliga a cada subclase (Superior, Inferior, Calzado) a describir su detalle propio */
     public abstract String obtenerDetalleEspecifico();
-
 
     /* Agrega una foto a la prenda si no está repetida */
     @Override
@@ -150,7 +149,6 @@ public abstract class Prenda implements Serializable, IGestionable<FotoPrenda> {
     public FotoPrenda[] listar() {
         return Arrays.copyOf(fotos, fotos.length);
     }
-
 
     public int getIdPrenda() {
         return idPrenda;

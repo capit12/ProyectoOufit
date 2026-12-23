@@ -12,6 +12,7 @@ import java.util.Objects;
 public class Actividad implements IGestionable<Outfit>{
     /* Cantidad de espacios iniciales para guardar outfits antes de ampliar la lista */
     private static final int CAPACIDAD_INICIAL = 3;
+    private static int contadorId = 1;
 
     private int idActividad;
     private String nombreActividad;
@@ -28,7 +29,14 @@ public class Actividad implements IGestionable<Outfit>{
     /* Constructor con datos: valida cada dato y prepara la lista vacía de outfits */
     public Actividad(int idActividad, String nombreActividad, String fechaHora, TipoOcasion tipoOcasion) {
         super();
-        this.idActividad = (idActividad >= 0) ? idActividad : 0;
+        if (idActividad >= 1) {
+            this.idActividad = idActividad;
+            if (idActividad >= contadorId) {
+                contadorId = idActividad + 1;
+            }
+        } else {
+            this.idActividad = contadorId++;
+        }
         this.nombreActividad = (nombreActividad != null && Validador.validarCaracteres(nombreActividad))
                 ? nombreActividad.trim() : "Evento General";
         this.fechaHora = (fechaHora != null && Validador.validarFechaHora(fechaHora))
@@ -36,6 +44,11 @@ public class Actividad implements IGestionable<Outfit>{
         this.tipoOcasion = (tipoOcasion != null) ? tipoOcasion : TipoOcasion.CASUAL;
         this.outfits = new Outfit[CAPACIDAD_INICIAL];
         this.totalOutfits = 0;
+    }
+
+    /* Reinicia el contador a 1 (útil para pruebas unitarias) */
+    public static void reiniciarContadorId() {
+        contadorId = 1;
     }
 
     /* Métodos para leer y modificar los datos de la actividad */
@@ -85,9 +98,7 @@ public class Actividad implements IGestionable<Outfit>{
 
     /* Devuelve una copia limpia solo con los outfits guardados, sin espacios vacíos */
     public Outfit[] getOutfits() {
-        Outfit[] copia = new Outfit[totalOutfits];
-        System.arraycopy(outfits, 0, copia, 0, totalOutfits);
-        return copia;
+        return listar();
     }
 
     /* Reemplaza toda la lista de outfits ignorando los valores nulos */
@@ -103,6 +114,7 @@ public class Actividad implements IGestionable<Outfit>{
             }
         }
     }
+
     @Override
     /* Revisa si un outfit ya está guardado en esta actividad para no repetirlo */
     public boolean existe(Outfit outfit) {
@@ -148,7 +160,6 @@ public class Actividad implements IGestionable<Outfit>{
         return agregar(nuevo);
     }
 
-
     @Override
     /* Busca y devuelve un outfit según su posición en la lista */
     public Outfit consultar(int indice) {
@@ -168,6 +179,7 @@ public class Actividad implements IGestionable<Outfit>{
         }
         return null;
     }
+
     @Override
     /* Cambia un outfit en una posición específica por uno nuevo sin duplicados */
     public boolean editar(int indice, Outfit nuevoOutfit) {
@@ -191,6 +203,7 @@ public class Actividad implements IGestionable<Outfit>{
         }
         return false;
     }
+
     @Override
     /* Quita un outfit por su posición y recorre los demás para no dejar huecos */
     public Outfit eliminar(int indice) {

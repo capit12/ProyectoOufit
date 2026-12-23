@@ -28,7 +28,7 @@ public class TestArmario {
         prenda2 = new PrendaInferior(2, "Jean", "Negro", true, TipoOcasion.CASUAL, SensacionTermica.FRIO, "Recto", "Largo");
         prenda3 = new PrendaSuperior(3, "Camiseta", "Blanco", true, TipoOcasion.DEPORTE, SensacionTermica.CALIDO, "Corta", NivelAbrigo.LIGERO);
 
-        // Llenamos el armario base con el método de IGestionable<Prenda>
+        // Llenamos el armario base con el metodo de IGestionable<Prenda>
         armario.agregar(prenda1);
         armario.agregar(prenda2);
         armario.agregar(prenda3);

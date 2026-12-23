@@ -9,6 +9,8 @@ import java.util.Objects;
 - y mantiene conectado su propio Armario.
  */
 public class PerfilUsuario implements IGestionable<Armario> {
+    private static int contadorId = 1;
+
     private int idPerfil;
     private String estiloPreferido;
     private Talla talla;
@@ -22,12 +24,24 @@ public class PerfilUsuario implements IGestionable<Armario> {
     /* Constructor con datos: valida estilo, talla y crea su armario personal */
     public PerfilUsuario(int idPerfil, String estiloPreferido, Talla talla) {
         super();
-        this.idPerfil = (idPerfil >= 0) ? idPerfil : 0;
+        if (idPerfil >= 1) {
+            this.idPerfil = idPerfil;
+            if (idPerfil >= contadorId) {
+                contadorId = idPerfil + 1;
+            }
+        } else {
+            this.idPerfil = contadorId++;
+        }
         this.estiloPreferido = (estiloPreferido != null && Validador.validarEstilo(estiloPreferido))
                 ? estiloPreferido.trim()
                 : "Casual";
         this.talla = (talla != null) ? talla : Talla.M;
         this.armario = new Armario(this.idPerfil, "Mi Armario");
+    }
+
+    /* Reinicia el contador a 1 (útil para pruebas unitarias) */
+    public static void reiniciarContadorId() {
+        contadorId = 1;
     }
 
     /* Asigna un armario nuevo si no es igual al que ya tiene */

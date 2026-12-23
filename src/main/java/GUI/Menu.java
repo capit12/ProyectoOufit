@@ -17,6 +17,20 @@ public class Menu {
         gestor = new GestorOutfit(usuarioActual);
         usuarioActual.agregarClima(climaActual);
         gestor.agregarClima(climaActual);
+
+        // Prenda inicial con ID 0 para no alterar el resto del proyecto
+        Armario armario = usuarioActual.getPerfil().getArmario();
+        Prenda camisaDemo = new PrendaSuperior(
+                0,
+                "Camisa Blanca",
+                "Blanco",
+                true,
+                TipoOcasion.CASUAL,
+                SensacionTermica.TEMPLADO,
+                "Larga",
+                NivelAbrigo.LIGERO
+        );
+        armario.agregar(camisaDemo);
     }
 
     public void mostrarMenuPrincipal() {

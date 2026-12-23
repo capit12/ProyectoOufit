@@ -24,7 +24,8 @@ public class TestPrenda {
     public void testConstructorDefecto() {
         Prenda pDefecto = new PrendaInferior();
 
-        assertEquals(0, pDefecto.getIdPrenda());
+        assertTrue(pDefecto.getIdPrenda() >= 1000 && pDefecto.getIdPrenda() <= 9999,
+                "El ID generado automáticamente debe estar entre 1000 y 9999");
         assertEquals("Nueva Prenda", pDefecto.getNombre());
         assertEquals("Blanco", pDefecto.getColor());
         assertTrue(pDefecto.isDisponibleLimpia());

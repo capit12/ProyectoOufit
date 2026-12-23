@@ -138,9 +138,9 @@ public class TestClima {
     @Test
     public void testObtenerClimaRegistrado() {
         String texto = clima.obtenerClimaRegistrado();
-        assertTrue(texto.contains("LLUVIOSO"));
+        assertTrue(texto.contains("Presencia de lluvia o precipitaciones"));
         assertTrue(texto.contains("12.5"));
-        assertTrue(texto.contains("TEMPLADO"));
+        assertTrue(texto.contains("Templado"));
     }
 
     @Test
